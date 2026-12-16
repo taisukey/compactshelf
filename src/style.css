@@ -21,6 +21,24 @@ body {
 
 .page { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
 
+/* Wide trial: use the desktop width, parts in two columns. */
+.page.wide { max-width: 1280px; }
+.page.wide .list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+}
+@media (max-width: 900px) {
+  .page.wide .list { grid-template-columns: 1fr; }
+}
+
+.title-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 16px; flex-wrap: wrap;
+}
+.layout-switch { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.layout-switch button.on { background: var(--ink); color: var(--paper); }
+
 h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
 .lead { margin: 0 0 16px; }
 .band {

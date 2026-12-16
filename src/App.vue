@@ -7,6 +7,7 @@ const parts = ref([])
 const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
+const layout = ref('narrow') // trial switch: 'narrow' (current) / 'wide'
 
 async function load() {
   const res = await fetch(`/api/parts?q=${encodeURIComponent(query.value)}`)
@@ -46,9 +47,16 @@ onMounted(load)
 </script>
 
 <template>
-  <main class="page">
+  <main class="page" :class="layout">
     <header>
-      <h1>compactshelf</h1>
+      <div class="title-row">
+        <h1>compactshelf</h1>
+        <div class="layout-switch" role="group" aria-label="表示の切り替え（試作）">
+          <span>表示</span>
+          <button :class="{ on: layout === 'narrow' }" @click="layout = 'narrow'">細い列</button>
+          <button :class="{ on: layout === 'wide' }" @click="layout = 'wide'">広い列</button>
+        </div>
+      </div>
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
       <p class="band" data-testid="status-band">
         いま {{ parts.length }}件を表示しています（{{ counts.join(' / ') }}）
