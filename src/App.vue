@@ -54,7 +54,8 @@ onMounted(load)
         <div class="layout-switch" role="group" aria-label="表示の切り替え（試作）">
           <span>表示</span>
           <button :class="{ on: layout === 'narrow' }" @click="layout = 'narrow'">細い列</button>
-          <button :class="{ on: layout === 'wide' }" @click="layout = 'wide'">広い列</button>
+          <button :class="{ on: layout === 'wide' }" @click="layout = 'wide'">2列</button>
+          <button :class="{ on: layout === 'wide3' }" @click="layout = 'wide3'">3列</button>
         </div>
       </div>
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
