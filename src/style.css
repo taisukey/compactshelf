@@ -19,39 +19,20 @@ body {
   letter-spacing: 0.02em;
 }
 
-.page { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
-
-/* Wide trial: use the desktop width, parts in two columns. */
-.page.wide { max-width: 1280px; }
-.page.wide .list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 40px;
-}
-@media (max-width: 900px) {
-  .page.wide .list { grid-template-columns: 1fr; }
-}
-
-/* Three-column trial: wider still, for large desktop screens. */
-.page.wide3 { max-width: 1440px; }
-.page.wide3 .list {
+/* Three columns on a wide desktop (adopted 2026-12-16 after comparing
+   one, two, and three columns); narrower screens step down to two, then one. */
+.page { max-width: 1440px; margin: 0 auto; padding: 32px 20px 64px; }
+.list {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   column-gap: 32px;
 }
 @media (max-width: 1100px) {
-  .page.wide3 .list { grid-template-columns: 1fr 1fr; }
+  .list { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 720px) {
-  .page.wide3 .list { grid-template-columns: 1fr; }
+  .list { grid-template-columns: 1fr; }
 }
-
-.title-row {
-  display: flex; justify-content: space-between; align-items: baseline;
-  gap: 16px; flex-wrap: wrap;
-}
-.layout-switch { display: flex; gap: 8px; align-items: center; font-size: 14px; }
-.layout-switch button.on { background: var(--ink); color: var(--paper); }
 
 h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
 .lead { margin: 0 0 16px; }
