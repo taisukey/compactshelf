@@ -58,7 +58,6 @@ onMounted(load)
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
-        <a class="studio" href="https://studiotico.com/">Studio Tico の仕事見本</a>
       </div>
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
       <p class="band" data-testid="status-band">
@@ -157,8 +156,7 @@ onMounted(load)
       <p class="foot-row">
         <span>© 2026 Studio Tico</span>
         <a href="https://studiotico.com/">studiotico.com</a>
-        <a href="https://github.com/studiotico">GitHub @studiotico</a>
-        <a href="https://x.com/StudioTico">X @StudioTico</a>
+        <a class="gh" href="https://github.com/studiotico" aria-label="GitHub @studiotico"><img src="/github.svg" alt="" /></a>
       </p>
     </footer>
   </main>
