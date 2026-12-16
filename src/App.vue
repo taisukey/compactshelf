@@ -48,7 +48,10 @@ onMounted(load)
 <template>
   <main class="page">
     <header>
-      <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
+      <div class="head-row">
+        <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
+        <a class="studio" href="https://studiotico.com/">Studio Tico の仕事見本</a>
+      </div>
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
       <p class="band" data-testid="status-band">
         いま {{ parts.length }}件を表示しています（{{ counts.join(' / ') }}）
@@ -142,6 +145,12 @@ onMounted(load)
 
     <footer>
       <p>これは仕事の見本として作った簡易版です。部品はすべて作り話で、実在のデータは入っていません。</p>
+      <p class="foot-row">
+        <span>© 2026 Studio Tico</span>
+        <a href="https://studiotico.com/">studiotico.com</a>
+        <a href="https://github.com/studiotico">GitHub @studiotico</a>
+        <a href="https://x.com/StudioTico">X @StudioTico</a>
+      </p>
     </footer>
   </main>
 </template>
