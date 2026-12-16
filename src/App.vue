@@ -8,10 +8,19 @@ const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
 const error = ref('')
-const lang = ref(localStorage.getItem('compactshelf-lang') || 'ja')
+// First visit follows the browser language; a chosen language is remembered.
+const savedLang = localStorage.getItem('compactshelf-lang')
+const lang = ref(
+  savedLang === 'ja' || savedLang === 'en'
+    ? savedLang
+    : navigator.language?.toLowerCase().startsWith('ja')
+      ? 'ja'
+      : 'en',
+)
 
 const STRINGS = {
   ja: {
+    title: 'compactshelf — 部品の小さな棚',
     lead: '部品の小さな棚です。探して、状態を見て、次へ進めます。',
     showing: (n, counts) => `いま ${n}件を表示しています（${counts}）`,
     count: (label, n) => `${label} ${n}件`,
@@ -39,6 +48,7 @@ const STRINGS = {
     statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
   },
   en: {
+    title: 'compactshelf — a small shelf for parts',
     lead: 'A small shelf for parts. Search, check the status, move it on.',
     showing: (n, counts) => `Showing ${n} parts (${counts})`,
     count: (label, n) => `${label} ${n}`,
@@ -71,10 +81,15 @@ const statusLabel = (part) => t.value.statuses[part.status]
 const partName = (part) => (lang.value === 'en' ? part.nameEn : part.name)
 const partNote = (part) => (lang.value === 'en' ? part.noteEn : part.note)
 
+function applyLang() {
+  document.documentElement.lang = lang.value
+  document.title = t.value.title
+}
+
 function setLang(next) {
   lang.value = next
   localStorage.setItem('compactshelf-lang', next)
-  document.documentElement.lang = next
+  applyLang()
   message.value = ''
   error.value = ''
 }
@@ -155,7 +170,10 @@ const counts = computed(() =>
   ),
 )
 
-onMounted(load)
+onMounted(() => {
+  applyLang()
+  load()
+})
 </script>
 
 <template>
