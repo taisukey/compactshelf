@@ -13,6 +13,7 @@ import { parts, bom, STATUSES } from './data.js'
 
 const app = new Hono()
 
+const initialStatus = new Map(parts.map((p) => [p.code, p.status]))
 const view = (p) => ({ ...p, statusLabel: STATUSES[p.status] })
 const find = (code) => parts.find((p) => p.code === code)
 
@@ -41,6 +42,13 @@ app.post('/api/parts/:code/advance', (c) => {
   if (!p) return c.json({ error: 'not found' }, 404)
   if (p.status < STATUSES.length - 1) p.status += 1
   return c.json(view(p))
+})
+
+// Put the fictional sample back to its first state. Needed whichever
+// storage is chosen: advancing is one-way, so a demo needs a way back.
+app.post('/api/reset', (c) => {
+  for (const p of parts) p.status = initialStatus.get(p.code)
+  return c.json({ ok: true })
 })
 
 // BOM, one level: the parent plus its direct children.

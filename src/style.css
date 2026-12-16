@@ -125,3 +125,5 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .studio:hover { background: var(--ink); color: var(--paper); }
 .foot-row { display: flex; gap: 20px; flex-wrap: wrap; }
 .foot-row a { color: var(--ink); }
+
+.reset { margin-left: 12px; padding: 2px 10px; font-size: 0.85em; }

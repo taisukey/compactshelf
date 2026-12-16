@@ -30,6 +30,14 @@ async function advance(part) {
   message.value = `${updated.code} は「${updated.statusLabel}」になりました`
 }
 
+async function resetSample() {
+  await fetch('/api/reset', { method: 'POST' })
+  selected.value = null
+  bomView.value = null
+  await load()
+  message.value = '見本を最初の状態に戻しました'
+}
+
 async function openBom(part) {
   const res = await fetch(`/api/bom/${part.code}`)
   bomView.value = await res.json()
@@ -55,6 +63,7 @@ onMounted(load)
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
       <p class="band" data-testid="status-band">
         いま {{ parts.length }}件を表示しています（{{ counts.join(' / ') }}）
+        <button class="reset" data-testid="reset-sample" @click="resetSample">見本を最初に戻す</button>
       </p>
     </header>
 
