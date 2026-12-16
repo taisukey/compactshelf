@@ -20,7 +20,7 @@ sample parts are generic IoT parts — a gateway, a sensor node, and the
 modules inside them. No real customer, supplier, or catalogue data is
 included, and none should be added in issues or pull requests.
 
-![compactshelf screen](docs/screenshot.png)
+![compactshelf screen](docs/screenshot-en.png)
 
 Support is **best-effort**: issues are read when time allows, with no
 promise of a fix or a reply date.

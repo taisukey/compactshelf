@@ -19,7 +19,7 @@ compactshelf は Studio Tico の**簡易版の仕事見本**です。小さな�
 お客さん、仕入れ先、カタログのデータは入っていません。Issue や
 Pull Request にも持ち込まないでください。
 
-![compactshelf の画面](docs/screenshot.png)
+![compactshelf の画面](docs/screenshot-jp.png)
 
 対応は**できる範囲で**行います。読むことはあっても、直す約束や
 返事の日付の約束はありません。

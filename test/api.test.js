@@ -19,7 +19,7 @@ test('lists the twelve fictional parts with four statuses', async () => {
 })
 
 test('search matches code and name, case-insensitively', async () => {
-  assert.equal((await get('/api/parts?q=sen')).body.parts.length, 2)
+  assert.equal((await get('/api/parts?q=sen')).body.parts.length, 4) // codes SEN-* plus English 'sensor' names
   assert.equal((await get('/api/parts?q=' + encodeURIComponent('センサー'))).body.parts.length, 4)
   assert.equal((await get('/api/parts?q=no-such-part')).body.parts.length, 0)
 })

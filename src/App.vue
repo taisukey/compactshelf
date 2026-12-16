@@ -8,6 +8,76 @@ const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
 const error = ref('')
+const lang = ref(localStorage.getItem('compactshelf-lang') || 'ja')
+
+const STRINGS = {
+  ja: {
+    lead: '部品の小さな棚です。探して、状態を見て、次へ進めます。',
+    showing: (n, counts) => `いま ${n}件を表示しています（${counts}）`,
+    count: (label, n) => `${label} ${n}件`,
+    reset: '見本を最初に戻す',
+    resetDone: '見本を最初の状態に戻しました',
+    searchLabel: '部品コードか名前で探す',
+    searchHint: '例：SEN、センサー',
+    legend: '状態の色の意味',
+    shelf: '棚',
+    stock: '在庫',
+    advance: '次へ進める',
+    empty: '見つかりませんでした。言葉を変えてみてください。',
+    noPhoto: '写真はまだありません',
+    status: '状態',
+    place: '置き場所',
+    note: 'メモ',
+    cardAdvance: '状態を次へ進める',
+    children: '子部品を見る',
+    close: '閉じる',
+    bomTitle: (code) => `${code} の子部品（1段目）`,
+    noChildren: '子部品はありません。',
+    became: (code, label) => `${code} は「${label}」になりました`,
+    loadFailed: '読み込みに失敗しました。少し待って、もう一度お試しください。',
+    footer: 'これは仕事の見本として作った簡易版です。部品はすべて作り話で、実在のデータは入っていません。',
+    statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
+  },
+  en: {
+    lead: 'A small shelf for parts. Search, check the status, move it on.',
+    showing: (n, counts) => `Showing ${n} parts (${counts})`,
+    count: (label, n) => `${label} ${n}`,
+    reset: 'Reset the sample',
+    resetDone: 'The sample is back to its first state',
+    searchLabel: 'Search by part code or name',
+    searchHint: 'e.g. SEN, sensor',
+    legend: 'What the status colours mean',
+    shelf: 'Shelf',
+    stock: 'Stock',
+    advance: 'Move on',
+    empty: 'Nothing found. Try different words.',
+    noPhoto: 'No photo yet',
+    status: 'Status',
+    place: 'Location',
+    note: 'Note',
+    cardAdvance: 'Move the status on',
+    children: 'See child parts',
+    close: 'Close',
+    bomTitle: (code) => `Child parts of ${code} (one level)`,
+    noChildren: 'No child parts.',
+    became: (code, label) => `${code} is now "${label}"`,
+    loadFailed: 'Loading failed. Wait a moment and try again.',
+    footer: 'A simplified work sample. Every part is fictional; no real data is included.',
+    statuses: ['Awaiting receipt', 'Inspecting', 'Shelved', 'Ready to ship'],
+  },
+}
+const t = computed(() => STRINGS[lang.value])
+const statusLabel = (part) => t.value.statuses[part.status]
+const partName = (part) => (lang.value === 'en' ? part.nameEn : part.name)
+const partNote = (part) => (lang.value === 'en' ? part.noteEn : part.note)
+
+function setLang(next) {
+  lang.value = next
+  localStorage.setItem('compactshelf-lang', next)
+  document.documentElement.lang = next
+  message.value = ''
+  error.value = ''
+}
 
 // Every call goes through here so a failure is shown, not swallowed.
 async function api(path, options) {
@@ -17,7 +87,7 @@ async function api(path, options) {
 }
 
 function fail() {
-  error.value = '読み込みに失敗しました。少し待って、もう一度お試しください。'
+  error.value = t.value.loadFailed
 }
 
 let loadSeq = 0
@@ -50,7 +120,7 @@ async function advance(part) {
     const i = parts.value.findIndex((p) => p.code === updated.code)
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
-    message.value = `${updated.code} は「${updated.statusLabel}」になりました`
+    message.value = t.value.became(updated.code, statusLabel(updated))
     error.value = ''
   } catch {
     fail()
@@ -63,7 +133,7 @@ async function resetSample() {
     selected.value = null
     bomView.value = null
     await load()
-    message.value = '見本を最初の状態に戻しました'
+    message.value = t.value.resetDone
   } catch {
     fail()
   }
@@ -80,8 +150,8 @@ async function openBom(part) {
 }
 
 const counts = computed(() =>
-  statuses.value.map(
-    (label, i) => `${label} ${parts.value.filter((p) => p.status === i).length}件`,
+  t.value.statuses.map((label, i) =>
+    t.value.count(label, parts.value.filter((p) => p.status === i).length),
   ),
 )
 
@@ -93,21 +163,22 @@ onMounted(load)
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
+        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button></p>
       </div>
-      <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
+      <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
-        いま {{ parts.length }}件を表示しています（{{ counts.join(' / ') }}）
-        <button class="reset" data-testid="reset-sample" @click="resetSample">見本を最初に戻す</button>
+        {{ t.showing(parts.length, counts.join(' / ')) }}
+        <button class="reset" data-testid="reset-sample" @click="resetSample">{{ t.reset }}</button>
       </p>
     </header>
 
     <label class="search">
-      <span>部品コードか名前で探す</span>
+      <span>{{ t.searchLabel }}</span>
       <input
         v-model="query"
         data-testid="search-input"
         type="search"
-        placeholder="例：SEN、センサー"
+        :placeholder="t.searchHint"
         @input="load"
       />
     </label>
@@ -115,8 +186,8 @@ onMounted(load)
     <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
     <p v-else-if="message" class="message" data-testid="message">{{ message }}</p>
 
-    <ul class="legend" aria-label="状態の色の意味">
-      <li v-for="(label, i) in statuses" :key="label">
+    <ul class="legend" :aria-label="t.legend">
+      <li v-for="(label, i) in t.statuses" :key="label">
         <span class="dot" :class="`s${i}`"></span>{{ label }}
       </li>
     </ul>
@@ -125,10 +196,10 @@ onMounted(load)
       <li v-for="part in parts" :key="part.code" class="row">
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
-          <span class="name">{{ part.name }}</span>
+          <span class="name">{{ partName(part) }}</span>
           <span class="meta">
             <span class="dot" :class="`s${part.status}`"></span>
-            {{ part.statusLabel }} ・ 棚 {{ part.location }} ・ 在庫 {{ part.qty }}
+            {{ statusLabel(part) }} ・ {{ t.shelf }} {{ part.location }} ・ {{ t.stock }} {{ part.qty }}
           </span>
         </button>
         <button
@@ -137,10 +208,10 @@ onMounted(load)
           :disabled="part.status >= statuses.length - 1"
           @click="advance(part)"
         >
-          次へ進める
+          {{ t.advance }}
         </button>
       </li>
-      <li v-if="parts.length === 0" class="empty">見つかりませんでした。言葉を変えてみてください。</li>
+      <li v-if="parts.length === 0" class="empty">{{ t.empty }}</li>
     </ul>
 
     <section v-if="selected" class="card" data-testid="part-card">
@@ -150,37 +221,37 @@ onMounted(load)
           <circle cx="60" cy="38" r="16" fill="none" stroke="currentColor" />
           <path d="M14 78 L46 54 L68 68 L86 56 L106 78" fill="none" stroke="currentColor" />
         </svg>
-        <span>写真はまだありません</span>
+        <span>{{ t.noPhoto }}</span>
       </div>
       <div class="card-body">
-        <h2>{{ selected.code }}　{{ selected.name }}</h2>
+        <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
         <p>
-          状態：<span class="dot" :class="`s${selected.status}`"></span>
-          <span data-testid="card-status">{{ selected.statusLabel }}</span>
+          {{ t.status }}：<span class="dot" :class="`s${selected.status}`"></span>
+          <span data-testid="card-status">{{ statusLabel(selected) }}</span>
         </p>
-        <p>置き場所：棚 {{ selected.location }}　／　在庫：{{ selected.qty }}</p>
-        <p v-if="selected.note">メモ：{{ selected.note }}</p>
+        <p>{{ t.place }}：{{ t.shelf }} {{ selected.location }}　／　{{ t.stock }}：{{ selected.qty }}</p>
+        <p v-if="partNote(selected)">{{ t.note }}：{{ partNote(selected) }}</p>
         <div class="card-actions">
           <button
             data-testid="card-advance"
             :disabled="selected.status >= statuses.length - 1"
             @click="advance(selected)"
           >
-            状態を次へ進める
+            {{ t.cardAdvance }}
           </button>
-          <button data-testid="card-bom" @click="openBom(selected)">子部品を見る</button>
-          <button @click="selected = null; bomView = null">閉じる</button>
+          <button data-testid="card-bom" @click="openBom(selected)">{{ t.children }}</button>
+          <button @click="selected = null; bomView = null">{{ t.close }}</button>
         </div>
 
         <div v-if="bomView" class="bom" data-testid="bom-view">
-          <h3>{{ bomView.parent.code }} の子部品（1段目）</h3>
-          <p v-if="bomView.children.length === 0">子部品はありません。</p>
+          <h3>{{ t.bomTitle(bomView.parent.code) }}</h3>
+          <p v-if="bomView.children.length === 0">{{ t.noChildren }}</p>
           <ul>
             <li v-for="child in bomView.children" :key="child.code">
               <button class="link" @click="openCard(child)">
-                {{ child.code }}　{{ child.name }}
+                {{ child.code }}　{{ partName(child) }}
               </button>
-              <span>× {{ child.qtyPerParent }}（棚 {{ child.location }}、{{ child.statusLabel }}）</span>
+              <span>× {{ child.qtyPerParent }}（{{ t.shelf }} {{ child.location }}、{{ statusLabel(child) }}）</span>
             </li>
           </ul>
         </div>
@@ -188,7 +259,7 @@ onMounted(load)
     </section>
 
     <footer>
-      <p>これは仕事の見本として作った簡易版です。部品はすべて作り話で、実在のデータは入っていません。</p>
+      <p>{{ t.footer }}</p>
       <p class="foot-row">
         <span>© 2026 Studio Tico</span>
         <a href="https://studiotico.com/">studiotico.com</a>

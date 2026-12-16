@@ -21,7 +21,8 @@ app.get('/api/parts', (c) => {
     ? parts.filter(
         (p) =>
           p.code.toLowerCase().includes(q) ||
-          p.name.toLowerCase().includes(q),
+          p.name.toLowerCase().includes(q) ||
+          p.nameEn.toLowerCase().includes(q),
       )
     : parts
   return c.json({ statuses: STATUSES, parts: rows.map(view) })
