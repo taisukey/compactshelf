@@ -1,0 +1,13 @@
+// Draft only — compactshelf is a local trial and is NOT deployed.
+// When (and only when) publication is decided, the Hono app in server/
+// would run on Workers and the built SPA in dist/ would be served as
+// static assets. The Node-specific static serving in server/index.js
+// would be replaced by the assets binding below.
+{
+  "name": "compactshelf",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist"
+  }
+}

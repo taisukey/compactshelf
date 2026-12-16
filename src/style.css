@@ -1,0 +1,105 @@
+/* Studio Tico DESIGN.md: ink #151516 on paper #f7f7f8 / #e8e8ea.
+   Colour is a sign only — it appears on status dots, nowhere else.
+   Controls are ink and paper; no browser-default blue. */
+
+:root {
+  --ink: #151516;
+  --paper: #f7f7f8;
+  --paper-dim: #e8e8ea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.page { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+
+h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
+.lead { margin: 0 0 16px; }
+.band {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--paper-dim);
+  padding: 8px 0;
+  margin: 0 0 24px;
+}
+
+.search { display: block; margin-bottom: 16px; }
+.search span { display: block; font-size: 14px; margin-bottom: 4px; }
+.search input {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  accent-color: var(--ink);
+}
+
+.message { background: var(--paper-dim); padding: 8px 12px; border-radius: 4px; }
+
+.legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  list-style: none; padding: 0; margin: 0 0 12px; font-size: 14px;
+}
+
+.dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 6px; vertical-align: baseline;
+}
+/* Status colours: one colour per meaning, always with a legend. */
+.s0 { background: #b3261e; }
+.s1 { background: #e8a100; }
+.s2 { background: #2e7d32; }
+.s3 { background: #151516; }
+
+.list { list-style: none; padding: 0; margin: 0; }
+.row {
+  display: flex; gap: 12px; align-items: stretch;
+  border-bottom: 1px solid var(--paper-dim); padding: 10px 0;
+}
+.row-main {
+  flex: 1; text-align: left; background: none; border: none;
+  font: inherit; color: inherit; cursor: pointer; padding: 0;
+  display: flex; flex-direction: column;
+}
+.code { font-weight: 600; }
+.meta { font-size: 14px; }
+.empty { padding: 16px 0; }
+
+button {
+  font: inherit; cursor: pointer;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 4px; padding: 6px 14px;
+}
+button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+button:disabled { opacity: 0.35; cursor: default; }
+.advance { align-self: center; white-space: nowrap; }
+button.link { border: none; padding: 0; text-decoration: underline; }
+button.link:hover { background: none; color: var(--ink); }
+
+.card {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  border: 1px solid var(--ink); border-radius: 4px;
+  padding: 20px; margin-top: 28px; background: #fff;
+}
+.photo { width: 180px; color: var(--ink); text-align: center; font-size: 13px; }
+.photo svg { width: 100%; height: auto; display: block; }
+.card-body { flex: 1; min-width: 260px; }
+.card-body h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+.card-body p { margin: 4px 0; }
+.card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+.bom { margin-top: 20px; border-top: 1px solid var(--paper-dim); padding-top: 12px; }
+.bom h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.bom ul { list-style: none; padding: 0; margin: 0; }
+.bom li { padding: 4px 0; }
+
+footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-dim); padding-top: 12px; }
