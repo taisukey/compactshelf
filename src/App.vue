@@ -61,7 +61,7 @@ onMounted(load)
         v-model="query"
         data-testid="search-input"
         type="search"
-        placeholder="例：PST、ピストン"
+        placeholder="例：SEN、センサー"
         @input="load"
       />
     </label>

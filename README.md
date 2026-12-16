@@ -9,9 +9,10 @@ people can see, in the open, how we build a small tool: Vue (Vite, no Nuxt)
 for the screen, Hono for the API, designed to run on Cloudflare Workers.
 It is not a product and it is not the full system it is modelled on.
 
-**Mock data only.** Every part in this repository is fictional. No real
-customer, supplier, or catalogue data is included, and none should be
-added in issues or pull requests.
+**Mock data only.** Every part in this repository is fictional. The
+sample parts are generic IoT parts — a gateway, a sensor node, and the
+modules inside them. No real customer, supplier, or catalogue data is
+included, and none should be added in issues or pull requests.
 
 Support is **best-effort**: issues are read when time allows, with no
 promise of a fix or a reply date.
@@ -54,8 +55,10 @@ compactshelf は Studio Tico の**簡易版の仕事見本**です。小さな�
 裏側は Hono で、Cloudflare Workers で動く形を想定しています。
 製品そのものではなく、元になった本格版でもありません。
 
-**データはすべて作り話です。** 実在のお客さん、仕入れ先、カタログの
-データは入っていません。Issue や Pull Request にも持ち込まないでください。
+**データはすべて作り話です。** 見本の部品は一般的な IoT 部品で、
+ゲートウェイとセンサーノード、その中身のモジュールです。実在の
+お客さん、仕入れ先、カタログのデータは入っていません。Issue や
+Pull Request にも持ち込まないでください。
 
 対応は**できる範囲で**行います。読むことはあっても、直す約束や
 返事の日付の約束はありません。
