@@ -43,7 +43,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 - `server/` — Hono の API と、作り話のデータ
 - `public/logo.svg` — 三段棚の印です（`docs/branding.md` を見てください）
 - `wrangler.jsonc` — Cloudflare Workers 用の設定の下書きです（未公開）
-- `docs/` — 名前の確認、ロゴと色、公開の手順です
+- `docs/` — ロゴと色の記録です
 
 ## ライセンス
 

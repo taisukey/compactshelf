@@ -44,7 +44,7 @@ npm run dev     # terminal 2: Vite dev server (proxies /api)
 - `server/` — Hono API and the fictional mock data
 - `public/logo.svg` — the three-shelf mark (see `docs/branding.md`)
 - `wrangler.jsonc` — draft Cloudflare Workers config (not deployed)
-- `docs/` — name screening, branding, and the publishing checklist
+- `docs/` — branding notes
 
 ## Licence
 
