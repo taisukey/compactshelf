@@ -7,41 +7,76 @@ const parts = ref([])
 const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
+const error = ref('')
 
+// Every call goes through here so a failure is shown, not swallowed.
+async function api(path, options) {
+  const res = await fetch(path, options)
+  if (!res.ok) throw new Error(`${path} -> ${res.status}`)
+  return res.json()
+}
+
+function fail() {
+  error.value = '読み込みに失敗しました。少し待って、もう一度お試しください。'
+}
+
+let loadSeq = 0
 async function load() {
-  const res = await fetch(`/api/parts?q=${encodeURIComponent(query.value)}`)
-  const data = await res.json()
-  statuses.value = data.statuses
-  parts.value = data.parts
+  const seq = ++loadSeq
+  try {
+    const data = await api(`/api/parts?q=${encodeURIComponent(query.value)}`)
+    if (seq !== loadSeq) return // a newer search already answered
+    statuses.value = data.statuses
+    parts.value = data.parts
+    error.value = ''
+  } catch {
+    if (seq === loadSeq) fail()
+  }
 }
 
 async function openCard(part) {
-  const res = await fetch(`/api/parts/${part.code}`)
-  selected.value = await res.json()
-  bomView.value = null
+  try {
+    selected.value = await api(`/api/parts/${part.code}`)
+    bomView.value = null
+    error.value = ''
+  } catch {
+    fail()
+  }
 }
 
 async function advance(part) {
-  const res = await fetch(`/api/parts/${part.code}/advance`, { method: 'POST' })
-  const updated = await res.json()
-  const i = parts.value.findIndex((p) => p.code === updated.code)
-  if (i >= 0) parts.value[i] = updated
-  if (selected.value?.code === updated.code) selected.value = updated
-  message.value = `${updated.code} は「${updated.statusLabel}」になりました`
+  try {
+    const updated = await api(`/api/parts/${part.code}/advance`, { method: 'POST' })
+    const i = parts.value.findIndex((p) => p.code === updated.code)
+    if (i >= 0) parts.value[i] = updated
+    if (selected.value?.code === updated.code) selected.value = updated
+    message.value = `${updated.code} は「${updated.statusLabel}」になりました`
+    error.value = ''
+  } catch {
+    fail()
+  }
 }
 
 async function resetSample() {
-  await fetch('/api/reset', { method: 'POST' })
-  selected.value = null
-  bomView.value = null
-  await load()
-  message.value = '見本を最初の状態に戻しました'
+  try {
+    await api('/api/reset', { method: 'POST' })
+    selected.value = null
+    bomView.value = null
+    await load()
+    message.value = '見本を最初の状態に戻しました'
+  } catch {
+    fail()
+  }
 }
 
 async function openBom(part) {
-  const res = await fetch(`/api/bom/${part.code}`)
-  bomView.value = await res.json()
-  selected.value = bomView.value.parent
+  try {
+    bomView.value = await api(`/api/bom/${part.code}`)
+    selected.value = bomView.value.parent
+    error.value = ''
+  } catch {
+    fail()
+  }
 }
 
 const counts = computed(() =>
@@ -77,7 +112,8 @@ onMounted(load)
       />
     </label>
 
-    <p v-if="message" class="message" data-testid="message">{{ message }}</p>
+    <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
+    <p v-else-if="message" class="message" data-testid="message">{{ message }}</p>
 
     <ul class="legend" aria-label="状態の色の意味">
       <li v-for="(label, i) in statuses" :key="label">

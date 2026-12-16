@@ -1,4 +1,4 @@
-/* Studio Tico DESIGN.md: ink #151516 on paper #f7f7f8 / #e8e8ea.
+/* Studio Tico docs/branding.md: ink #151516 on paper #f7f7f8 / #e8e8ea.
    Colour is a sign only — it appears on status dots, nowhere else.
    Controls are ink and paper; no browser-default blue. */
 
@@ -126,3 +126,5 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .foot-row a { color: var(--ink); }
 
 .reset { margin-left: 12px; padding: 2px 10px; font-size: 0.85em; }
+
+.error { color: #b3261e; font-weight: 600; }

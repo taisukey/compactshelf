@@ -55,3 +55,10 @@ test('BOM returns the parent and its direct children', async () => {
   assert.ok(body.children.every((c) => c.qtyPerParent >= 1))
   assert.equal((await get('/api/bom/NOPE-000')).status, 404)
 })
+
+test('the Workers entry serves the same API', async () => {
+  const worker = (await import('../server/worker.js')).default
+  const res = await worker.request('/api/parts')
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).parts.length, 12)
+})
