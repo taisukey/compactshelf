@@ -1,1 +1,29 @@
-{"dependencies":{"@hono/node-server":"^1.13.0","hono":"^4.6.0","vue":"^3.5.0"},"description":"A small shelf for parts: search, status, and one level of BOM. Simplified work sample with mock data only.","devDependencies":{"@vitejs/plugin-vue":"^5.2.0","vite":"^6.0.0"},"name":"compactshelf","private":true,"scripts":{"api":"node server/index.js","build":"vite build","dev":"vite","start":"node server/index.js"},"type":"module","version":"0.0.1"}
+{
+  "name": "compactshelf",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A small shelf for parts: search, status, and one level of BOM. Simplified work sample with mock data only.",
+  "license": "MIT",
+  "author": "Studio Tico / Taisuke Yanase",
+  "homepage": "https://studiotico.com/",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "api": "node server/index.js",
+    "build": "vite build",
+    "dev": "vite",
+    "start": "node server/index.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.6.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,57 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import app from '../server/app.js'
+
+const get = async (path) => {
+  const res = await app.request(path)
+  return { status: res.status, body: await res.json() }
+}
+const post = async (path) => {
+  const res = await app.request(path, { method: 'POST' })
+  return { status: res.status, body: await res.json() }
+}
+
+test('lists the twelve fictional parts with four statuses', async () => {
+  const { status, body } = await get('/api/parts')
+  assert.equal(status, 200)
+  assert.equal(body.parts.length, 12)
+  assert.equal(body.statuses.length, 4)
+})
+
+test('search matches code and name, case-insensitively', async () => {
+  assert.equal((await get('/api/parts?q=sen')).body.parts.length, 2)
+  assert.equal((await get('/api/parts?q=' + encodeURIComponent('センサー'))).body.parts.length, 4)
+  assert.equal((await get('/api/parts?q=no-such-part')).body.parts.length, 0)
+})
+
+test('unknown part is a 404', async () => {
+  assert.equal((await get('/api/parts/ENG-100')).status, 404)
+  assert.equal((await post('/api/parts/ENG-100/advance')).status, 404)
+})
+
+test('advance moves one step and stops at the last status', async () => {
+  await post('/api/reset')
+  let body = (await post('/api/parts/ENC-120/advance')).body
+  assert.equal(body.status, 1)
+  for (let i = 0; i < 5; i++) body = (await post('/api/parts/ENC-120/advance')).body
+  assert.equal(body.status, 3)
+  assert.equal(body.statusLabel, '出庫可')
+})
+
+test('reset puts every part back to its first state', async () => {
+  await post('/api/parts/GWY-100/advance')
+  assert.equal((await post('/api/reset')).body.ok, true)
+  const { body } = await get('/api/parts')
+  const counts = [0, 0, 0, 0]
+  for (const p of body.parts) counts[p.status]++
+  assert.deepEqual(counts, [2, 2, 4, 4])
+})
+
+test('BOM returns the parent and its direct children', async () => {
+  const { status, body } = await get('/api/bom/GWY-100')
+  assert.equal(status, 200)
+  assert.equal(body.parent.code, 'GWY-100')
+  assert.equal(body.children.length, 5)
+  assert.ok(body.children.every((c) => c.qtyPerParent >= 1))
+  assert.equal((await get('/api/bom/NOPE-000')).status, 404)
+})

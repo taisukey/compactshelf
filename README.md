@@ -20,6 +20,8 @@ sample parts are generic IoT parts — a gateway, a sensor node, and the
 modules inside them. No real customer, supplier, or catalogue data is
 included, and none should be added in issues or pull requests.
 
+![compactshelf screen](docs/screenshot.png)
+
 Support is **best-effort**: issues are read when time allows, with no
 promise of a fix or a reply date.
 
@@ -38,13 +40,36 @@ npm run api     # terminal 1: API on http://localhost:8787
 npm run dev     # terminal 2: Vite dev server (proxies /api)
 ```
 
-## What is inside
+The mark is `public/logo.svg` (see `docs/branding.md`).
+`wrangler.jsonc` is a draft Cloudflare Workers config; nothing is
+deployed by default.
 
-- `src/` — Vue 3 SPA (search, part card, status advance, BOM one level)
-- `server/` — Hono API and the fictional mock data
-- `public/logo.svg` — the three-shelf mark (see `docs/branding.md`)
-- `wrangler.jsonc` — draft Cloudflare Workers config (not deployed)
-- `docs/` — branding notes
+## How it is put together
+
+- `src/` — Vue 3 single-page app (search, part card, status advance,
+  BOM one level, sample reset)
+- `server/app.js` — the Hono API routes, runtime-agnostic
+- `server/index.js` — local entry point (Node, serves the built SPA)
+- `server/worker.js` — Cloudflare Workers entry point (same API)
+- `server/data.js` — the fictional mock parts and BOM
+- `test/` — API tests (`npm test`, Node's built-in test runner)
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /api/parts?q=` | Search parts by code or name |
+| `GET /api/parts/:code` | One part card |
+| `POST /api/parts/:code/advance` | Move the status one step |
+| `POST /api/reset` | Put the sample back to its first state |
+| `GET /api/bom/:code` | Parent and its direct children |
+
+## Honest limitations
+
+State lives in memory. Restarting the server resets it, and on
+Cloudflare Workers it is per-isolate memory that may reset when the
+isolate is recycled. There is no authentication and no database; the
+write endpoints are open so anyone can try the sample and reset it.
+That is the right size for a work sample, and it is not how the full
+system it is modelled on keeps its data.
 
 ## Licence
 

@@ -19,6 +19,8 @@ compactshelf は Studio Tico の**簡易版の仕事見本**です。小さな�
 お客さん、仕入れ先、カタログのデータは入っていません。Issue や
 Pull Request にも持ち込まないでください。
 
+![compactshelf の画面](docs/screenshot.png)
+
 対応は**できる範囲で**行います。読むことはあっても、直す約束や
 返事の日付の約束はありません。
 
@@ -37,13 +39,36 @@ npm run api     # 1つ目のターミナル：API（8787番）
 npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 ```
 
-## 中身
+印は `public/logo.svg` です（`docs/branding.md` を見てください）。
+`wrangler.jsonc` は Cloudflare Workers 用の設定の下書きで、
+既定では何も公開されません。
 
-- `src/` — Vue 3 の画面（検索、部品カード、状態を進める、子部品1段）
-- `server/` — Hono の API と、作り話のデータ
-- `public/logo.svg` — 三段棚の印です（`docs/branding.md` を見てください）
-- `wrangler.jsonc` — Cloudflare Workers 用の設定の下書きです（未公開）
-- `docs/` — ロゴと色の記録です
+## 作り
+
+- `src/` — Vue 3 の画面です（検索、部品カード、状態を進める、
+  子部品1段、見本を戻す）
+- `server/app.js` — Hono の API です。動かす場所に依りません
+- `server/index.js` — 手元用の入口です（Node、組み立てた画面も出します）
+- `server/worker.js` — Cloudflare Workers 用の入口です（同じ API です）
+- `server/data.js` — 作り話の部品と子部品の表です
+- `test/` — API のテストです（`npm test`、Node 標準の道具です）
+
+| 入口 | すること |
+| --- | --- |
+| `GET /api/parts?q=` | コードか名前で部品を探します |
+| `GET /api/parts/:code` | 部品カードを1枚出します |
+| `POST /api/parts/:code/advance` | 状態を1段進めます |
+| `POST /api/reset` | 見本を最初の状態に戻します |
+| `GET /api/bom/:code` | 親と、その子部品を出します |
+
+## 正直な限界
+
+状態はメモリの中だけにあります。サーバを再起動すると最初に戻り、
+Cloudflare Workers では実行の単位ごとに分かれて、入れ替わりの時に
+戻ることがあります。ログインの仕組みもデータベースも無く、書き込む
+入口は開いています。誰でも試して、戻せるようにするためです。
+仕事見本としてはこの大きさで足りますが、元になった本格版の
+データの持ち方とは違います。
 
 ## ライセンス
 
