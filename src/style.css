@@ -34,7 +34,10 @@ body {
   .list { grid-template-columns: 1fr; }
 }
 
-h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
+h1 { font-size: 32px; font-weight: 400; margin: 0 0 4px; }
+h1 strong { font-weight: 700; }
+.lockup { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; }
 .lead { margin: 0 0 16px; }
 .band {
   border-top: 2px solid var(--ink);

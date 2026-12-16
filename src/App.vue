@@ -48,7 +48,7 @@ onMounted(load)
 <template>
   <main class="page">
     <header>
-      <h1>compactshelf</h1>
+      <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
       <p class="lead">部品の小さな棚です。探して、状態を見て、次へ進めます。</p>
       <p class="band" data-testid="status-band">
         いま {{ parts.length }}件を表示しています（{{ counts.join(' / ') }}）
