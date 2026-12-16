@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: API smoke test
+        run: |
+          npm start &
+          for i in $(seq 1 20); do
+            curl -fs http://localhost:8787/api/parts > /tmp/parts.json && break
+            sleep 0.5
+          done
+          node -e "const d=require('/tmp/parts.json'); if(d.parts.length!==12) throw new Error('expected 12 mock parts, got '+d.parts.length)"
+          curl -fs http://localhost:8787/ > /dev/null
