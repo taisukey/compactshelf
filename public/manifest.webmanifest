@@ -1,0 +1,1 @@
+{ "name": "compactshelf", "short_name": "compactshelf", "start_url": "/", "display": "standalone", "background_color": "#f7f7f8", "theme_color": "#151516", "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }] }

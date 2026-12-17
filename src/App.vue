@@ -59,7 +59,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -96,7 +96,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.',
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -133,7 +133,7 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -196,6 +196,7 @@ async function advance(part) {
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
     message.value = t.value.became(updated.code, statusLabel(updated))
+    logHistory(message.value)
     justAdvanced.value = updated.code
     setTimeout(() => { if (justAdvanced.value === updated.code) justAdvanced.value = '' }, 900)
     error.value = ''
@@ -211,6 +212,7 @@ async function resetSample() {
     bomView.value = null
     await load()
     message.value = t.value.resetDone
+    logHistory(message.value)
   } catch {
     fail()
   }
@@ -270,6 +272,19 @@ function onKey(e) {
 }
 
 const accountOpen = ref(false)
+const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+const lightbox = ref(null)
+const pendingImport = ref(null)
+const historyLog = ref(JSON.parse(localStorage.getItem('compactshelf-history') || '[]'))
+function logHistory(text) {
+  historyLog.value = [{ at: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), text }, ...historyLog.value].slice(0, 20)
+  localStorage.setItem('compactshelf-history', JSON.stringify(historyLog.value))
+}
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  localStorage.setItem('compactshelf-theme', theme.value)
+  document.documentElement.dataset.theme = theme.value
+}
 const paletteOpen = ref(false)
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
@@ -281,6 +296,7 @@ function saveAccount() {
   accountOpen.value = false
 }
 function exportParts(kind) {
+  logHistory(`${t.value.exportLabel} ${kind.toUpperCase()}`)
   const rows = parts.value
   if (kind === 'json') download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows }, null, 2)], { type: 'application/json' }))
   else if (kind === 'csv') download('compactshelf-parts.csv', new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }))
@@ -298,11 +314,14 @@ async function importParts(event) {
     } else if (file.name.endsWith('.csv')) rows = parseCsv(await file.text())
     else if (file.name.endsWith('.xlsx')) rows = await parseXlsx(file)
     else throw new Error('unknown type')
-    const res = await api('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: rows }) })
-    statusFilter.value = null
-    await load()
-    message.value = t.value.imported(res.count)
-    error.value = ''
+    const before = new Map(parts.value.map((part) => [part.code, JSON.stringify(part)]))
+    const after = new Map(rows.map((r) => [String(r.code), r]))
+    pendingImport.value = {
+      rows,
+      added: [...after.keys()].filter((c) => !before.has(c)).length,
+      removed: [...before.keys()].filter((c) => !after.has(c)).length,
+      changed: [...after.entries()].filter(([c, r]) => before.has(c) && Number(r.status ?? 0) !== parts.value.find((part) => part.code === c)?.status).length,
+    }
   } catch {
     error.value = t.value.importFailed
   }
@@ -350,7 +369,20 @@ async function restoreFromUrl() {
   if (found) await openCard(found)
   syncUrl()
 }
+
+async function applyImport() {
+  try {
+    const res = await api('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: pendingImport.value.rows }) })
+    pendingImport.value = null
+    statusFilter.value = null
+    await load()
+    message.value = t.value.imported(res.count)
+    logHistory(message.value)
+    error.value = ''
+  } catch { error.value = t.value.importFailed }
+}
 onMounted(() => {
+  document.documentElement.dataset.theme = theme.value
   applyLang()
   restoreFromUrl()
   window.addEventListener('keydown', onKey)
@@ -363,7 +395,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
-        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="account-btn" data-testid="account-open" @click="accountOpen = true">{{ account.name ? account.name.slice(0, 1) : '○' }}</button></p>
+        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="account-btn" data-testid="theme-toggle" @click="toggleTheme">{{ theme === 'dark' ? '☀' : '☾' }}</button><button class="account-btn" data-testid="account-open" @click="accountOpen = true">{{ account.name ? account.name.slice(0, 1) : '○' }}</button></p>
       </div>
       <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
@@ -396,6 +428,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <label class="import-btn">{{ t.importLabel }}<input data-testid="import-file" type="file" accept=".json,.csv,.xlsx" hidden @change="importParts" /></label>
     </div>
 
+    <div v-if="pendingImport" class="diff-bar" data-testid="import-diff">
+      <span>{{ t.diff(pendingImport.added, pendingImport.changed, pendingImport.removed) }}</span>
+      <button data-testid="import-apply" @click="applyImport">{{ t.apply }}</button>
+      <button @click="pendingImport = null">{{ t.cancel }}</button>
+    </div>
     <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
     <Transition name="fade"><p v-if="message" class="message" data-testid="message">{{ message }}</p></Transition>
 
@@ -412,6 +449,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <button v-for="(label, i) in t.statuses" :key="label" :class="{ on: statusFilter === i }" @click="statusFilter = i">
         <span class="dot" :class="`s${i}`"></span>{{ label }}<span class="badge">{{ rawCounts[i] }}</span>
       </button>
+      <h2 class="hist-head">{{ t.history }}</h2>
+      <ul class="history" data-testid="history">
+        <li v-for="(h, i) in historyLog.slice(0, 6)" :key="i"><span>{{ h.at }}</span>{{ h.text }}</li>
+      </ul>
     </aside>
     <TransitionGroup name="rows" tag="ul" class="list">
       <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code, kbd: i === kbdIndex }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
@@ -439,7 +480,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
     <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
     <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card">
-      <div class="photo"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
+      <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
         <p>
@@ -503,6 +544,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         </li>
       </ul>
     </section>
+
+    <div v-if="lightbox" class="lightbox" data-testid="lightbox" @click="lightbox = null">
+      <img :src="`/parts/${lightbox.code}.jpg`" :alt="partName(lightbox)" />
+      <p>{{ lightbox.code }}　{{ partName(lightbox) }}</p>
+    </div>
 
     <footer>
       <p>{{ t.footer }}</p>
