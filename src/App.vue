@@ -276,8 +276,13 @@ const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(pr
 const lightbox = ref(null)
 const pendingImport = ref(null)
 const historyLog = ref(JSON.parse(localStorage.getItem('compactshelf-history') || '[]'))
+function historyTime(at) {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return at
+  return d.toLocaleTimeString(lang.value === 'en' ? 'en-US' : lang.value, { hour: '2-digit', minute: '2-digit', hour12: lang.value === 'en' })
+}
 function logHistory(text) {
-  historyLog.value = [{ at: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), text }, ...historyLog.value].slice(0, 20)
+  historyLog.value = [{ at: new Date().toISOString(), text }, ...historyLog.value].slice(0, 20)
   localStorage.setItem('compactshelf-history', JSON.stringify(historyLog.value))
 }
 function toggleTheme() {
@@ -495,7 +500,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </button>
       <h2 class="hist-head">{{ t.history }}</h2>
       <ul class="history" data-testid="history">
-        <li v-for="(h, i) in historyLog.slice(0, 6)" :key="i"><span>{{ h.at }}</span>{{ h.text }}</li>
+        <li v-for="(h, i) in historyLog.slice(0, 6)" :key="i"><span>{{ historyTime(h.at) }}</span>{{ h.text }}</li>
       </ul>
     </aside>
     <table v-if="viewMode==='table'" class="db-table" data-testid="db-table">
