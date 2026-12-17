@@ -247,3 +247,8 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .qty-cell button { font:inherit; width:26px; height:26px; margin:0 6px; padding:0; border:1px solid var(--paper-dim); border-radius:4px; background:transparent; color:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
 .history-more { font:inherit; font-size:12.5px; background:none; border:0; color:inherit; cursor:pointer; padding:2px 0; text-decoration:underline; opacity:.75; }
 .history li span { margin-right:8px; }
+.hist-head { border-top:2px solid var(--ink); margin-top:22px; padding-top:14px; }
+.history li { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:baseline; font-size:12.5px; }
+.hist-time { opacity:.6; margin-right:0; white-space:nowrap; }
+.hist-main { min-width:0; overflow-wrap:anywhere; }
+.hist-tail { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }

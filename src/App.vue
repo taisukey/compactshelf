@@ -282,6 +282,10 @@ function historyTime(at) {
   if (Number.isNaN(d.getTime())) return at
   return d.toLocaleTimeString(lang.value === 'en' ? 'en-US' : lang.value, { hour: '2-digit', minute: '2-digit', hour12: lang.value === 'en' })
 }
+function historyParts(text) {
+  const m = text.match(/^(.*?)\s+((?:在庫|Qty|Qtà)\s+\d+)$/)
+  return m ? { main: m[1], tail: m[2] } : { main: text, tail: '' }
+}
 function logHistory(text) {
   historyLog.value = [{ at: new Date().toISOString(), text }, ...historyLog.value].slice(0, histPrefs.value.keep)
   localStorage.setItem('compactshelf-history', JSON.stringify(historyLog.value))
@@ -505,7 +509,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </button>
       <h2 class="hist-head">{{ t.history }}</h2>
       <ul class="history" data-testid="history">
-        <li v-for="(h, i) in historyLog.slice(0, historyOpen ? histPrefs.keep : histPrefs.show)" :key="i"><span>{{ historyTime(h.at) }}</span>{{ h.text }}</li>
+        <li v-for="(h, i) in historyLog.slice(0, historyOpen ? histPrefs.keep : histPrefs.show)" :key="i"><span class="hist-time">{{ historyTime(h.at) }}</span><span class="hist-main">{{ historyParts(h.text).main }}</span><span class="hist-tail">{{ historyParts(h.text).tail }}</span></li>
       </ul>
       <button v-if="historyLog.length > histPrefs.show" class="history-more" data-testid="history-more" @click="historyOpen = !historyOpen">{{ historyOpen ? t.less : t.more(historyLog.length - histPrefs.show) }}</button>
     </aside>
