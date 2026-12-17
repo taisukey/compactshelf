@@ -173,7 +173,7 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .row { animation:rise .38s cubic-bezier(.2,.7,.2,1) both; transition:border-color .2s, box-shadow .2s; }
 .row:hover { border-color:var(--ink); }
 .rows-move { transition:transform .35s cubic-bezier(.2,.7,.2,1); }
-.rows-leave-active { transition:opacity .18s, transform .18s; position:absolute; }
+.rows-leave-active { position:absolute; opacity:0; animation:none; transition:none; pointer-events:none; }
 .rows-leave-to { opacity:0; transform:translateY(4px); }
 @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(232,161,0,.55); } 100% { box-shadow:0 0 0 14px rgba(232,161,0,0); } }
 .row.pulse { animation:pulse .9s ease-out; border-color:#e8a100; }
