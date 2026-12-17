@@ -286,6 +286,8 @@ function toggleTheme() {
   document.documentElement.dataset.theme = theme.value
 }
 const paletteOpen = ref(false)
+const langOpen = ref(false)
+const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
 const kbdIndex = ref(0)
@@ -395,7 +397,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
-        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="account-btn" data-testid="theme-toggle" :aria-label="theme === 'dark' ? t.toLight : t.toDark" :title="theme === 'dark' ? t.toLight : t.toDark" @click="toggleTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button></p>
+        <div class="lang-switch">
+        <span class="lang-wrap">
+          <button class="lang-btn" data-testid="lang-open" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} {{ LANGS.find(l => l.code === lang).name }} ▾</button>
+          <span v-if="langOpen" class="lang-menu" data-testid="lang-menu">
+            <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false">{{ l.flag }} {{ l.name }}</button>
+          </span>
+        </span>
+        <button class="account-btn" data-testid="theme-toggle" :aria-label="theme === 'dark' ? t.toLight : t.toDark" :title="theme === 'dark' ? t.toLight : t.toDark" @click="toggleTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button>
+      </div>
       </div>
       <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">

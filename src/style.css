@@ -222,3 +222,12 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .photo { cursor:zoom-in; }
 .head-text-btn { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--paper-dim); border-radius:999px; background:transparent; color:inherit; cursor:pointer; }
 .head-text-btn:hover { border-color:var(--ink); }
+.lang-switch { display:flex; align-items:center; gap:4px; }
+.lang-wrap { position:relative; }
+.lang-btn { opacity:1 !important; font-size:14px; }
+.lang-menu { position:absolute; right:0; top:calc(100% + 6px); display:flex; flex-direction:column; min-width:150px; background:#fff; border:1px solid var(--paper-dim); border-radius:6px; box-shadow:0 12px 34px rgba(21,21,22,.18); padding:5px; z-index:35; }
+:root[data-theme="dark"] .lang-menu { background:#202226; }
+.lang-menu button { text-align:left; padding:7px 10px; border-radius:4px; opacity:1; }
+.lang-menu button:hover { background:var(--paper-dim); }
+.lang-menu button.on { font-weight:700; text-decoration:none; }
+.account-btn { border:0 !important; border-radius:0 !important; width:auto; height:auto; padding:4px !important; margin-left:8px; display:inline-flex; }
