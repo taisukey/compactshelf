@@ -220,3 +220,5 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .lightbox img { max-width:min(880px,92vw); max-height:78vh; border-radius:6px; }
 .lightbox p { color:#f7f7f8; margin:0; }
 .photo { cursor:zoom-in; }
+.head-text-btn { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--paper-dim); border-radius:999px; background:transparent; color:inherit; cursor:pointer; }
+.head-text-btn:hover { border-color:var(--ink); }

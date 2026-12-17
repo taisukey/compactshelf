@@ -59,7 +59,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -96,7 +96,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -133,7 +133,7 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -395,7 +395,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
-        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="account-btn" data-testid="theme-toggle" @click="toggleTheme">{{ theme === 'dark' ? '☀' : '☾' }}</button><button class="account-btn" data-testid="account-open" @click="accountOpen = true">{{ account.name ? account.name.slice(0, 1) : '○' }}</button></p>
+        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="head-text-btn" data-testid="theme-toggle" @click="toggleTheme">{{ theme === 'dark' ? t.toLight : t.toDark }}</button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button></p>
       </div>
       <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
