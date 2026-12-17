@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 
 const query = ref('')
 const statuses = ref([])
@@ -7,6 +7,7 @@ const parts = ref([])
 const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
+const statusFilter = ref(null) // Partline-style sidebar filter
 const error = ref('')
 // First visit follows the browser language; a chosen language is remembered.
 const savedLang = localStorage.getItem('compactshelf-lang')
@@ -46,6 +47,11 @@ const STRINGS = {
     loadFailed: '読み込みに失敗しました。少し待って、もう一度お試しください。',
     footer: 'これは仕事の見本として作った簡易版です。部品はすべて作り話で、実在のデータは入っていません。',
     statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
+    all: 'すべて',
+    stopped: '止まっているもの',
+    ready: '出せるもの',
+    tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
+    bandOk: (stopped, ready) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -74,6 +80,11 @@ const STRINGS = {
     loadFailed: 'Loading failed. Wait a moment and try again.',
     footer: 'A simplified work sample. Every part is fictional; no real data is included.',
     statuses: ['Awaiting receipt', 'Inspecting', 'Shelved', 'Ready to ship'],
+    all: 'All',
+    stopped: 'Waiting',
+    ready: 'Ready',
+    tiles: ['Search parts', 'See child parts', 'Reset the sample'],
+    bandOk: (stopped, ready) => `${stopped} waiting, ${ready} ready to ship.`,
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -164,16 +175,32 @@ async function openBom(part) {
   }
 }
 
+const visibleParts = computed(() => {
+  if (statusFilter.value === null) return parts.value
+  // The "stopped" tile counts two statuses, so it filters both.
+  if (statusFilter.value === 'stopped') return parts.value.filter((p) => p.status < 2)
+  return parts.value.filter((p) => p.status === statusFilter.value)
+})
+const rawCounts = computed(() => t.value.statuses.map((_, i) => parts.value.filter((p) => p.status === i).length))
 const counts = computed(() =>
   t.value.statuses.map((label, i) =>
     t.value.count(label, parts.value.filter((p) => p.status === i).length),
   ),
 )
 
+function focusSearch() {
+  statusFilter.value = null
+  document.querySelector('[data-testid="search-input"]')?.focus()
+}
+function onKey(e) {
+  if (e.key === 'Escape') { selected.value = null; bomView.value = null }
+}
 onMounted(() => {
   applyLang()
   load()
+  window.addEventListener('keydown', onKey)
 })
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -185,9 +212,14 @@ onMounted(() => {
       </div>
       <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
-        {{ t.showing(parts.length, counts.join(' / ')) }}
-        <button class="reset" data-testid="reset-sample" @click="resetSample">{{ t.reset }}</button>
+        {{ t.bandOk(rawCounts[0] + rawCounts[1], rawCounts[3]) }}
+        <span class="band-sub">{{ t.showing(parts.length, counts.join(' / ')) }}</span>
       </p>
+      <div class="tiles">
+        <button class="tile" @click="focusSearch"><span>{{ t.tiles[0] }}</span><strong>{{ parts.length }}</strong></button>
+        <button class="tile" :class="{ on: statusFilter === 'stopped' }" @click="statusFilter = 'stopped'"><span>{{ t.stopped }}</span><strong>{{ rawCounts[0] + rawCounts[1] }}</strong></button>
+        <button class="tile" data-testid="reset-sample" @click="resetSample"><span>{{ t.tiles[2] }}</span><strong>↺</strong></button>
+      </div>
     </header>
 
     <label class="search">
@@ -210,8 +242,16 @@ onMounted(() => {
       </li>
     </ul>
 
+    <div class="work">
+    <aside class="side">
+      <h2>{{ t.status }}</h2>
+      <button :class="{ on: statusFilter === null }" @click="statusFilter = null">{{ t.all }}<span class="badge">{{ parts.length }}</span></button>
+      <button v-for="(label, i) in t.statuses" :key="label" :class="{ on: statusFilter === i }" @click="statusFilter = i">
+        <span class="dot" :class="`s${i}`"></span>{{ label }}<span class="badge">{{ rawCounts[i] }}</span>
+      </button>
+    </aside>
     <ul class="list">
-      <li v-for="part in parts" :key="part.code" class="row">
+      <li v-for="part in visibleParts" :key="part.code" class="row">
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
           <span class="name">{{ partName(part) }}</span>
@@ -229,10 +269,12 @@ onMounted(() => {
           {{ t.advance }}
         </button>
       </li>
-      <li v-if="parts.length === 0" class="empty">{{ t.empty }}</li>
+      <li v-if="visibleParts.length === 0" class="empty">{{ t.empty }}</li>
     </ul>
+    </div>
 
-    <section v-if="selected" class="card" data-testid="part-card">
+    <div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div>
+    <section v-if="selected" class="card drawer" data-testid="part-card">
       <div class="photo" aria-hidden="true">
         <svg viewBox="0 0 120 90" role="img">
           <rect x="1" y="1" width="118" height="88" fill="none" stroke="currentColor" />

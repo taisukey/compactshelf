@@ -132,3 +132,32 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .lang-switch button { background: transparent; border: 0; padding: 2px 6px; cursor: pointer; color: inherit; opacity: .55; font: inherit; }
 .lang-switch button.on { opacity: 1; font-weight: 700; text-decoration: underline; }
 .lang-switch button:hover { background: transparent; color: inherit; opacity: 1; }
+
+/* Prototype: Partline grammar — state band, entry tiles, sidebar counts. */
+.page { max-width: 1120px; }
+.band { font-size: 20px; font-weight: 600; border-top: 3px solid var(--ink); }
+.band-sub { display:block; font-size:14px; font-weight:400; opacity:.75; }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 24px; }
+.tile { display:flex; justify-content:space-between; align-items:center; padding:18px; background:#fff; text-align:left; font-size:16px; }
+.tile strong { font-size:26px; }
+.work { display:grid; grid-template-columns:220px 1fr; gap:32px; align-items:start; }
+.side { border-top:2px solid var(--ink); padding-top:8px; position:sticky; top:16px; }
+.side h2 { font-size:14px; margin:0 0 8px; }
+.side button { display:flex; width:100%; align-items:center; border:0; background:transparent; padding:8px 6px; text-align:left; }
+.side button:hover { background:var(--paper-dim); color:var(--ink); }
+.side button.on { background:var(--ink); color:var(--paper); }
+.badge { margin-left:auto; font-variant-numeric:tabular-nums; }
+.list { grid-template-columns:1fr 1fr; }
+.row { background:#fff; border:1px solid var(--paper-dim); padding:12px; margin-bottom:10px; }
+.card { border-top:3px solid var(--ink); }
+@media (max-width:820px){ .work{grid-template-columns:1fr} .side{position:static} .tiles{grid-template-columns:1fr} .list{grid-template-columns:1fr} }
+
+/* Detail popover as a right drawer, one sheet for everything. */
+.backdrop { position:fixed; inset:0; background:rgba(21,21,22,.35); z-index:20; }
+.card.drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:21; margin:0; border:0; border-left:3px solid var(--ink); border-radius:0; overflow:auto; flex-direction:column; box-shadow:-12px 0 32px rgba(21,21,22,.18); }
+.drawer .photo { width:100%; }
+@media (max-width:720px){ .card.drawer{ width:100vw; } }
+
+.drawer .photo { width:180px; }
+
+.tile.on { background:var(--ink); color:var(--paper); }
