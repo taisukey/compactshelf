@@ -7,7 +7,8 @@ const parts = ref([])
 const selected = ref(null) // part card currently open
 const bomView = ref(null) // { parent, children } when BOM is open
 const message = ref('')
-const statusFilter = ref(null) // Partline-style sidebar filter
+const statusFilter = ref(null)
+const justAdvanced = ref('') // Partline-style sidebar filter
 const error = ref('')
 // First visit follows the browser language; a chosen language is remembered.
 const savedLang = localStorage.getItem('compactshelf-lang')
@@ -147,6 +148,8 @@ async function advance(part) {
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
     message.value = t.value.became(updated.code, statusLabel(updated))
+    justAdvanced.value = updated.code
+    setTimeout(() => { if (justAdvanced.value === updated.code) justAdvanced.value = '' }, 900)
     error.value = ''
   } catch {
     fail()
@@ -234,7 +237,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </label>
 
     <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
-    <p v-else-if="message" class="message" data-testid="message">{{ message }}</p>
+    <Transition name="fade"><p v-if="message" class="message" data-testid="message">{{ message }}</p></Transition>
 
     <ul class="legend" :aria-label="t.legend">
       <li v-for="(label, i) in t.statuses" :key="label">
@@ -250,8 +253,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <span class="dot" :class="`s${i}`"></span>{{ label }}<span class="badge">{{ rawCounts[i] }}</span>
       </button>
     </aside>
-    <ul class="list">
-      <li v-for="part in visibleParts" :key="part.code" class="row">
+    <TransitionGroup name="rows" tag="ul" class="list">
+      <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
           <span class="name">{{ partName(part) }}</span>
@@ -270,11 +273,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         </button>
       </li>
       <li v-if="visibleParts.length === 0" class="empty">{{ t.empty }}</li>
-    </ul>
+    </TransitionGroup>
     </div>
 
-    <div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div>
-    <section v-if="selected" class="card drawer" data-testid="part-card">
+    <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
+    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card">
       <div class="photo" aria-hidden="true">
         <svg viewBox="0 0 120 90" role="img">
           <rect x="1" y="1" width="118" height="88" fill="none" stroke="currentColor" />
@@ -316,7 +319,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           </ul>
         </div>
       </div>
-    </section>
+    </section></Transition>
 
     <footer>
       <p>{{ t.footer }}</p>

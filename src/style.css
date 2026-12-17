@@ -167,3 +167,24 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
   .tile strong{font-size:20px}
   .band{font-size:18px}
 }
+
+/* Prototype: quiet motion. Short, once, and off when the OS asks. */
+@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.row { animation:rise .38s cubic-bezier(.2,.7,.2,1) both; transition:border-color .2s, box-shadow .2s; }
+.row:hover { border-color:var(--ink); }
+.rows-move { transition:transform .35s cubic-bezier(.2,.7,.2,1); }
+.rows-leave-active { transition:opacity .18s, transform .18s; position:absolute; }
+.rows-leave-to { opacity:0; transform:translateY(4px); }
+@keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(232,161,0,.55); } 100% { box-shadow:0 0 0 14px rgba(232,161,0,0); } }
+.row.pulse { animation:pulse .9s ease-out; border-color:#e8a100; }
+.tile, .side button, button { transition:background .18s, color .18s, transform .12s; }
+.tile:active, button:active:not(:disabled) { transform:translateY(1px); }
+.fade-enter-active, .fade-leave-active { transition:opacity .22s; }
+.fade-enter-from, .fade-leave-to { opacity:0; }
+.drawer-enter-active { transition:transform .32s cubic-bezier(.2,.8,.2,1); }
+.drawer-leave-active { transition:transform .22s ease-in; }
+.drawer-enter-from, .drawer-leave-to { transform:translateX(105%); }
+.message { animation:rise .3s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; }
+}
