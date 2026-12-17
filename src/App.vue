@@ -33,7 +33,6 @@ const STRINGS = {
     resetDone: '見本を最初の状態に戻しました',
     searchLabel: '部品コードか名前で探す',
     searchHint: '例：SEN、センサー',
-    legend: '状態の色の意味',
     shelf: '棚',
     stock: '在庫',
     advance: '次へ進める',
@@ -70,7 +69,6 @@ const STRINGS = {
     resetDone: 'The sample is back to its first state',
     searchLabel: 'Search by part code or name',
     searchHint: 'e.g. SEN, sensor',
-    legend: 'What the status colours mean',
     shelf: 'Shelf',
     stock: 'Stock',
     advance: 'Move on',
@@ -107,7 +105,6 @@ const STRINGS = {
     resetDone: "L'esempio è tornato allo stato iniziale",
     searchLabel: 'Cerca per codice o nome',
     searchHint: 'es. SEN, sensore',
-    legend: 'Significato dei colori di stato',
     shelf: 'Scaffale',
     stock: 'Giacenza',
     advance: 'Avanza',
@@ -494,11 +491,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <button @click="exportSelected">{{ t.exportSel }}</button>
       </span>
     </div>
-    <ul class="legend" :aria-label="t.legend">
-      <li v-for="(label, i) in t.statuses" :key="label">
-        <span class="dot" :class="`s${i}`"></span>{{ label }}
-      </li>
-    </ul>
 
     <div class="work">
     <aside class="side">
