@@ -61,6 +61,9 @@ deployed by default.
 | `POST /api/parts/:code/advance` | Move the status one step |
 | `POST /api/reset` | Put the sample back to its first state |
 | `GET /api/bom/:code` | Parent and its direct children |
+| `POST /api/import` | Replace the shelf with posted rows (JSON) |
+
+The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps a small account setting in the browser (no login). A read-only MCP server is included: `npm run mcp` (tools: `list_parts`, `search_parts`, `get_part`, `get_bom`).
 
 ## Honest limitations
 

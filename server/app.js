@@ -22,7 +22,8 @@ app.get('/api/parts', (c) => {
         (p) =>
           p.code.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
-          p.nameEn.toLowerCase().includes(q),
+          p.nameEn.toLowerCase().includes(q) ||
+          (p.nameIt || '').toLowerCase().includes(q),
       )
     : parts
   return c.json({ statuses: STATUSES, parts: rows.map(view) })
@@ -58,6 +59,34 @@ app.get('/api/bom/:code', (c) => {
     qtyPerParent: row.qty,
   }))
   return c.json({ parent: view(parent), children })
+})
+
+
+// Import replaces the shelf with the posted rows (sample scale only:
+// at most 200 rows, codes required, unknown fields dropped).
+app.post('/api/import', async (c) => {
+  const body = await c.req.json().catch(() => null)
+  const rows = Array.isArray(body?.parts) ? body.parts : null
+  if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)
+  const clean = []
+  for (const r of rows) {
+    const code = String(r.code || '').trim()
+    if (!code) return c.json({ error: 'code required' }, 400)
+    clean.push({
+      code,
+      name: String(r.name || code),
+      nameEn: String(r.nameEn || r.name || code),
+      nameIt: String(r.nameIt || r.nameEn || r.name || code),
+      status: Math.min(3, Math.max(0, Number(r.status) || 0)),
+      location: String(r.location || '-'),
+      qty: Math.max(0, Number(r.qty) || 0),
+      note: String(r.note || ''),
+      noteEn: String(r.noteEn || r.note || ''),
+      noteIt: String(r.noteIt || r.note || ''),
+    })
+  }
+  parts.splice(0, parts.length, ...clean)
+  return c.json({ ok: true, count: clean.length })
 })
 
 export default app

@@ -60,6 +60,9 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 | `POST /api/parts/:code/advance` | 状態を1段進めます |
 | `POST /api/reset` | 見本を最初の状態に戻します |
 | `GET /api/bom/:code` | 親と、その子部品を出します |
+| `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |
+
+画面からは JSON / CSV / XLSX の書き出しと読み込みができます。日本語・English・Italiano の3言語で、アカウント設定はブラウザの中だけに残ります（ログインはありません）。読み取り専用の MCP サーバも入っています：`npm run mcp`（道具は `list_parts`、`search_parts`、`get_part`、`get_bom`）。
 
 ## 正直な限界
 

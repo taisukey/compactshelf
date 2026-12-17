@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.js'
 
 const query = ref('')
 const statuses = ref([])
@@ -13,11 +14,13 @@ const error = ref('')
 // First visit follows the browser language; a chosen language is remembered.
 const savedLang = localStorage.getItem('compactshelf-lang')
 const lang = ref(
-  savedLang === 'ja' || savedLang === 'en'
+  ['ja', 'en', 'it'].includes(savedLang)
     ? savedLang
     : navigator.language?.toLowerCase().startsWith('ja')
       ? 'ja'
-      : 'en',
+      : navigator.language?.toLowerCase().startsWith('it')
+        ? 'it'
+        : 'en',
 )
 
 const STRINGS = {
@@ -53,6 +56,10 @@ const STRINGS = {
     ready: '出せるもの',
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
     bandOk: (stopped, ready) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
+    exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
+    imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
+    name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -86,12 +93,53 @@ const STRINGS = {
     ready: 'Ready',
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
     bandOk: (stopped, ready) => `${stopped} waiting, ${ready} ready to ship.`,
+    exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
+    imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
+    name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
+    accountNote: 'Sample only: saved in this browser. No password, no login.',
+  },
+  it: {
+    title: 'compactshelf — un piccolo scaffale per ricambi',
+    lead: 'Un piccolo scaffale per ricambi. Cerca, controlla lo stato, fai avanzare.',
+    showing: (n, counts) => `${n} ricambi (${counts})`,
+    count: (label, n) => `${label} ${n}`,
+    reset: "Ripristina l'esempio",
+    resetDone: "L'esempio è tornato allo stato iniziale",
+    searchLabel: 'Cerca per codice o nome',
+    searchHint: 'es. SEN, sensore',
+    legend: 'Significato dei colori di stato',
+    shelf: 'Scaffale',
+    stock: 'Giacenza',
+    advance: 'Avanza',
+    empty: 'Nessun ricambio trovato. Prova altre parole.',
+    noPhoto: 'Nessuna foto',
+    status: 'Stato',
+    place: 'Posizione',
+    note: 'Nota',
+    cardAdvance: 'Fai avanzare lo stato',
+    children: 'Vedi ricambi figli',
+    close: 'Chiudi',
+    bomTitle: (code) => `Ricambi figli di ${code} (un livello)`,
+    noChildren: 'Nessun ricambio figlio.',
+    became: (code, label) => `${code} è ora "${label}"`,
+    loadFailed: 'Caricamento non riuscito. Attendi e riprova.',
+    footer: 'Un esempio di lavoro. Tutti i ricambi sono fittizi.',
+    statuses: ['In attesa', 'In verifica', 'A scaffale', 'Pronto'],
+    all: 'Tutti',
+    stopped: 'In attesa',
+    ready: 'Pronti',
+    tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
+    bandOk: (stopped, ready) => `${stopped} in attesa, ${ready} pronti.`,
+    exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
+    imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
+    name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.',
   },
 }
 const t = computed(() => STRINGS[lang.value])
 const statusLabel = (part) => t.value.statuses[part.status]
-const partName = (part) => (lang.value === 'en' ? part.nameEn : part.name)
-const partNote = (part) => (lang.value === 'en' ? part.noteEn : part.note)
+const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
+const partNote = (part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
 
 function applyLang() {
   document.documentElement.lang = lang.value
@@ -198,6 +246,41 @@ function focusSearch() {
 function onKey(e) {
   if (e.key === 'Escape') { selected.value = null; bomView.value = null }
 }
+
+const accountOpen = ref(false)
+const account = ref(JSON.parse(localStorage.getItem('compactshelf-account') || '{"name":"","email":""}'))
+function saveAccount() {
+  localStorage.setItem('compactshelf-account', JSON.stringify(account.value))
+  message.value = t.value.saved
+  accountOpen.value = false
+}
+function exportParts(kind) {
+  const rows = parts.value
+  if (kind === 'json') download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows }, null, 2)], { type: 'application/json' }))
+  else if (kind === 'csv') download('compactshelf-parts.csv', new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }))
+  else download('compactshelf-parts.xlsx', toXlsx(rows))
+}
+async function importParts(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  try {
+    let rows
+    if (file.name.endsWith('.json')) {
+      const data = JSON.parse(await file.text())
+      rows = Array.isArray(data) ? data : data.parts
+    } else if (file.name.endsWith('.csv')) rows = parseCsv(await file.text())
+    else if (file.name.endsWith('.xlsx')) rows = await parseXlsx(file)
+    else throw new Error('unknown type')
+    const res = await api('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: rows }) })
+    statusFilter.value = null
+    await load()
+    message.value = t.value.imported(res.count)
+    error.value = ''
+  } catch {
+    error.value = t.value.importFailed
+  }
+}
 onMounted(() => {
   applyLang()
   load()
@@ -211,7 +294,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <header>
       <div class="head-row">
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
-        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button></p>
+        <p class="lang-switch"><button :class="{ on: lang === 'ja' }" @click="setLang('ja')">日本語</button><button :class="{ on: lang === 'en' }" @click="setLang('en')">English</button><button :class="{ on: lang === 'it' }" @click="setLang('it')">Italiano</button><button class="account-btn" data-testid="account-open" @click="accountOpen = true">{{ account.name ? account.name.slice(0, 1) : '○' }}</button></p>
       </div>
       <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
@@ -235,6 +318,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         @input="load"
       />
     </label>
+
+    <div class="io-bar">
+      <span>{{ t.exportLabel }}</span>
+      <button data-testid="export-json" @click="exportParts('json')">JSON</button>
+      <button data-testid="export-csv" @click="exportParts('csv')">CSV</button>
+      <button data-testid="export-xlsx" @click="exportParts('xlsx')">XLSX</button>
+      <label class="import-btn">{{ t.importLabel }}<input data-testid="import-file" type="file" accept=".json,.csv,.xlsx" hidden @change="importParts" /></label>
+    </div>
 
     <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
     <Transition name="fade"><p v-if="message" class="message" data-testid="message">{{ message }}</p></Transition>
@@ -311,6 +402,25 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
               <span>× {{ child.qtyPerParent }}（{{ t.shelf }} {{ child.location }}、{{ statusLabel(child) }}）</span>
             </li>
           </ul>
+        </div>
+      </div>
+    </section></Transition>
+
+    <Transition name="fade"><div v-if="accountOpen" class="backdrop" @click="accountOpen = false"></div></Transition>
+    <Transition name="drawer"><section v-if="accountOpen" class="card drawer" data-testid="account-panel">
+      <div class="card-body">
+        <h2>{{ t.account }}</h2>
+        <label class="field"><span>{{ t.name }}</span><input v-model="account.name" data-testid="account-name" type="text" /></label>
+        <label class="field"><span>{{ t.email }}</span><input v-model="account.email" data-testid="account-email" type="email" /></label>
+        <label class="field"><span>{{ t.language }}</span>
+          <select :value="lang" @change="setLang($event.target.value)">
+            <option value="ja">日本語</option><option value="en">English</option><option value="it">Italiano</option>
+          </select>
+        </label>
+        <p class="note">{{ t.accountNote }}</p>
+        <div class="card-actions">
+          <button data-testid="account-save" @click="saveAccount">{{ t.save }}</button>
+          <button @click="accountOpen = false">{{ t.close }}</button>
         </div>
       </div>
     </section></Transition>

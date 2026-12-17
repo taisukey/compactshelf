@@ -15,7 +15,8 @@
     "build": "vite build",
     "dev": "vite",
     "start": "node server/index.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/api.test.js",
+    "mcp": "node server/mcp.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",

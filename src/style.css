@@ -191,3 +191,11 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .thumb { width:84px; height:63px; object-fit:cover; border:1px solid var(--paper-dim); border-radius:4px; align-self:center; flex:none; }
 .photo img { width:100%; height:auto; display:block; border:1px solid var(--paper-dim); border-radius:4px; }
 @media (max-width:720px){ .thumb{width:64px;height:48px} }
+.io-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 16px; font-size:14px; }
+.io-bar button, .import-btn { padding:4px 12px; border:1px solid var(--ink); border-radius:4px; background:var(--paper); cursor:pointer; font:inherit; }
+.io-bar button:hover, .import-btn:hover { background:var(--ink); color:var(--paper); }
+.account-btn { width:32px; height:32px; border-radius:50% !important; border:1px solid var(--ink) !important; opacity:1 !important; margin-left:10px; }
+.field { display:block; margin:12px 0; }
+.field span { display:block; font-size:14px; margin-bottom:4px; }
+.field input, .field select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--ink); border-radius:4px; background:#fff; color:var(--ink); }
+.note { font-size:13px; opacity:.75; }
