@@ -161,3 +161,9 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .drawer .photo { width:180px; }
 
 .tile.on { background:var(--ink); color:var(--paper); }
+@media (max-width:720px){
+  .tiles{grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{flex-direction:column;align-items:flex-start;gap:4px;padding:10px;font-size:13px}
+  .tile strong{font-size:20px}
+  .band{font-size:18px}
+}
