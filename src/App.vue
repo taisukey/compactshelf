@@ -143,6 +143,10 @@ async function diveBack() {
   diveStack.value = diveStack.value.slice(0, -1)
   if (prev) { selected.value = await api(`/api/parts/${prev}`); bomView.value = null }
 }
+function childInfo(code) {
+  const p = parts.value.find((x) => x.code === code)
+  return p ? `${partName(p)}（${t.value.shelf} ${p.location}、${statusLabel(p)}）` : ''
+}
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
 const partNote = (part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
@@ -585,7 +589,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           >
             {{ t.cardAdvance }}
           </button>
-          <button data-testid="card-bom" @click="openBom(selected)">{{ t.children }}</button>
           <button @click="selected = null; bomView = null">{{ t.close }}</button>
         </div>
 
@@ -595,19 +598,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           <p v-if="lineage.parents.length">{{ t.parent }}：<button v-for="code in lineage.parents" :key="code" class="link" @click="openCard({code}, true)">{{ code }}</button></p>
           <ul v-if="lineage.children.length" class="tree">
             <li class="tree-root">{{ selected.code }}</li>
-            <li v-for="(e, i) in lineage.children" :key="e.child"><span>{{ i === lineage.children.length - 1 ? '└─' : '├─' }}</span><button class="link" @click="openCard({code: e.child}, true)">{{ e.child }}</button><span>× {{ e.qty }}</span></li>
-          </ul>
-        </div>
-        <div v-if="bomView" class="bom" data-testid="bom-view">
-          <h3>{{ t.bomTitle(bomView.parent.code) }}</h3>
-          <p v-if="bomView.children.length === 0">{{ t.noChildren }}</p>
-          <ul>
-            <li v-for="child in bomView.children" :key="child.code">
-              <button class="link" @click="openCard(child, true)">
-                {{ child.code }}　{{ partName(child) }}
-              </button>
-              <span>× {{ child.qtyPerParent }}（{{ t.shelf }} {{ child.location }}、{{ statusLabel(child) }}）</span>
-            </li>
+            <li v-for="(e, i) in lineage.children" :key="e.child"><span>{{ i === lineage.children.length - 1 ? '└─' : '├─' }}</span><button class="link" @click="openCard({code: e.child}, true)">{{ e.child }}</button><span>× {{ e.qty }}</span><span class="tree-sub">{{ childInfo(e.child) }}</span></li>
           </ul>
         </div>
       </div>
