@@ -63,6 +63,13 @@ test('BOM returns the parent and its direct children', async () => {
   assert.equal((await get('/api/bom/NOPE-000')).status, 404)
 })
 
+test('relations lists every BOM edge flat', async () => {
+  const { status, body } = await get('/api/relations')
+  assert.equal(status, 200)
+  assert.equal(body.edges.length, 10)
+  assert.ok(body.edges.every((e) => e.parent && e.child && e.qty >= 1))
+})
+
 test('the Workers entry serves the same API', async () => {
   const worker = (await import('../server/worker.js')).default
   const res = await worker.request('/api/parts')

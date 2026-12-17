@@ -252,3 +252,7 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .hist-time { opacity:.6; margin-right:0; white-space:nowrap; }
 .hist-main { min-width:0; overflow-wrap:anywhere; }
 .hist-tail { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.crumbs { display:flex; gap:10px; align-items:baseline; font-size:13px; opacity:.85; }
+.lineage h3 { font-size:14px; margin:18px 0 6px; }
+.lineage .tree { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.7; font-variant-numeric:tabular-nums; }
+.lineage .tree-root { font-weight:700; }

@@ -1,12 +1,15 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.js'
+import { toKeifu, lineageOf } from './keifu.js'
 
 const query = ref('')
 const statuses = ref([])
 const parts = ref([])
 const selected = ref(null) // part card currently open
-const bomView = ref(null) // { parent, children } when BOM is open
+const bomView = ref(null)
+const edges = ref([])
+const diveStack = ref([]) // { parent, children } when BOM is open
 const message = ref('')
 const statusFilter = ref(null)
 const justAdvanced = ref('') // Partline-style sidebar filter
@@ -58,7 +61,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -94,7 +97,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back',
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -130,11 +133,17 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro',
   },
 }
 const t = computed(() => STRINGS[lang.value])
 const statusLabel = (part) => t.value.statuses[part.status]
+async function diveBack() {
+  const prev = diveStack.value[diveStack.value.length - 1]
+  diveStack.value = diveStack.value.slice(0, -1)
+  if (prev) { selected.value = await api(`/api/parts/${prev}`); bomView.value = null }
+}
+const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
 const partNote = (part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
 
@@ -170,14 +179,17 @@ async function load() {
     if (seq !== loadSeq) return // a newer search already answered
     statuses.value = data.statuses
     parts.value = data.parts
+    try { edges.value = (await api('/api/relations')).edges } catch { edges.value = [] }
     error.value = ''
   } catch {
     if (seq === loadSeq) fail()
   }
 }
 
-async function openCard(part) {
+async function openCard(part, dive = false) {
   try {
+    if (dive && selected.value && selected.value.code !== part.code) diveStack.value = [...diveStack.value, selected.value.code]
+    if (!dive) diveStack.value = []
     selected.value = await api(`/api/parts/${part.code}`)
     bomView.value = null
     error.value = ''
@@ -308,7 +320,10 @@ const issues = computed(() => {
   for (const p of parts.value) {
     if (codes.filter(c=>c===p.code).length>1) out.push(`${p.code} ${t.value.dup}`)
     if (p.qty===0) out.push(`${p.code} ${t.value.zero}`)
+    const lin = lineageOf(p.code, edges.value)
+    if (!lin.parents.length && !lin.children.length) out.push(`${p.code} ${t.value.orphan}`)
   }
+  for (const e of edges.value) if (!codes.includes(e.child)) out.push(`${e.parent} ${t.value.emptyBom}`)
   return [...new Set(out)]
 })
 function setView(v){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
@@ -574,12 +589,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           <button @click="selected = null; bomView = null">{{ t.close }}</button>
         </div>
 
+        <p v-if="diveStack.length" class="crumbs" data-testid="crumbs"><button class="link" data-testid="dive-back" @click="diveBack">← {{ t.back }}</button><span>{{ diveStack.join(' › ') }} › {{ selected.code }}</span></p>
+        <div class="lineage" data-testid="lineage">
+          <h3>{{ t.lineage }}</h3>
+          <p v-if="lineage.parents.length">{{ t.parent }}：<button v-for="code in lineage.parents" :key="code" class="link" @click="openCard({code}, true)">{{ code }}</button></p>
+          <ul v-if="lineage.children.length" class="tree">
+            <li class="tree-root">{{ selected.code }}</li>
+            <li v-for="(e, i) in lineage.children" :key="e.child"><span>{{ i === lineage.children.length - 1 ? '└─' : '├─' }}</span><button class="link" @click="openCard({code: e.child}, true)">{{ e.child }}</button><span>× {{ e.qty }}</span></li>
+          </ul>
+        </div>
         <div v-if="bomView" class="bom" data-testid="bom-view">
           <h3>{{ t.bomTitle(bomView.parent.code) }}</h3>
           <p v-if="bomView.children.length === 0">{{ t.noChildren }}</p>
           <ul>
             <li v-for="child in bomView.children" :key="child.code">
-              <button class="link" @click="openCard(child)">
+              <button class="link" @click="openCard(child, true)">
                 {{ child.code }}　{{ partName(child) }}
               </button>
               <span>× {{ child.qtyPerParent }}（{{ t.shelf }} {{ child.location }}、{{ statusLabel(child) }}）</span>

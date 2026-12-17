@@ -59,6 +59,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 | `GET /api/parts/:code` | 部品カードを1枚出します |
 | `POST /api/parts/:code/advance` | 状態を1段進めます |
 | `POST /api/parts/:code/qty` | 在庫数を増減します |
+| `GET /api/relations` | BOM の辺を全部、平らに出します（keifu 一家の形） |
 | `POST /api/reset` | 見本を最初の状態に戻します |
 | `GET /api/bom/:code` | 親と、その子部品を出します |
 | `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |

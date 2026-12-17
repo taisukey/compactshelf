@@ -70,6 +70,13 @@ app.get('/api/bom/:code', (c) => {
 })
 
 
+// All BOM relations, flat. The keifu-family adapter reads this shape.
+app.get('/api/relations', (c) => {
+  const edges = Object.entries(bom).flatMap(([parent, rows]) =>
+    rows.map((row) => ({ parent, child: row.code, qty: row.qty })))
+  return c.json({ edges })
+})
+
 // Import replaces the shelf with the posted rows (sample scale only:
 // at most 200 rows, codes required, unknown fields dropped).
 app.post('/api/import', async (c) => {
