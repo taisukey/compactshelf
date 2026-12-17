@@ -188,3 +188,6 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation:none !important; transition:none !important; }
 }
+.thumb { width:84px; height:63px; object-fit:cover; border:1px solid var(--paper-dim); border-radius:4px; align-self:center; flex:none; }
+.photo img { width:100%; height:auto; display:block; border:1px solid var(--paper-dim); border-radius:4px; }
+@media (max-width:720px){ .thumb{width:64px;height:48px} }

@@ -255,6 +255,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </aside>
     <TransitionGroup name="rows" tag="ul" class="list">
       <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
+        <img class="thumb" :src="`/parts/${part.code}.jpg`" alt="" loading="lazy" />
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
           <span class="name">{{ partName(part) }}</span>
@@ -278,14 +279,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
     <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
     <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card">
-      <div class="photo" aria-hidden="true">
-        <svg viewBox="0 0 120 90" role="img">
-          <rect x="1" y="1" width="118" height="88" fill="none" stroke="currentColor" />
-          <circle cx="60" cy="38" r="16" fill="none" stroke="currentColor" />
-          <path d="M14 78 L46 54 L68 68 L86 56 L106 78" fill="none" stroke="currentColor" />
-        </svg>
-        <span>{{ t.noPhoto }}</span>
-      </div>
+      <div class="photo"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
         <p>
