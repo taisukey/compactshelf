@@ -59,7 +59,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -96,7 +96,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -133,7 +133,7 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -292,6 +292,7 @@ function toggleTheme() {
 }
 const paletteOpen = ref(false)
 const langOpen = ref(false)
+const historyOpen = ref(false)
 const viewMode = ref(localStorage.getItem('compactshelf-view') || 'cards')
 const sortKey = ref('code'); const sortDir = ref(1)
 const checked = ref(new Set())
@@ -500,8 +501,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </button>
       <h2 class="hist-head">{{ t.history }}</h2>
       <ul class="history" data-testid="history">
-        <li v-for="(h, i) in historyLog.slice(0, 6)" :key="i"><span>{{ historyTime(h.at) }}</span>{{ h.text }}</li>
+        <li v-for="(h, i) in historyLog.slice(0, historyOpen ? 20 : 6)" :key="i"><span>{{ historyTime(h.at) }}</span>{{ h.text }}</li>
       </ul>
+      <button v-if="historyLog.length > 6" class="history-more" data-testid="history-more" @click="historyOpen = !historyOpen">{{ historyOpen ? t.less : t.more(historyLog.length - 6) }}</button>
     </aside>
     <table v-if="viewMode==='table'" class="db-table" data-testid="db-table">
         <thead><tr>
