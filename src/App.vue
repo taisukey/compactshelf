@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.js'
 
 const query = ref('')
@@ -244,10 +244,36 @@ function focusSearch() {
   document.querySelector('[data-testid="search-input"]')?.focus()
 }
 function onKey(e) {
-  if (e.key === 'Escape') { selected.value = null; bomView.value = null }
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    paletteOpen.value = !paletteOpen.value
+    paletteIndex.value = 0
+    nextTick(() => document.querySelector('[data-testid=palette-input]')?.focus())
+    return
+  }
+  if (paletteOpen.value) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); paletteIndex.value = Math.min(paletteIndex.value + 1, commands.value.length - 1) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); paletteIndex.value = Math.max(paletteIndex.value - 1, 0) }
+    else if (e.key === 'Enter') runCommand(commands.value[paletteIndex.value])
+    else if (e.key === 'Escape') paletteOpen.value = false
+    return
+  }
+  if (e.key === 'Escape') { selected.value = null; bomView.value = null; accountOpen.value = false; return }
+  if (typing) return
+  if (e.key === '/') { e.preventDefault(); focusSearch() }
+  else if (e.key === 'j') kbdIndex.value = Math.min(kbdIndex.value + 1, visibleParts.value.length - 1)
+  else if (e.key === 'k') kbdIndex.value = Math.max(kbdIndex.value - 1, 0)
+  else if (e.key === 'Enter' && visibleParts.value[kbdIndex.value]) openCard(visibleParts.value[kbdIndex.value])
+  else if (['1', '2', '3', '4'].includes(e.key)) statusFilter.value = Number(e.key) - 1
+  else if (e.key === '0') statusFilter.value = null
 }
 
 const accountOpen = ref(false)
+const paletteOpen = ref(false)
+const paletteQuery = ref('')
+const paletteIndex = ref(0)
+const kbdIndex = ref(0)
 const account = ref(JSON.parse(localStorage.getItem('compactshelf-account') || '{"name":"","email":""}'))
 function saveAccount() {
   localStorage.setItem('compactshelf-account', JSON.stringify(account.value))
@@ -281,9 +307,52 @@ async function importParts(event) {
     error.value = t.value.importFailed
   }
 }
+
+const commands = computed(() => {
+  const q = paletteQuery.value.trim().toLowerCase()
+  const all = [
+    ...parts.value.map((part) => ({ label: `${part.code} ${partName(part)}`, run: () => openCard(part) })),
+    ...t.value.statuses.map((label, i) => ({ label: `${t.value.status}: ${label}`, run: () => { statusFilter.value = i } })),
+    { label: `${t.value.exportLabel} JSON`, run: () => exportParts('json') },
+    { label: `${t.value.exportLabel} CSV`, run: () => exportParts('csv') },
+    { label: `${t.value.exportLabel} XLSX`, run: () => exportParts('xlsx') },
+    { label: t.value.reset, run: resetSample },
+    { label: '日本語', run: () => setLang('ja') },
+    { label: 'English', run: () => setLang('en') },
+    { label: 'Italiano', run: () => setLang('it') },
+  ]
+  return q ? all.filter((c) => c.label.toLowerCase().includes(q)) : all
+})
+function runCommand(cmd) {
+  paletteOpen.value = false
+  paletteQuery.value = ''
+  cmd?.run()
+}
+// Shareable state: ?q=&status=&part=&lang= mirrors the shelf.
+function syncUrl() {
+  const params = new URLSearchParams()
+  if (query.value) params.set('q', query.value)
+  if (statusFilter.value !== null) params.set('status', String(statusFilter.value))
+  if (selected.value) params.set('part', selected.value.code)
+  params.set('lang', lang.value)
+  history.replaceState(null, '', `${location.pathname}?${params}`)
+}
+watch([query, statusFilter, selected, lang], syncUrl)
+async function restoreFromUrl() {
+  const params = new URLSearchParams(location.search)
+  if (['ja', 'en', 'it'].includes(params.get('lang'))) setLang(params.get('lang'))
+  query.value = params.get('q') || ''
+  const st = params.get('status')
+  statusFilter.value = st === 'stopped' ? 'stopped' : st !== null && st !== '' ? Number(st) : null
+  await load()
+  const code = params.get('part')
+  const found = code && parts.value.find((part) => part.code === code)
+  if (found) await openCard(found)
+  syncUrl()
+}
 onMounted(() => {
   applyLang()
-  load()
+  restoreFromUrl()
   window.addEventListener('keydown', onKey)
 })
 onUnmounted(() => window.removeEventListener('keydown', onKey))
@@ -345,7 +414,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </button>
     </aside>
     <TransitionGroup name="rows" tag="ul" class="list">
-      <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
+      <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code, kbd: i === kbdIndex }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
         <img class="thumb" :src="`/parts/${part.code}.jpg`" alt="" loading="lazy" />
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
@@ -424,6 +493,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         </div>
       </div>
     </section></Transition>
+
+    <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
+    <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-label="Command palette">
+      <input v-model="paletteQuery" data-testid="palette-input" type="text" placeholder="⌘K" @input="paletteIndex = 0" />
+      <ul>
+        <li v-for="(cmd, i) in commands" :key="cmd.label" :class="{ on: i === paletteIndex }">
+          <button @click="runCommand(cmd)">{{ cmd.label }}</button>
+        </li>
+      </ul>
+    </section>
 
     <footer>
       <p>{{ t.footer }}</p>

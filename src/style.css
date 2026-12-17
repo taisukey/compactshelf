@@ -199,3 +199,9 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .field span { display:block; font-size:14px; margin-bottom:4px; }
 .field input, .field select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--ink); border-radius:4px; background:#fff; color:var(--ink); }
 .note { font-size:13px; opacity:.75; }
+.palette { position:fixed; top:12vh; left:50%; transform:translateX(-50%); width:min(520px,92vw); background:#fff; border:1px solid var(--ink); border-radius:6px; box-shadow:0 18px 50px rgba(21,21,22,.25); z-index:30; overflow:hidden; }
+.palette input { width:100%; font:inherit; font-size:17px; padding:14px 16px; border:0; border-bottom:1px solid var(--paper-dim); outline:none; }
+.palette ul { list-style:none; margin:0; padding:6px; max-height:46vh; overflow:auto; }
+.palette li button { width:100%; text-align:left; font:inherit; padding:9px 11px; border:0; border-radius:4px; background:transparent; cursor:pointer; }
+.palette li.on button { background:var(--ink); color:var(--paper); }
+.row.kbd { outline:2px solid var(--ink); outline-offset:-2px; }
