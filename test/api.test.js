@@ -38,6 +38,13 @@ test('advance moves one step and stops at the last status', async () => {
   assert.equal(body.statusLabel, '出庫可')
 })
 
+test('qty moves by delta and never below zero', async () => {
+  const res = await app.request('/api/parts/ENC-120/qty', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ delta: -999 }) })
+  assert.equal((await res.json()).qty, 0)
+  const res2 = await app.request('/api/parts/ENC-120/qty', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ delta: 18 }) })
+  assert.equal((await res2.json()).qty, 18)
+})
+
 test('reset puts every part back to its first state', async () => {
   await post('/api/parts/GWY-100/advance')
   assert.equal((await post('/api/reset')).body.ok, true)

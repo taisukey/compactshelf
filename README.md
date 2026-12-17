@@ -59,6 +59,7 @@ deployed by default.
 | `GET /api/parts?q=` | Search parts by code or name |
 | `GET /api/parts/:code` | One part card |
 | `POST /api/parts/:code/advance` | Move the status one step |
+| `POST /api/parts/:code/qty` | Move the stock count by a delta |
 | `POST /api/reset` | Put the sample back to its first state |
 | `GET /api/bom/:code` | Parent and its direct children |
 | `POST /api/import` | Replace the shelf with posted rows (JSON) |

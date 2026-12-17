@@ -231,3 +231,16 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .lang-menu button:hover { background:var(--paper-dim); }
 .lang-menu button.on { font-weight:700; text-decoration:none; }
 .account-btn { border:0 !important; border-radius:0 !important; width:auto; height:auto; padding:4px !important; margin-left:8px; display:inline-flex; }
+.db-bar { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 14px; font-size:13.5px; }
+.view-toggle button { font:inherit; padding:4px 12px; border:1px solid var(--paper-dim); background:transparent; color:inherit; cursor:pointer; }
+.view-toggle button.on { background:var(--ink); color:var(--paper); font-weight:700; }
+.check-strip { opacity:.75; }
+.bulk-bar { display:flex; gap:8px; align-items:center; font-weight:700; }
+.bulk-bar button { font:inherit; padding:4px 12px; border:1px solid var(--ink); border-radius:4px; background:transparent; color:inherit; cursor:pointer; }
+.db-table { width:100%; border-collapse:collapse; font-size:14px; background:#fff; }
+:root[data-theme="dark"] .db-table { background:#202226; }
+.db-table th, .db-table td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--paper-dim); vertical-align:middle; }
+.db-table th button { font:inherit; font-weight:700; background:none; border:0; color:inherit; cursor:pointer; padding:0; }
+.db-table .code-link { font:inherit; font-weight:700; background:none; border:0; color:inherit; cursor:pointer; padding:0; text-decoration:underline; }
+.db-table .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
+.qty-cell button { font:inherit; width:26px; height:26px; margin:0 6px; border:1px solid var(--paper-dim); border-radius:4px; background:transparent; color:inherit; cursor:pointer; }

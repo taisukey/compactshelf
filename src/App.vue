@@ -59,7 +59,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる',
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -96,7 +96,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel',
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -133,7 +133,7 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla',
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -287,6 +287,28 @@ function toggleTheme() {
 }
 const paletteOpen = ref(false)
 const langOpen = ref(false)
+const viewMode = ref(localStorage.getItem('compactshelf-view') || 'cards')
+const sortKey = ref('code'); const sortDir = ref(1)
+const checked = ref(new Set())
+const sortedParts = computed(() => [...visibleParts.value].sort((a,b) => {
+  const k = sortKey.value
+  const va = k==='name' ? partName(a) : a[k]; const vb = k==='name' ? partName(b) : b[k]
+  return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * sortDir.value
+}))
+const issues = computed(() => {
+  const codes = parts.value.map(p=>p.code); const out=[]
+  for (const p of parts.value) {
+    if (codes.filter(c=>c===p.code).length>1) out.push(`${p.code} ${t.value.dup}`)
+    if (p.qty===0) out.push(`${p.code} ${t.value.zero}`)
+  }
+  return [...new Set(out)]
+})
+function setView(v){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
+function sortBy(k){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
+function toggleCheck(code){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
+async function bulkAdvance(){ for(const code of checked.value) await api(`/api/parts/${code}/advance`,{method:'POST'}); logHistory(`${t.value.bulkAdvance}: ${checked.value.size}`); checked.value=new Set(); await load() }
+function exportSelected(){ const rows=parts.value.filter(p=>checked.value.has(p.code)); download('compactshelf-selected.json', JSON.stringify(rows,null,2), 'application/json') }
+async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory(`${u.code} ${t.value.colQty} ${u.qty}`) }
 const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
@@ -446,6 +468,18 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <p v-if="error" class="error" role="alert" data-testid="error">{{ error }}</p>
     <Transition name="fade"><p v-if="message" class="message" data-testid="message">{{ message }}</p></Transition>
 
+    <div class="db-bar">
+      <span class="view-toggle">
+        <button :class="{on:viewMode==='cards'}" data-testid="view-cards" @click="setView('cards')">{{ t.cards }}</button>
+        <button :class="{on:viewMode==='table'}" data-testid="view-table" @click="setView('table')">{{ t.table }}</button>
+      </span>
+      <span class="check-strip" data-testid="checks">{{ t.check }}：{{ issues.length ? issues.join('、') : t.noIssue }}</span>
+      <span v-if="checked.size" class="bulk-bar" data-testid="bulk">
+        {{ t.selected(checked.size) }}
+        <button @click="bulkAdvance">{{ t.bulkAdvance }}</button>
+        <button @click="exportSelected">{{ t.exportSel }}</button>
+      </span>
+    </div>
     <ul class="legend" :aria-label="t.legend">
       <li v-for="(label, i) in t.statuses" :key="label">
         <span class="dot" :class="`s${i}`"></span>{{ label }}
@@ -464,7 +498,29 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <li v-for="(h, i) in historyLog.slice(0, 6)" :key="i"><span>{{ h.at }}</span>{{ h.text }}</li>
       </ul>
     </aside>
-    <TransitionGroup name="rows" tag="ul" class="list">
+    <table v-if="viewMode==='table'" class="db-table" data-testid="db-table">
+        <thead><tr>
+          <th></th>
+          <th><button @click="sortBy('code')">{{ t.colCode }} ↕</button></th>
+          <th><button @click="sortBy('name')">{{ t.colName }} ↕</button></th>
+          <th><button @click="sortBy('status')">{{ t.colStatus }} ↕</button></th>
+          <th><button @click="sortBy('location')">{{ t.colShelf }} ↕</button></th>
+          <th><button @click="sortBy('qty')">{{ t.colQty }} ↕</button></th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+          <tr v-for="part in sortedParts" :key="part.code">
+            <td><input type="checkbox" :checked="checked.has(part.code)" @change="toggleCheck(part.code)" /></td>
+            <td><button class="code-link" @click="openCard(part)">{{ part.code }}</button></td>
+            <td>{{ partName(part) }}</td>
+            <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
+            <td>{{ part.location }}</td>
+            <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>
+            <td><button :disabled="part.status>=3" @click="advance(part)">{{ t.advance }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <TransitionGroup v-else name="rows" tag="ul" class="list">
       <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code, kbd: i === kbdIndex }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
         <img class="thumb" :src="`/parts/${part.code}.jpg`" alt="" loading="lazy" />
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">

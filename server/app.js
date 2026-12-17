@@ -45,6 +45,14 @@ app.post('/api/parts/:code/advance', (c) => {
 
 // Put the fictional sample back to its first state. Needed whichever
 // storage is chosen: advancing is one-way, so a demo needs a way back.
+app.post('/api/parts/:code/qty', async (c) => {
+  const p = find(c.req.param('code'))
+  if (!p) return c.json({ error: 'not found' }, 404)
+  const body = await c.req.json().catch(() => ({}))
+  p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
+  return c.json(view(p))
+})
+
 app.post('/api/reset', (c) => {
   for (const p of parts) p.status = initialStatus.get(p.code)
   return c.json({ ok: true })
