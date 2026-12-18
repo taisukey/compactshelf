@@ -353,3 +353,8 @@ html { scroll-padding-top: 64px; }
 .list .row button.advance { background: none; border: none; font-size: 13px; padding: 10px 8px; opacity: .72; white-space: nowrap; }
 .list .row button.advance:hover:not(:disabled) { background: none; color: var(--ink); opacity: 1; text-decoration: underline; }
 .list .row button.advance:disabled { opacity: .3; }
+
+/* Table advance matches card plan A: quiet text, not a box */
+.db-table button.advance { background:none; border:none; font-size:13px; padding:10px 8px; opacity:.72; white-space:nowrap; }
+.db-table button.advance:hover:not(:disabled) { background:none; color:var(--ink); opacity:1; text-decoration:underline; }
+.db-table button.advance:disabled { opacity:.3; }
