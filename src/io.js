@@ -116,12 +116,14 @@ async function unzipEntry(buf, wanted) {
   }
   return null
 }
+const xmlUnesc = (s) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+  .replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&')
 export async function parseXlsx(file) {
   const buf = await file.arrayBuffer()
   const sharedXml = await unzipEntry(buf, 'xl/sharedStrings.xml')
   const shared = sharedXml
     ? [...sharedXml.matchAll(/<si>(.*?)<\/si>/gs)].map((m) =>
-        [...m[1].matchAll(/<t[^>]*>(.*?)<\/t>/gs)].map((t) => t[1]).join(''))
+        xmlUnesc([...m[1].matchAll(/<t[^>]*>(.*?)<\/t>/gs)].map((t) => t[1]).join('')))
     : []
   const sheet = await unzipEntry(buf, 'xl/worksheets/sheet1.xml')
   if (!sheet) throw new Error('sheet not found')
@@ -129,7 +131,7 @@ export async function parseXlsx(file) {
     [...m[1].matchAll(/<c[^>]*(?:t="(\w+)")?[^>]*>(.*?)<\/c>/gs)].map((c) => {
       const inline = c[2].match(/<t[^>]*>(.*?)<\/t>/s)
       const v = c[2].match(/<v>(.*?)<\/v>/s)
-      if (inline) return inline[1]
+      if (inline) return xmlUnesc(inline[1])
       if (c[1] === 's' && v) return shared[Number(v[1])] ?? ''
       return v ? v[1] : ''
     }))

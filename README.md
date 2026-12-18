@@ -56,7 +56,7 @@ deployed by default.
 - `server/index.js` — local entry point (Node, serves the built SPA)
 - `server/worker.js` — Cloudflare Workers entry point (same API)
 - `server/data.js` — the fictional mock parts and BOM
-- `test/` — API tests (`npm test`, Node's built-in test runner)
+- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus three browser golden paths (`npm run test:ui`, Playwright)
 
 | Endpoint | What it does |
 | --- | --- |

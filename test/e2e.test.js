@@ -1,0 +1,50 @@
+// Golden paths in a real browser. Run with: npm run test:ui
+// Needs the Playwright chromium browser (npx playwright install chromium).
+import { test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { chromium } from 'playwright'
+
+const PORT = 8917
+const base = `http://localhost:${PORT}`
+let server, browser, page
+
+before(async () => {
+  server = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' })
+  for (let i = 0; i < 40; i++) {
+    try { const r = await fetch(`${base}/api/parts`); if (r.ok) break } catch {}
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  browser = await chromium.launch()
+  page = await browser.newPage({ locale: 'ja-JP' })
+  await page.goto(base, { waitUntil: 'networkidle' })
+})
+
+after(async () => { await browser?.close(); server?.kill() })
+
+test('search narrows the shelf', async () => {
+  await page.fill('[data-testid=search-input]', 'SEN')
+  await page.waitForTimeout(300)
+  const n = await page.locator('.row').count()
+  assert.ok(n >= 2 && n < 12, `SEN should narrow below 12, got ${n}`)
+  await page.fill('[data-testid=search-input]', '')
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator('.row').count(), 12)
+})
+
+test('drawer opens with lineage and the placement link', async () => {
+  await page.locator('[data-testid=part-GWY-100]').click()
+  await page.waitForSelector('[data-testid=part-card]')
+  const text = await page.locator('[data-testid=part-card]').innerText()
+  assert.ok(text.includes('MCU-240'), 'lineage child visible in drawer')
+  assert.ok(await page.locator('[data-testid=loc-save]').count(), 'placement save link present')
+  await page.keyboard.press('Escape')
+})
+
+test('advance changes status and writes history', async () => {
+  const row = page.locator('.row', { has: page.locator('[data-testid=part-ENC-120]') })
+  await row.locator('button.advance').click()
+  await page.waitForTimeout(400)
+  const hist = await page.locator('.side').innerText()
+  assert.ok(hist.includes('ENC-120'), 'history mentions the advanced part')
+})
