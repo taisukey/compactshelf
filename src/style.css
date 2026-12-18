@@ -118,7 +118,11 @@ button.link:hover { background: none; color: var(--ink); }
 .bom li { padding: 4px 0; }
 
 .foot-note { opacity:.6; }
-footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-dim); padding-top: 12px; }
+footer { margin-top: 36px; font-size: 12.5px; border-top: 1px solid var(--paper-dim); padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.foot-left { opacity: .75; }
+.foot-links { display: flex; align-items: center; gap: 16px; }
+.foot-links a { color: inherit; }
+footer .gh img { width: 16px; height: 16px; display: block; }
 
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .foot-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }

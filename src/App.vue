@@ -49,7 +49,7 @@ const STRINGS = {
     noChildren: '子部品はありません。',
     became: (code, label) => `${code} は「${label}」になりました`,
     loadFailed: '読み込みに失敗しました。少し待って、もう一度お試しください。',
-    footer: '部品は全て見本・架空です。',
+    footer: '部品は全て見本・架空です。', footManual: 'マニュアル', footContrib: '貢献の手引き', footSupport: 'サポート', footLicense: 'MIT ライセンス',
     statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
     all: 'すべて',
     stopped: '止まっているもの',
@@ -83,7 +83,7 @@ const STRINGS = {
     noChildren: 'No child parts.',
     became: (code, label) => `${code} is now "${label}"`,
     loadFailed: 'Loading failed. Wait a moment and try again.',
-    footer: 'A work sample. All parts are fictional.',
+    footer: 'A work sample. All parts are fictional.', footManual: 'Manual', footContrib: 'Contributing', footSupport: 'Support', footLicense: 'MIT License',
     statuses: ['Awaiting receipt', 'Inspecting', 'Shelved', 'Ready to ship'],
     all: 'All',
     stopped: 'Waiting',
@@ -117,7 +117,7 @@ const STRINGS = {
     noChildren: 'Nessun ricambio figlio.',
     became: (code, label) => `${code} è ora "${label}"`,
     loadFailed: 'Caricamento non riuscito. Attendi e riprova.',
-    footer: 'Un esempio di lavoro. Tutti i ricambi sono fittizi.',
+    footer: 'Un esempio di lavoro. Tutti i ricambi sono fittizi.', footManual: 'Manuale', footContrib: 'Contribuire', footSupport: 'Supporto', footLicense: 'Licenza MIT',
     statuses: ['In attesa', 'In verifica', 'A scaffale', 'Pronto'],
     all: 'Tutti',
     stopped: 'In attesa',
@@ -733,12 +733,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <footer>
-      <p class="foot-note">{{ t.footer }}</p>
-      <p class="foot-row">
-        <span>© 2026 Studio Tico</span>
+      <span class="foot-left">© 2026 Studio Tico · {{ t.footer }} · <a href="https://github.com/taisukey/compactshelf/blob/main/LICENSE" target="_blank" rel="noopener">{{ t.footLicense }}</a></span>
+      <nav class="foot-links">
+        <a :href="'https://github.com/taisukey/compactshelf/blob/main/' + (lang === 'ja' ? 'README.ja.md' : 'README.md')" target="_blank" rel="noopener">{{ t.footManual }}</a>
+        <a href="https://github.com/taisukey/compactshelf/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">{{ t.footContrib }}</a>
+        <a href="https://github.com/taisukey/compactshelf/blob/main/SUPPORT.md" target="_blank" rel="noopener">{{ t.footSupport }}</a>
         <a href="https://studiotico.com/">studiotico.com</a>
         <a class="gh" href="https://github.com/studiotico" aria-label="GitHub @studiotico"><img src="/github.svg" alt="" /></a>
-      </p>
+      </nav>
     </footer>
   </main>
 </template>
