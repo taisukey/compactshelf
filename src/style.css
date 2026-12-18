@@ -381,3 +381,13 @@ html { scroll-padding-top: 64px; }
 .map-kids { margin-left: 34px; border-left: 2px solid var(--paper-dim); padding-left: 14px; }
 .map-kids .map-node { font-size: 13px; padding: 7px 11px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* Graphical lineage chart: hand-drawn SVG, no library */
+.chart { width: 100%; height: auto; display: block; }
+.chart .edge { fill: none; stroke: var(--ink); opacity: .35; stroke-width: 1.5; }
+.chart .node { cursor: pointer; }
+.chart .node rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+.chart .node:hover rect { fill: var(--paper-dim); }
+.chart .code-t { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.chart .name-t { font-size: 11px; fill: var(--ink); opacity: .65; }
+.chart .qty-t { font-size: 11px; fill: var(--ink); opacity: .6; }

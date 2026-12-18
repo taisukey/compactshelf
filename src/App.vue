@@ -163,6 +163,21 @@ const mapTrees = computed(() => {
   const roots = parts.value.filter((p) => relOf(p.code).children.length && !relOf(p.code).parents.length)
   return roots.map((r) => ({ root: r, kids: relOf(r.code).children.map((e) => ({ edge: e, part: partByCode(e.child) })).filter((x) => x.part) }))
 })
+
+const chartTrees = computed(() => {
+  let yOff = 0
+  return mapTrees.value.map((tree) => {
+    const rowH = 56, rootW = 218, kidX = 356, kidW = 262
+    const h = Math.max(tree.kids.length * rowH, rowH)
+    const root = { part: tree.root, x: 0, y: yOff + h / 2 - 23, w: rootW, h: 46, cy: yOff + h / 2 }
+    const kids = tree.kids.map((k, i) => ({ ...k, x: kidX, y: yOff + i * rowH + 5, w: kidW, h: 46, cy: yOff + i * rowH + 28 }))
+    const paths = kids.map((k) => `M ${rootW} ${root.cy} H 288 V ${k.cy} H ${kidX}`)
+    const treeBox = { y: yOff, h }
+    yOff += h + 34
+    return { root, kids, paths, box: treeBox }
+  })
+})
+const chartH = computed(() => { const t = chartTrees.value; return t.length ? t[t.length - 1].box.y + t[t.length - 1].box.h + 6 : 10 })
 const nodeFill = (st) => ['#c96a5e', '#d99a3d', '#7d9b76', '#4a7a96'][st] || '#999'
 
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
@@ -739,12 +754,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <div v-if="mapOpen" class="backdrop" @click.self="mapOpen = false">
       <section class="card map-card" role="dialog" aria-modal="true" :aria-label="t.mapTitle" data-testid="lineage-map">
         <h2>{{ t.mapTitle }}</h2>
-        <div v-for="tree in mapTrees" :key="tree.root.code" class="map-tree">
-          <button class="map-node root" @click="mapOpen = false; openCard(tree.root)"><span class="dot" :style="{ background: nodeFill(tree.root.status) }"></span>{{ tree.root.code }}<small>{{ partName(tree.root) }}</small></button>
-          <div class="map-kids">
-            <button v-for="k in tree.kids" :key="k.part.code" class="map-node" @click="mapOpen = false; openCard(k.part)"><span class="dot" :style="{ background: nodeFill(k.part.status) }"></span>{{ k.part.code }} ×{{ k.edge.qty }}<small>{{ partName(k.part) }}</small></button>
-          </div>
-        </div>
+        <svg class="chart" :viewBox="`0 0 640 ${chartH}`" data-testid="lineage-chart">
+          <g v-for="tree in chartTrees" :key="tree.root.part.code">
+            <path v-for="(d, i) in tree.paths" :key="i" :d="d" class="edge" />
+            <text v-for="(k, i) in tree.kids" :key="'q'+i" :x="300" :y="k.cy - 6" class="qty-t">×{{ k.edge.qty }}</text>
+            <g class="node" @click="mapOpen = false; openCard(tree.root.part)">
+              <rect :x="tree.root.x" :y="tree.root.y" :width="tree.root.w" :height="tree.root.h" rx="6" />
+              <circle :cx="tree.root.x + 16" :cy="tree.root.cy" r="5" :fill="nodeFill(tree.root.part.status)" />
+              <text :x="tree.root.x + 28" :y="tree.root.cy - 2" class="code-t">{{ tree.root.part.code }}</text>
+              <text :x="tree.root.x + 28" :y="tree.root.cy + 14" class="name-t">{{ partName(tree.root.part) }}</text>
+            </g>
+            <g v-for="k in tree.kids" :key="k.part.code" class="node" @click="mapOpen = false; openCard(k.part)">
+              <rect :x="k.x" :y="k.y" :width="k.w" :height="k.h" rx="6" />
+              <circle :cx="k.x + 16" :cy="k.cy" r="5" :fill="nodeFill(k.part.status)" />
+              <text :x="k.x + 28" :y="k.cy - 2" class="code-t">{{ k.part.code }}</text>
+              <text :x="k.x + 28" :y="k.cy + 14" class="name-t">{{ partName(k.part) }}</text>
+            </g>
+          </g>
+        </svg>
         <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button></div>
       </section>
     </div>
