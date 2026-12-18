@@ -34,7 +34,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -68,7 +68,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -102,7 +102,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -150,6 +150,7 @@ function childInfo(code) {
   return p ? `${partName(p)}（${t.value.shelf} ${fullLoc(p)}、${statusLabel(p)}）` : ''
 }
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
+const relOf = (code) => lineageOf(code, edges.value)
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
 const partNote = (part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
 
@@ -623,12 +624,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
           <span class="name">{{ partName(part) }}</span>
+        </button>
+        <div class="row-foot">
           <span class="meta-table">
             <span class="mt-row"><span class="mt-k">{{ t.statusH }}</span><span class="mt-v"><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.shelf }}</span><span class="mt-v">{{ fullLoc(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ part.qty }}</span></span>
+            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><span v-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}</span><span v-if="relOf(part.code).parents.length">{{ t.relParent }} {{ relOf(part.code).parents.join(' ') }}</span></span></span>
           </span>
-        </button>
         <button
           class="advance"
           :data-testid="`advance-${part.code}`"
@@ -637,6 +640,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         >
           {{ t.advance }} →
         </button>
+        </div>
       </li>
       <li v-if="visibleParts.length === 0" class="empty">{{ t.empty }}</li>
     </TransitionGroup>

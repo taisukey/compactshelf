@@ -342,3 +342,14 @@ html { scroll-padding-top: 64px; }
 .db-table th button, .db-table .code-link { padding: 4px 8px; margin: -4px -8px; border-radius: var(--radius); }
 .db-table th button:hover:not(:disabled), .db-table .code-link:hover:not(:disabled) { background: var(--paper-dim); color: var(--ink); }
 .side button.history-more:hover:not(:disabled) { background: var(--paper-dim); color: var(--ink); opacity: 1; }
+
+/* Card layout v3: header (photo + name), full-width table foot, quiet advance */
+.row { flex-wrap: wrap; }
+.row-foot { flex-basis: 100%; display: flex; align-items: flex-end; gap: 16px; }
+.meta-table { flex: 1; display: block; border-top: 1px solid var(--paper-dim); padding-top: 4px; }
+.mt-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px; }
+.mt-k { opacity: .55; }
+.mt-v { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 10px; }
+.list .row button.advance { background: none; border: none; font-size: 13px; padding: 10px 8px; opacity: .72; white-space: nowrap; }
+.list .row button.advance:hover:not(:disabled) { background: none; color: var(--ink); opacity: 1; text-decoration: underline; }
+.list .row button.advance:disabled { opacity: .3; }
