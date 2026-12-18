@@ -413,3 +413,6 @@ html { scroll-padding-top: 64px; }
 .card-actions > button:not([data-testid]) { height: 44px; padding: 0 20px; }
 /* Select arrows breathe: room between the arrow and the border */
 .loc-edit select { padding-right: 24px; min-width: 64px; }
+/* Selects draw their own arrow: same place in every browser, focus keeps the box shape */
+.loc-edit select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23151516' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+:root[data-theme="dark"] .loc-edit select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); }
