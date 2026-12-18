@@ -77,7 +77,7 @@ h1 strong { font-weight: 700; }
 }
 .row-main {
   flex: 1; text-align: left; background: none; border: none;
-  font: inherit; color: inherit; cursor: pointer; padding: 0;
+  font: inherit; color: inherit; cursor: pointer; padding: 6px 10px;
   display: flex; flex-direction: column;
 }
 .code { font-weight: 600; }
@@ -202,7 +202,7 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 .palette ul { list-style:none; margin:0; padding:6px; max-height:46vh; overflow:auto; }
 .palette li button { width:100%; text-align:left; font:inherit; padding:9px 11px; border:0; border-radius:var(--radius); background:transparent; cursor:pointer; }
 .palette li.on button { background:var(--ink); color:var(--paper); }
-.row.kbd { outline:2px solid var(--ink); outline-offset:-2px; }
+.row.kbd { outline:2px solid var(--ink); outline-offset:2px; }
 :root[data-theme="dark"] { --ink:#f0f0f1; --paper:#17181a; --paper-dim:#33353a; }
 :root[data-theme="dark"] body { background:var(--paper); color:var(--ink); }
 :root[data-theme="dark"] .row, :root[data-theme="dark"] .tile, :root[data-theme="dark"] .card,
