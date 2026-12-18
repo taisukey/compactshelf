@@ -298,3 +298,14 @@ header { padding: 6px 0 2px; }
 .lang-btn, .icon-btn, .account-btn { display: inline-flex; align-items: center; height: 40px; }
 .band { margin-top: 26px; }
 .band-sub { margin-top: 6px; }
+
+/* Slim fixed header, docs.rs style: a thin bar that stays while scrolling. */
+.head-row { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: color-mix(in srgb, var(--paper) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--paper-dim); padding: 0 max(20px, calc((100% - 1120px) / 2 + 20px)); }
+.head-row { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 48px; min-height: 48px; }
+.lockup { gap: 8px; }
+.lockup .logo { width: 22px; height: 22px; }
+h1.lockup { font-size: 19px; }
+.lang-switch { gap: 10px; }
+.lang-btn, .account-btn { height: 32px; }
+.page { padding-top: 76px; }
+.side { top: 64px; }
