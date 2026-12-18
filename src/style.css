@@ -350,7 +350,7 @@ html { scroll-padding-top: 64px; }
 .mt-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px; }
 .mt-k { opacity: .55; }
 .mt-v { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 10px; }
-.list .row button.advance { background: none; border: none; font-size: 13px; padding: 10px 8px; opacity: .72; white-space: nowrap; }
+.list .row button.advance { background: none; border: none; font-size: 13px; padding: 3px 8px; opacity: .72; white-space: nowrap; }
 .list .row button.advance:hover:not(:disabled) { background: none; color: var(--ink); opacity: 1; text-decoration: underline; }
 .list .row button.advance:disabled { opacity: .3; }
 
@@ -435,3 +435,8 @@ html { scroll-padding-top: 64px; }
 /* Note line speaks at the drawer's size, label muted like the other keys */
 .note-line { font-size: 13.5px; margin: 10px 0 2px; }
 .note-k { opacity: .55; margin-right: 8px; }
+
+/* Lineage map: quiet grey signposts to the repo and Pages, bottom right */
+.map-links { margin-left: auto; display: inline-flex; gap: 14px; align-items: center; }
+.map-links a { font-size: 12px; opacity: .55; }
+.map-links a:hover { opacity: 1; }

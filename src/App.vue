@@ -798,7 +798,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <p v-if="mapOrphans.length" class="map-orphans" data-testid="map-orphans">{{ t.mapOrphan }}：
           <button v-for="p in mapOrphans" :key="p.code" class="rel-jump" @click="mapOpen = false; openCard(p)">{{ p.code }}</button>
         </p>
-        <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button></div>
+        <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button><span class="map-links"><a href="https://github.com/taisukey/compactshelf" target="_blank" rel="noopener">GitHub</a><a href="https://taisukey.github.io/compactshelf/" target="_blank" rel="noopener">Pages</a></span></div>
       </section>
     </div>
 
