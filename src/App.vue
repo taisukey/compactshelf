@@ -324,8 +324,8 @@ function onKey(e) {
   }
   if (typing) return
   if (e.key === '/') { e.preventDefault(); focusSearch() }
-  else if (e.key === 'j') kbdIndex.value = Math.min(kbdIndex.value + 1, visibleParts.value.length - 1)
-  else if (e.key === 'k') kbdIndex.value = Math.max(kbdIndex.value - 1, 0)
+  else if (e.key === 'j') { kbdIndex.value = Math.min(kbdIndex.value + 1, visibleParts.value.length - 1); nextTick(() => document.querySelector('.row.kbd')?.scrollIntoView({ block: 'nearest' })) }
+  else if (e.key === 'k') { kbdIndex.value = Math.max(kbdIndex.value - 1, 0); nextTick(() => document.querySelector('.row.kbd')?.scrollIntoView({ block: 'nearest' })) }
   else if (e.key === 'Enter' && visibleParts.value[kbdIndex.value]) openCard(visibleParts.value[kbdIndex.value])
   else if (['1', '2', '3', '4'].includes(e.key)) statusFilter.value = Number(e.key) - 1
   else if (e.key === '0') statusFilter.value = null
@@ -523,7 +523,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
         <div class="lang-switch">
         <span class="lang-wrap">
-          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} {{ LANGS.find(l => l.code === lang).name }} ▾</button>
+          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" :aria-label="LANGS.find(l => l.code === lang).name" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} <span class="lang-name">{{ LANGS.find(l => l.code === lang).name }}</span> ▾</button>
           <span v-if="langOpen" class="lang-menu" data-testid="lang-menu">
             <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false">{{ l.flag }} {{ l.name }}</button>
           </span>

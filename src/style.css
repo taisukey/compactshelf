@@ -309,3 +309,15 @@ h1.lockup { font-size: 19px; }
 .lang-btn, .account-btn { height: 32px; }
 .page { padding-top: 76px; }
 .side { top: 64px; }
+
+/* Slim-header sweep: full-width bar, one row on phones, keyboard row stays in view. */
+.head-row { max-width: none; margin: 0; padding: 0 max(20px, calc((100% - 1120px) / 2 + 20px)); flex-wrap: nowrap; }
+html { scroll-padding-top: 64px; }
+.row { scroll-margin-top: 64px; }
+@media (max-width: 560px) {
+  .head-row { padding: 0 16px; gap: 8px; }
+  h1.lockup { font-size: 17px; }
+  .lang-switch { gap: 6px; }
+  .lang-btn .lang-name { display: none; }
+}
+.lang-btn { gap: 6px; }
