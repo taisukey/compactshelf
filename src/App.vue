@@ -29,7 +29,6 @@ const lang = ref(
 const STRINGS = {
   ja: {
     title: 'compactshelf — 部品の小さな棚',
-    lead: '部品の小さな棚です。探して、状態を見て、次へ進めます。',
     showing: (n, counts) => `いま ${n}件を表示しています（${counts}）`,
     count: (label, n) => `${label} ${n}件`,
     reset: '見本を最初に戻す',
@@ -64,7 +63,6 @@ const STRINGS = {
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
-    lead: 'A small shelf for parts. Search, check the status, move it on.',
     showing: (n, counts) => `Showing ${n} parts (${counts})`,
     count: (label, n) => `${label} ${n}`,
     reset: 'Reset the sample',
@@ -99,7 +97,6 @@ const STRINGS = {
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
-    lead: 'Un piccolo scaffale per ricambi. Cerca, controlla lo stato, fai avanzare.',
     showing: (n, counts) => `${n} ricambi (${counts})`,
     count: (label, n) => `${label} ${n}`,
     reset: "Ripristina l'esempio",
@@ -534,7 +531,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <button class="account-btn" data-testid="theme-toggle" :aria-label="theme === 'dark' ? t.toLight : t.toDark" :title="theme === 'dark' ? t.toLight : t.toDark" @click="toggleTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button>
       </div>
       </div>
-      <p class="lead">{{ t.lead }}</p>
       <p class="band" data-testid="status-band">
         {{ t.bandOk(rawCounts[0] + rawCounts[1], rawCounts[3]) }}
         <span class="band-sub">{{ t.showing(parts.length, counts.join(' / ')) }}</span>

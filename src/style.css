@@ -35,11 +35,10 @@ body {
   .list { grid-template-columns: 1fr; }
 }
 
-h1 { font-size: 32px; font-weight: 400; margin: 0 0 4px; }
+h1 { font-size: 32px; font-weight: 400; margin: 0; }
 h1 strong { font-weight: 700; }
 .lockup { display: flex; align-items: center; gap: 12px; }
 .logo { width: 40px; height: 40px; }
-.lead { margin: 0 0 16px; }
 .band {
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--paper-dim);
@@ -130,7 +129,7 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .reset { margin-left: 12px; padding: 2px 10px; font-size: 0.85em; }
 
 .error { color: #b3261e; font-weight: 600; }
-.head-row { display: flex; justify-content: space-between; align-items: baseline; }
+.head-row { align-items: center; }
 .lang-switch button { background: transparent; border: 0; padding: 2px 6px; cursor: pointer; color: inherit; opacity: .55; font: inherit; }
 .lang-switch button.on { opacity: 1; font-weight: 700; text-decoration: underline; }
 .lang-switch button:hover { background: transparent; color: inherit; opacity: 1; }
