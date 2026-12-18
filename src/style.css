@@ -89,7 +89,8 @@ button {
   background: var(--paper); color: var(--ink);
   border: 1px solid var(--ink); border-radius: var(--radius); padding: 6px 14px;
 }
-button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+button:hover:not(:disabled):not(.row-main) { background: var(--ink); color: var(--paper); }
+.row-main:hover { background: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; }
 .advance { align-self: center; white-space: nowrap; }
 button.link { border: none; padding: 0; text-decoration: underline; }
