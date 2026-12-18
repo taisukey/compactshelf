@@ -411,3 +411,5 @@ html { scroll-padding-top: 64px; }
 .card-actions { align-items: center; }
 .card-actions > button[data-testid="card-advance"] { flex: 1; height: 44px; font-size: 14px; }
 .card-actions > button:not([data-testid]) { height: 44px; padding: 0 20px; }
+/* Select arrows breathe: room between the arrow and the border */
+.loc-edit select { padding-right: 24px; min-width: 64px; }
