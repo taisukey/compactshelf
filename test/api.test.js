@@ -63,6 +63,19 @@ test('BOM returns the parent and its direct children', async () => {
   assert.equal((await get('/api/bom/NOPE-000')).status, 404)
 })
 
+test('location moves a part to another level and bin', async () => {
+  const postJson = async (path, payload) => {
+    const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+    return { status: res.status, body: await res.json() }
+  }
+  const ok = await postJson('/api/parts/ANT-240/location', { level: 3, bin: 2, height: 'low' })
+  assert.equal(ok.status, 200)
+  assert.equal(ok.body.level, 3); assert.equal(ok.body.bin, 2); assert.equal(ok.body.height, 'low')
+  assert.equal((await postJson('/api/parts/ANT-240/location', { level: 0, bin: 1, height: 'low' })).status, 400)
+  const found = await get('/api/parts?q=B-01-3')
+  assert.ok(found.body.parts.some((x) => x.code === 'ANT-240'))
+})
+
 test('relations lists every BOM edge flat', async () => {
   const { status, body } = await get('/api/relations')
   assert.equal(status, 200)

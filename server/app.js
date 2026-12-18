@@ -23,7 +23,9 @@ app.get('/api/parts', (c) => {
           p.code.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.nameEn.toLowerCase().includes(q) ||
-          (p.nameIt || '').toLowerCase().includes(q),
+          (p.nameIt || '').toLowerCase().includes(q) ||
+          p.location.toLowerCase().includes(q) ||
+          `${p.location}-${p.level}-${p.bin}`.toLowerCase().includes(q),
       )
     : parts
   return c.json({ statuses: STATUSES, parts: rows.map(view) })
@@ -50,6 +52,20 @@ app.post('/api/parts/:code/qty', async (c) => {
   if (!p) return c.json({ error: 'not found' }, 404)
   const body = await c.req.json().catch(() => ({}))
   p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
+  return c.json(view(p))
+})
+
+// Phase A: structured placement. level = shelf board, bin = slot on the
+// board, height = how high the board sits (low / mid / high).
+app.post('/api/parts/:code/location', async (c) => {
+  const p = find(c.req.param('code'))
+  if (!p) return c.json({ error: 'not found' }, 404)
+  const body = await c.req.json().catch(() => ({}))
+  const level = Number(body.level), bin = Number(body.bin)
+  if (!Number.isInteger(level) || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
+  if (!Number.isInteger(bin) || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
+  if (!['low', 'mid', 'high'].includes(body.height)) return c.json({ error: 'bad height' }, 400)
+  p.level = level; p.bin = bin; p.height = body.height
   return c.json(view(p))
 })
 

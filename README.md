@@ -60,6 +60,7 @@ deployed by default.
 | `GET /api/parts/:code` | One part card |
 | `POST /api/parts/:code/advance` | Move the status one step |
 | `POST /api/parts/:code/qty` | Move the stock count by a delta |
+| `POST /api/parts/:code/location` | Set the placement: level, bin and height |
 | `GET /api/relations` | Every BOM edge, flat (keifu-family shape) |
 | `POST /api/reset` | Put the sample back to its first state |
 | `GET /api/bom/:code` | Parent and its direct children |
