@@ -275,6 +275,13 @@ function focusSearch() {
   statusFilter.value = null
   document.querySelector('[data-testid="search-input"]')?.focus()
 }
+function topLayer() {
+  for (const id of ['lightbox', 'palette', 'account-panel', 'part-card']) {
+    const el = document.querySelector(`[data-testid="${id}"]`)
+    if (el) return el
+  }
+  return null
+}
 function onKey(e) {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -284,6 +291,19 @@ function onKey(e) {
     nextTick(() => document.querySelector('[data-testid=palette-input]')?.focus())
     return
   }
+  if (e.key === 'Tab') {
+    const layer = topLayer()
+    if (layer) {
+      const f = [...layer.querySelectorAll('button, input, select, [href]')].filter((el) => !el.disabled && el.offsetParent !== null)
+      if (!f.length) { e.preventDefault(); layer.focus?.() }
+      else {
+        const first = f[0], last = f[f.length - 1]
+        if (e.shiftKey && (document.activeElement === first || !layer.contains(document.activeElement))) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && (document.activeElement === last || !layer.contains(document.activeElement))) { e.preventDefault(); first.focus() }
+      }
+    }
+    return
+  }
   if (paletteOpen.value) {
     if (e.key === 'ArrowDown') { e.preventDefault(); paletteIndex.value = Math.min(paletteIndex.value + 1, commands.value.length - 1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); paletteIndex.value = Math.max(paletteIndex.value - 1, 0) }
@@ -291,7 +311,11 @@ function onKey(e) {
     else if (e.key === 'Escape') paletteOpen.value = false
     return
   }
-  if (e.key === 'Escape') { selected.value = null; bomView.value = null; accountOpen.value = false; return }
+  if (e.key === 'Escape') {
+    if (lightbox.value) { lightbox.value = null; return }
+    if (langOpen.value) { langOpen.value = false; return }
+    selected.value = null; bomView.value = null; accountOpen.value = false; return
+  }
   if (typing) return
   if (e.key === '/') { e.preventDefault(); focusSearch() }
   else if (e.key === 'j') kbdIndex.value = Math.min(kbdIndex.value + 1, visibleParts.value.length - 1)
@@ -459,6 +483,14 @@ async function applyImport() {
     error.value = ''
   } catch { error.value = t.value.importFailed }
 }
+watch([selected, accountOpen, lightbox], () => {
+  nextTick(() => {
+    const layer = topLayer()
+    if (!layer) return
+    const target = layer.querySelector('button, input, select') || layer
+    target.focus?.()
+  })
+})
 onMounted(() => {
   document.documentElement.dataset.theme = theme.value
   applyAppearance()
@@ -596,7 +628,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
-    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card">
+    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card" role="dialog" aria-modal="true" :aria-label="selected.code">
       <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
@@ -637,7 +669,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </section></Transition>
 
     <Transition name="fade"><div v-if="accountOpen" class="backdrop" @click="accountOpen = false"></div></Transition>
-    <Transition name="drawer"><section v-if="accountOpen" class="card drawer" data-testid="account-panel">
+    <Transition name="drawer"><section v-if="accountOpen" class="card drawer" data-testid="account-panel" role="dialog" aria-modal="true" :aria-label="t.account">
       <div class="card-body">
         <h2>{{ t.account }}</h2>
         <label class="field"><span>{{ t.name }}</span><input v-model="account.name" data-testid="account-name" type="text" /></label>
@@ -672,7 +704,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </section></Transition>
 
     <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
-    <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-label="Command palette">
+    <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-modal="true" aria-label="Command palette">
       <input v-model="paletteQuery" data-testid="palette-input" type="text" placeholder="⌘K" @input="paletteIndex = 0" />
       <ul>
         <li v-for="(cmd, i) in commands" :key="cmd.label" :class="{ on: i === paletteIndex }">
@@ -681,7 +713,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </ul>
     </section>
 
-    <div v-if="lightbox" class="lightbox" data-testid="lightbox" @click="lightbox = null">
+    <div v-if="lightbox" class="lightbox" data-testid="lightbox" role="dialog" aria-modal="true" tabindex="-1" :aria-label="lightbox.code" @click="lightbox = null">
       <img :src="`/parts/${lightbox.code}.jpg`" :alt="partName(lightbox)" />
       <p>{{ lightbox.code }}　{{ partName(lightbox) }}</p>
     </div>
