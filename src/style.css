@@ -15,7 +15,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   line-height: 1.7;
   letter-spacing: 0.02em;
 }
@@ -241,7 +241,7 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .bulk-bar button { font:inherit; padding:4px 12px; border:1px solid var(--ink); border-radius:var(--radius); background:transparent; color:inherit; cursor:pointer; }
 .db-table { width:100%; border-collapse:collapse; font-size:14px; background:#fff; }
 :root[data-theme="dark"] .db-table { background:#202226; }
-.db-table th, .db-table td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--paper-dim); vertical-align:middle; }
+.db-table th, .db-table td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--paper-dim); vertical-align:middle; }
 .db-table th button { font:inherit; font-weight:700; background:none; border:0; color:inherit; cursor:pointer; padding:0; }
 .db-table .code-link { font:inherit; font-weight:700; background:none; border:0; color:inherit; cursor:pointer; padding:0; text-decoration:underline; }
 .db-table .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
@@ -284,3 +284,10 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .lang-btn, .account-btn { min-height: 40px; min-width: 40px; }
 
 .hist-clear { font-size:12px; opacity:.6; margin-left:8px; }
+
+/* Type and spacing polish: figures line up, headings sit tighter. */
+body { font-variant-numeric: tabular-nums; }
+h1, h2, h3, .band { line-height: 1.3; }
+.tile strong, .badge, .qty-cell, .db-table td { font-variant-numeric: tabular-nums; }
+.row-main .meta, .tree-sub { overflow-wrap: anywhere; }
+.check-strip { line-height: 1.5; }
