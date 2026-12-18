@@ -404,3 +404,10 @@ html { scroll-padding-top: 64px; }
 /* Drawer meta follows the card table: keys left, values right, air between rows */
 .drawer-meta { border-top: 1px solid var(--paper-dim); margin: 10px 0 4px; padding-top: 8px; }
 .drawer-meta .mt-row { padding: 5px 0; }
+
+/* Drawer buttons: one height, one row each, primary grows */
+.loc-edit select { height: 40px; padding: 0 8px; }
+.loc-edit button { height: 40px; padding: 0 16px; margin-left: auto; }
+.card-actions { align-items: center; }
+.card-actions > button[data-testid="card-advance"] { flex: 1; height: 44px; font-size: 14px; }
+.card-actions > button:not([data-testid]) { height: 44px; padding: 0 20px; }
