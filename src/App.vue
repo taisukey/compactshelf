@@ -403,7 +403,7 @@ async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code
 const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
-const kbdIndex = ref(0)
+const kbdIndex = ref(-1)
 const account = ref(JSON.parse(localStorage.getItem('compactshelf-account') || '{"name":"","email":""}'))
 function saveAccount() {
   localStorage.setItem('compactshelf-account', JSON.stringify(account.value))
