@@ -402,5 +402,5 @@ html { scroll-padding-top: 64px; }
 .drop-veil p { border: 2px dashed var(--ink); border-radius: var(--radius); padding: 26px 34px; font-size: 16px; font-weight: 600; background: var(--paper); }
 
 /* Drawer meta follows the card table: keys left, values right, air between rows */
-.meta-table { border-top: 1px solid var(--paper-dim); margin: 10px 0 4px; padding-top: 8px; }
-.meta-table .mt-row { padding: 5px 0; }
+.drawer-meta { border-top: 1px solid var(--paper-dim); margin: 10px 0 4px; padding-top: 8px; }
+.drawer-meta .mt-row { padding: 5px 0; }

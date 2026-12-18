@@ -702,7 +702,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
-        <div class="meta-table">
+        <div class="drawer-meta">
           <span class="mt-row"><span class="mt-k">{{ t.status }}</span><span class="mt-v"><span class="dot" :class="`s${selected.status}`"></span><span data-testid="card-status">{{ statusLabel(selected) }}</span></span></span>
           <span class="mt-row"><span class="mt-k">{{ t.place }}</span><span class="mt-v">{{ t.shelf }} {{ fullLoc(selected) }}（{{ t.height }}：{{ heightLabel(selected) }}）</span></span>
           <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ selected.qty }}</span></span>
