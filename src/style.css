@@ -358,3 +358,12 @@ html { scroll-padding-top: 64px; }
 .db-table button.advance { background:none; border:none; font-size:13px; padding:10px 8px; opacity:.72; white-space:nowrap; }
 .db-table button.advance:hover:not(:disabled) { background:none; color:var(--ink); opacity:1; text-decoration:underline; }
 .db-table button.advance:disabled { opacity:.3; }
+
+/* IO bar: two labelled groups, export left and import right, never one row of lookalikes */
+.io-bar { justify-content: space-between; }
+.io-group { display: inline-flex; align-items: center; gap: 10px; }
+.io-k { opacity: .55; font-size: 12.5px; }
+.io-seg { display: inline-flex; }
+.io-seg button { border-radius: 0; margin-left: -1px; }
+.io-seg button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.io-seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
