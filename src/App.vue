@@ -51,7 +51,7 @@ const STRINGS = {
     noChildren: '子部品はありません。',
     became: (code, label) => `${code} は「${label}」になりました`,
     loadFailed: '読み込みに失敗しました。少し待って、もう一度お試しください。',
-    footer: '仕事の見本です。部品はすべて架空です。',
+    footer: '部品は全て見本・架空です。',
     statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
     all: 'すべて',
     stopped: '止まっているもの',
@@ -678,7 +678,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <footer>
-      <p>{{ t.footer }}</p>
+      <p class="foot-note">{{ t.footer }}</p>
       <p class="foot-row">
         <span>© 2026 Studio Tico</span>
         <a href="https://studiotico.com/">studiotico.com</a>

@@ -119,6 +119,7 @@ button.link:hover { background: none; color: var(--ink); }
 .bom ul { list-style: none; padding: 0; margin: 0; }
 .bom li { padding: 4px 0; }
 
+.foot-note { opacity:.6; }
 footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-dim); padding-top: 12px; }
 
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
