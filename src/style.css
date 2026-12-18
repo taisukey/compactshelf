@@ -438,5 +438,5 @@ html { scroll-padding-top: 64px; }
 
 /* Lineage map: quiet grey signposts to the repo and Pages, bottom right */
 .map-links { margin-left: auto; display: inline-flex; gap: 14px; align-items: center; }
-.map-links a { font-size: 12px; opacity: .55; }
+.map-links a { font-size: 12px; opacity: .55; color: inherit; }
 .map-links a:hover { opacity: 1; }
