@@ -119,3 +119,30 @@ test('relations drop edges whose parts left the shelf', async () => {
   await post('/api/reset')
 })
 
+
+test('reset restores stock, placement and the sample rows themselves', async () => {
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  await post('/api/reset')
+  const first = (await get('/api/parts/GWY-100')).body
+  await postJson('/api/parts/GWY-100/qty', { delta: 50 })
+  await postJson('/api/parts/GWY-100/location', { level: 9, bin: 9, height: 'high' })
+  await post('/api/reset')
+  const back = (await get('/api/parts/GWY-100')).body
+  assert.equal(back.qty, first.qty)
+  assert.equal(back.level, first.level); assert.equal(back.bin, first.bin); assert.equal(back.height, first.height)
+  await postJson('/api/import', { parts: [{ code: 'ONLY-1', name: 'one', status: 2 }] })
+  await post('/api/reset')
+  const shelf = (await get('/api/parts')).body.parts
+  assert.equal(shelf.length, 12)
+  assert.ok(shelf.every((p) => Number.isInteger(p.status)))
+})
+
+test('BOM survives a partial import instead of failing', async () => {
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  await postJson('/api/import', { parts: [{ code: 'GWY-100', name: 'gateway' }] })
+  const { status, body } = await get('/api/bom/GWY-100')
+  assert.equal(status, 200)
+  assert.equal(body.children.length, 0)
+  await post('/api/reset')
+  assert.equal((await get('/api/parts')).body.parts.length, 12)
+})

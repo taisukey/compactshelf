@@ -10,7 +10,7 @@ import { parts, bom, STATUSES } from './data.js'
 
 const app = new Hono()
 
-const initialStatus = new Map(parts.map((p) => [p.code, p.status]))
+const initialParts = parts.map((p) => ({ ...p }))
 const view = (p) => ({ ...p, statusLabel: STATUSES[p.status] })
 const find = (code) => parts.find((p) => p.code === code)
 
@@ -79,7 +79,9 @@ app.post('/api/parts/:code/location', async (c) => {
 })
 
 app.post('/api/reset', (c) => {
-  for (const p of parts) p.status = initialStatus.get(p.code)
+  // Back to the first state means the whole shelf: status, stock,
+  // placement, and the sample rows themselves after an import.
+  parts.splice(0, parts.length, ...initialParts.map((p) => ({ ...p })))
   return c.json({ ok: true })
 })
 
@@ -87,10 +89,9 @@ app.post('/api/reset', (c) => {
 app.get('/api/bom/:code', (c) => {
   const parent = find(c.req.param('code'))
   if (!parent) return c.json({ error: 'not found' }, 404)
-  const children = (bom[parent.code] || []).map((row) => ({
-    ...view(find(row.code)),
-    qtyPerParent: row.qty,
-  }))
+  const children = (bom[parent.code] || [])
+    .filter((row) => find(row.code))
+    .map((row) => ({ ...view(find(row.code)), qtyPerParent: row.qty }))
   return c.json({ parent: view(parent), children })
 })
 

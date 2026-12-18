@@ -142,8 +142,8 @@ const heightLabel = (p) => (p.height === 'low' ? t.value.hLow : p.height === 'hi
 const locDraft = ref({ level: 1, bin: 1, height: 'mid' })
 async function saveLoc() {
   const code = selected.value.code
-  selected.value = await api(`/api/parts/${code}/location`, { method: 'POST', body: JSON.stringify(locDraft.value) })
-  await load(); pushHistory(t.value.locSaved(code)); message.value = t.value.locSaved(code)
+  selected.value = await api(`/api/parts/${code}/location`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(locDraft.value) })
+  await load(); logHistory(t.value.locSaved(code)); message.value = t.value.locSaved(code)
 }
 function childInfo(code) {
   const p = parts.value.find((x) => x.code === code)
