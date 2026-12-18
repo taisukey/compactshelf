@@ -508,7 +508,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
         <div class="lang-switch">
         <span class="lang-wrap">
-          <button class="lang-btn" data-testid="lang-open" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} {{ LANGS.find(l => l.code === lang).name }} ▾</button>
+          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} {{ LANGS.find(l => l.code === lang).name }} ▾</button>
           <span v-if="langOpen" class="lang-menu" data-testid="lang-menu">
             <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false">{{ l.flag }} {{ l.name }}</button>
           </span>
