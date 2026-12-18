@@ -38,9 +38,8 @@ body {
 h1 { font-size: 32px; font-weight: 400; margin: 0; }
 h1 strong { font-weight: 700; }
 .lockup { display: flex; align-items: center; gap: 12px; }
-.logo { width: 40px; height: 40px; }
+.logo { width: 34px; height: 34px; display: block; }
 .band {
-  border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--paper-dim);
   padding: 8px 0;
   margin: 0 0 24px;
@@ -136,7 +135,7 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 
 /* Prototype: Partline grammar — state band, entry tiles, sidebar counts. */
 .page { max-width: 1120px; }
-.band { font-size: 20px; font-weight: 600; border-top: 3px solid var(--ink); }
+.band { font-size: 20px; font-weight: 600; }
 .band-sub { display:block; font-size:14px; font-weight:400; opacity:.75; }
 .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 24px; }
 .tile { display:flex; justify-content:space-between; align-items:center; padding:18px; background:#fff; text-align:left; font-size:16px; }
@@ -290,3 +289,12 @@ h1, h2, h3, .band { line-height: 1.3; }
 .tile strong, .badge, .qty-cell, .db-table td { font-variant-numeric: tabular-nums; }
 .row-main .meta, .tree-sub { overflow-wrap: anywhere; }
 .check-strip { line-height: 1.5; }
+
+/* Header unclutter: one quiet row, even heights, air before the band. */
+header { padding: 6px 0 2px; }
+.head-row { min-height: 48px; }
+.lockup { line-height: 1; }
+.lang-switch { display: flex; align-items: center; gap: 14px; }
+.lang-btn, .icon-btn, .account-btn { display: inline-flex; align-items: center; height: 40px; }
+.band { margin-top: 26px; }
+.band-sub { margin-top: 6px; }
