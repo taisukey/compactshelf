@@ -738,8 +738,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <a :href="'https://github.com/taisukey/compactshelf/blob/main/' + (lang === 'ja' ? 'README.ja.md' : 'README.md')" target="_blank" rel="noopener">{{ t.footManual }}</a>
         <a href="https://github.com/taisukey/compactshelf/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">{{ t.footContrib }}</a>
         <a href="https://github.com/taisukey/compactshelf/blob/main/SUPPORT.md" target="_blank" rel="noopener">{{ t.footSupport }}</a>
-        <a href="https://studiotico.com/">studiotico.com</a>
-        <a class="gh" href="https://github.com/studiotico" aria-label="GitHub @studiotico"><img src="/github.svg" alt="" /></a>
+        <a href="https://studiotico.com/" target="_blank" rel="noopener">studiotico.com</a>
+        <a class="gh" href="https://github.com/studiotico" target="_blank" rel="noopener" aria-label="GitHub @studiotico"><img src="/github.svg" alt="" /></a>
       </nav>
     </footer>
   </main>
