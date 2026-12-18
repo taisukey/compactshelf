@@ -122,6 +122,7 @@ footer { margin-top: 36px; font-size: 12.5px; border-top: 1px solid var(--paper-
 .foot-left { opacity: .75; }
 .foot-links { display: flex; align-items: center; gap: 16px; }
 .foot-links a { color: inherit; }
+footer a { color: inherit; }
 footer .gh img { width: 16px; height: 16px; display: block; }
 
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
