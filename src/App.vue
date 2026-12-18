@@ -34,7 +34,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚',
+    shelf: '棚', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -68,7 +68,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf',
+    shelf: 'Shelf', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -102,7 +102,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale',
+    shelf: 'Scaffale', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -613,7 +613,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
             <td>{{ fullLoc(part) }}</td>
             <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>
-            <td><button :disabled="part.status>=3" @click="advance(part)">{{ t.advance }}</button></td>
+            <td><button :disabled="part.status>=3" @click="advance(part)">{{ t.advance }} →</button></td>
           </tr>
         </tbody>
       </table>
@@ -623,9 +623,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
           <span class="code">{{ part.code }}</span>
           <span class="name">{{ partName(part) }}</span>
-          <span class="meta">
-            <span class="dot" :class="`s${part.status}`"></span>
-            {{ statusLabel(part) }} ・ {{ t.shelf }} {{ fullLoc(part) }} ・ {{ t.stock }} {{ part.qty }}
+          <span class="meta-table">
+            <span class="mt-row"><span class="mt-k">{{ t.statusH }}</span><span class="mt-v"><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</span></span>
+            <span class="mt-row"><span class="mt-k">{{ t.shelf }}</span><span class="mt-v">{{ fullLoc(part) }}</span></span>
+            <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ part.qty }}</span></span>
           </span>
         </button>
         <button
@@ -634,7 +635,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           :disabled="part.status >= statuses.length - 1"
           @click="advance(part)"
         >
-          {{ t.advance }}
+          {{ t.advance }} →
         </button>
       </li>
       <li v-if="visibleParts.length === 0" class="empty">{{ t.empty }}</li>
