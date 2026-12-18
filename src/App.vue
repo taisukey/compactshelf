@@ -614,7 +614,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
             <td>{{ fullLoc(part) }}</td>
             <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>
-            <td><button :disabled="part.status>=3" @click="advance(part)">{{ t.advance }} →</button></td>
+            <td><button class="advance" :disabled="part.status>=3" @click="advance(part)">{{ t.advance }} →</button></td>
           </tr>
         </tbody>
       </table>
