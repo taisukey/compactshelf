@@ -34,7 +34,6 @@ const STRINGS = {
     count: (label, n) => `${label} ${n}件`,
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました',
-    searchLabel: '部品コードか名前で探す',
     searchHint: '例：SEN、センサー',
     shelf: '棚',
     stock: '在庫',
@@ -70,7 +69,6 @@ const STRINGS = {
     count: (label, n) => `${label} ${n}`,
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state',
-    searchLabel: 'Search by part code or name',
     searchHint: 'e.g. SEN, sensor',
     shelf: 'Shelf',
     stock: 'Stock',
@@ -106,7 +104,6 @@ const STRINGS = {
     count: (label, n) => `${label} ${n}`,
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale",
-    searchLabel: 'Cerca per codice o nome',
     searchHint: 'es. SEN, sensore',
     shelf: 'Scaffale',
     stock: 'Giacenza',
@@ -489,7 +486,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </header>
 
     <label class="search">
-      <span>{{ t.searchLabel }}</span>
+      <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
       <input
         v-model="query"
         data-testid="search-input"
