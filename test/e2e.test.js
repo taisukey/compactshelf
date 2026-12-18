@@ -48,3 +48,15 @@ test('advance changes status and writes history', async () => {
   const hist = await page.locator('.side').innerText()
   assert.ok(hist.includes('ENC-120'), 'history mentions the advanced part')
 })
+
+test('elevation shows every rack and a chip opens its drawer', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.click('[data-testid=elevation-open]')
+  await page.waitForSelector('[data-testid=elevation]')
+  assert.equal(await page.locator('.rack').count(), 10)
+  assert.equal(await page.locator('.rack-chip').count(), 12)
+  await page.locator('.rack-chip', { hasText: 'ANT-240' }).first().click()
+  await page.waitForSelector('[data-testid=part-card]')
+  const text = await page.locator('[data-testid=part-card]').innerText()
+  assert.ok(text.includes('ANT-240'), 'chip opened the ANT-240 drawer')
+})

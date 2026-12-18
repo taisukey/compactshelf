@@ -34,7 +34,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', elevOpen: '棚の立面図', elevTitle: '棚の立面図', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -68,7 +68,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', elevOpen: 'Rack elevation', elevTitle: 'Rack elevation', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -157,6 +157,8 @@ function onDragEnter(e) { if (e.dataTransfer?.types?.includes('Files')) { dragDe
 function onDragLeave() { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; dragOver.value = false } }
 function onDrop(e) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
 const mapOpen = ref(false)
+const elevOpen = ref(false)
+const racks = computed(() => { const by = new Map(); for (const p of parts.value) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location).push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a, b) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
 const allParts = ref([])
 async function openMap() {
   try { allParts.value = (await api('/api/parts?q=')).parts; edges.value = (await api('/api/relations')).edges } catch { allParts.value = parts.value }
@@ -621,6 +623,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
     <div class="db-bar">
       <button data-testid="lineage-map-open" @click="openMap">{{ t.mapOpen }}</button>
+      <button data-testid="elevation-open" @click="elevOpen = true">{{ t.elevOpen }}</button>
       <span class="view-toggle">
         <button :class="{on:viewMode==='cards'}" data-testid="view-cards" @click="setView('cards')">{{ t.cards }}</button>
         <button :class="{on:viewMode==='table'}" data-testid="view-table" @click="setView('table')">{{ t.table }}</button>
@@ -799,6 +802,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           <button v-for="p in mapOrphans" :key="p.code" class="rel-jump" @click="mapOpen = false; openCard(p)">{{ p.code }}</button>
         </p>
         <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button><span class="map-links"><a href="https://github.com/taisukey/keifu" target="_blank" rel="noopener">keifu (GitHub)</a><a href="https://taisukey.github.io/keifu/" target="_blank" rel="noopener">keifu (Pages)</a></span></div>
+      </section>
+    </div>
+
+    <div v-if="elevOpen" class="backdrop" @click.self="elevOpen = false">
+      <section class="card map-card" role="dialog" aria-modal="true" :aria-label="t.elevTitle" data-testid="elevation">
+        <h2>{{ t.elevTitle }}</h2>
+        <div class="racks">
+          <div v-for="r in racks" :key="r.loc" class="rack">
+            <div class="rack-head"><img :src="`/racks/${r.zone}.jpg`" alt="" /><strong>{{ r.loc }}</strong></div>
+            <div v-for="row in r.levels" :key="row.lv" class="rack-row">
+              <span class="rack-lv">{{ row.lv }}</span>
+              <span v-for="(cell, ci) in row.cells" :key="ci" class="rack-cell">
+                <button v-for="p in cell" :key="p.code" class="rack-chip" @click="elevOpen = false; openCard(p)"><span class="dot" :class="`s${p.status}`"></span>{{ p.code }}<span class="rack-h">{{ heightLabel(p) }}</span></button>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="card-actions"><button @click="elevOpen = false">{{ t.close }}</button></div>
       </section>
     </div>
 
