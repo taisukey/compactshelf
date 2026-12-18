@@ -367,3 +367,17 @@ html { scroll-padding-top: 64px; }
 .io-seg button { border-radius: 0; margin-left: -1px; }
 .io-seg button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
 .io-seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* keifu patterns: kit badge, relation jump, lineage map */
+.kit { font-weight: 600; }
+.kit.ok { color: #4a7a4f; }
+.rel-jump { background: none; border: none; padding: 2px 4px; margin: -2px -4px; font: inherit; color: inherit; cursor: pointer; }
+.rel-jump:hover { background: var(--paper-dim); border-radius: var(--radius); }
+.map-card { max-width: 860px; width: min(860px, 94vw); }
+.map-tree { margin: 18px 0; }
+.map-node { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 4px; text-align: left; }
+.map-node small { opacity: .6; font-weight: 400; }
+.map-node.root { font-size: 15px; }
+.map-kids { margin-left: 34px; border-left: 2px solid var(--paper-dim); padding-left: 14px; }
+.map-kids .map-node { font-size: 13px; padding: 7px 11px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
