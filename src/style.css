@@ -396,3 +396,7 @@ html { scroll-padding-top: 64px; }
 .chart .code-t { font-size: 13px; font-weight: 700; fill: var(--ink); }
 .chart .name-t { font-size: 11px; fill: var(--ink); opacity: .65; }
 .chart .qty-t { font-size: 11px; fill: var(--ink); opacity: .6; }
+
+/* File drop: full-screen veil while a file hovers */
+.drop-veil { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(2px); display: grid; place-items: center; pointer-events: none; }
+.drop-veil p { border: 2px dashed var(--ink); border-radius: var(--radius); padding: 26px 34px; font-size: 16px; font-weight: 600; background: var(--paper); }

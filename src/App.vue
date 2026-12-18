@@ -34,7 +34,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', mapOrphan: 'つながっていない部品', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -68,7 +68,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', mapOrphan: 'Not connected to anything', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -102,7 +102,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -151,6 +151,11 @@ function childInfo(code) {
 }
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
 const relOf = (code) => lineageOf(code, edges.value)
+const dragOver = ref(false)
+let dragDepth = 0
+function onDragEnter(e) { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; dragOver.value = true } }
+function onDragLeave() { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; dragOver.value = false } }
+function onDrop(e) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
 const mapOpen = ref(false)
 const allParts = ref([])
 async function openMap() {
@@ -467,7 +472,9 @@ function exportParts(kind) {
 async function importParts(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
-  if (!file) return
+  if (file) takeImportFile(file)
+}
+async function takeImportFile(file) {
   try {
     let rows
     if (file.name.endsWith('.json')) {
@@ -552,6 +559,7 @@ watch([selected, accountOpen, lightbox], () => {
   })
 })
 onMounted(() => {
+  window.addEventListener('dragenter', onDragEnter); window.addEventListener('dragleave', onDragLeave); window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => { e.preventDefault(); onDrop(e) })
   document.documentElement.dataset.theme = theme.value
   applyAppearance()
   applyLang()
@@ -793,6 +801,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button></div>
       </section>
     </div>
+
+    <div v-if="dragOver" class="drop-veil" data-testid="drop-veil"><p>{{ t.dropHere }}</p></div>
     <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
     <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-modal="true" aria-label="Command palette">
       <input v-model="paletteQuery" data-testid="palette-input" type="text" placeholder="⌘K" @input="paletteIndex = 0" />
