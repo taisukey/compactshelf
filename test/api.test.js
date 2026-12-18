@@ -63,6 +63,15 @@ test('BOM returns the parent and its direct children', async () => {
   assert.equal((await get('/api/bom/NOPE-000')).status, 404)
 })
 
+test('retreat steps back once and stops at the first status', async () => {
+  await post('/api/reset')
+  await post('/api/parts/ENC-120/advance'); await post('/api/parts/ENC-120/advance')
+  const back = await post('/api/parts/ENC-120/retreat')
+  assert.equal(back.body.status, 1)
+  await post('/api/parts/ENC-120/retreat'); await post('/api/parts/ENC-120/retreat')
+  assert.equal((await get('/api/parts/ENC-120')).body.status, 0)
+})
+
 test('location moves a part to another level and bin', async () => {
   const postJson = async (path, payload) => {
     const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })

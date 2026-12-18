@@ -45,6 +45,15 @@ app.post('/api/parts/:code/advance', (c) => {
   return c.json(view(p))
 })
 
+// One step back, for correcting a mis-tap. Drawer-only in the UI:
+// the flow itself stays one-way.
+app.post('/api/parts/:code/retreat', (c) => {
+  const p = find(c.req.param('code'))
+  if (!p) return c.json({ error: 'not found' }, 404)
+  if (p.status > 0) p.status -= 1
+  return c.json(view(p))
+})
+
 // Put the fictional sample back to its first state. Needed whichever
 // storage is chosen: advancing is one-way, so a demo needs a way back.
 app.post('/api/parts/:code/qty', async (c) => {

@@ -58,6 +58,7 @@ deployed by default.
 | --- | --- |
 | `GET /api/parts?q=` | Search parts by code or name |
 | `GET /api/parts/:code` | One part card |
+| `POST /api/parts/:code/retreat` | Step the status back one (drawer only, for mis-taps) |
 | `POST /api/parts/:code/advance` | Move the status one step |
 | `POST /api/parts/:code/qty` | Move the stock count by a delta |
 | `POST /api/parts/:code/location` | Set the placement: level, bin and height |

@@ -43,7 +43,7 @@ const STRINGS = {
     status: '状態',
     place: '置き場所',
     note: 'メモ',
-    cardAdvance: '状態を次へ進める',
+    cardAdvance: '状態を次へ進める', cardRetreat: '1つ戻す', retreated:(name, st)=>`${name} を「${st}」へ戻しました`,
     children: '子部品を見る',
     close: '閉じる',
     bomTitle: (code) => `${code} の子部品（1段目）`,
@@ -78,7 +78,7 @@ const STRINGS = {
     status: 'Status',
     place: 'Location',
     note: 'Note',
-    cardAdvance: 'Move the status on',
+    cardAdvance: 'Move the status on', cardRetreat: 'Step back', retreated:(name, st)=>`${name} back to ${st}`,
     children: 'See child parts',
     close: 'Close',
     bomTitle: (code) => `Child parts of ${code} (one level)`,
@@ -113,7 +113,7 @@ const STRINGS = {
     status: 'Stato',
     place: 'Posizione',
     note: 'Nota',
-    cardAdvance: 'Fai avanzare lo stato',
+    cardAdvance: 'Fai avanzare lo stato', cardRetreat: 'Indietro di uno', retreated:(name, st)=>`${name} riportato a ${st}`,
     children: 'Vedi ricambi figli',
     close: 'Chiudi',
     bomTitle: (code) => `Ricambi figli di ${code} (un livello)`,
@@ -208,6 +208,17 @@ async function openCard(part, dive = false) {
   }
 }
 
+async function retreat(part) {
+  try {
+    const updated = await api(`/api/parts/${part.code}/retreat`, { method: 'POST' })
+    const i = parts.value.findIndex((p) => p.code === updated.code)
+    if (i >= 0) parts.value[i] = updated
+    if (selected.value?.code === updated.code) selected.value = updated
+    message.value = t.value.retreated(updated.code, statusLabel(updated))
+    logHistory(message.value)
+    error.value = ''
+  } catch { fail() }
+}
 async function advance(part) {
   try {
     const updated = await api(`/api/parts/${part.code}/advance`, { method: 'POST' })
@@ -610,6 +621,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             {{ t.cardAdvance }}
           </button>
           <button @click="selected = null; bomView = null">{{ t.close }}</button>
+          <button v-if="selected.status > 0" class="link retreat-link" data-testid="card-retreat" @click="retreat(selected)">{{ t.cardRetreat }}</button>
         </div>
 
         <p v-if="diveStack.length" class="crumbs" data-testid="crumbs"><button class="link" data-testid="dive-back" @click="diveBack">← {{ t.back }}</button><span>{{ diveStack.join(' › ') }} › {{ selected.code }}</span></p>
