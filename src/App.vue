@@ -33,7 +33,7 @@ const STRINGS = {
     showing: (n, counts) => `いま ${n}件を表示しています（${counts}）`,
     count: (label, n) => `${label} ${n}件`,
     reset: '見本を最初に戻す',
-    resetDone: '見本を最初の状態に戻しました',
+    resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
     shelf: '棚',
     stock: '在庫',
@@ -68,7 +68,7 @@ const STRINGS = {
     showing: (n, counts) => `Showing ${n} parts (${counts})`,
     count: (label, n) => `${label} ${n}`,
     reset: 'Reset the sample',
-    resetDone: 'The sample is back to its first state',
+    resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
     shelf: 'Shelf',
     stock: 'Stock',
@@ -103,7 +103,7 @@ const STRINGS = {
     showing: (n, counts) => `${n} ricambi (${counts})`,
     count: (label, n) => `${label} ${n}`,
     reset: "Ripristina l'esempio",
-    resetDone: "L'esempio è tornato allo stato iniziale",
+    resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
     shelf: 'Scaffale',
     stock: 'Giacenza',
@@ -235,7 +235,16 @@ async function advance(part) {
   }
 }
 
+const resetArm = ref(false)
+let resetTimer = null
 async function resetSample() {
+  if (!resetArm.value) {
+    resetArm.value = true
+    message.value = t.value.resetSure
+    resetTimer = setTimeout(() => { resetArm.value = false }, 4000)
+    return
+  }
+  clearTimeout(resetTimer); resetArm.value = false
   try {
     await api('/api/reset', { method: 'POST' })
     selected.value = null
@@ -345,6 +354,15 @@ function historyTime(at) {
 function historyParts(text) {
   const m = text.match(/^(.*?)\s+((?:在庫|Qty|Qtà)\s+\d+)$/)
   return m ? { main: m[1], tail: m[2] } : { main: text, tail: '' }
+}
+const clearArm = ref(false)
+let clearTimer = null
+function clearHistory() {
+  if (!clearArm.value) { clearArm.value = true; clearTimer = setTimeout(() => { clearArm.value = false }, 4000); return }
+  clearTimeout(clearTimer); clearArm.value = false
+  historyLog.value = []
+  localStorage.removeItem('compactshelf-history')
+  message.value = t.value.histCleared
 }
 function logHistory(text) {
   historyLog.value = [{ at: new Date().toISOString(), text }, ...historyLog.value].slice(0, histPrefs.value.keep)
@@ -524,7 +542,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div class="tiles">
         <button class="tile" @click="focusSearch"><span>{{ t.tiles[0] }}</span><strong>{{ parts.length }}</strong></button>
         <button class="tile" :class="{ on: statusFilter === 'stopped' }" @click="statusFilter = 'stopped'"><span>{{ t.stopped }}</span><strong>{{ rawCounts[0] + rawCounts[1] }}</strong></button>
-        <button class="tile" data-testid="reset-sample" @click="resetSample"><span>{{ t.tiles[2] }}</span><strong>↺</strong></button>
+        <button class="tile" :class="{ on: resetArm }" data-testid="reset-sample" @click="resetSample"><span>{{ resetArm ? t.resetSure : t.tiles[2] }}</span><strong>↺</strong></button>
       </div>
     </header>
 
@@ -575,7 +593,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <button v-for="(label, i) in t.statuses" :key="label" :class="{ on: statusFilter === i }" @click="statusFilter = i">
         <span class="dot" :class="`s${i}`"></span>{{ label }}<span class="badge">{{ rawCounts[i] }}</span>
       </button>
-      <h2 class="hist-head">{{ t.history }}</h2>
+      <h2 class="hist-head">{{ t.history }} <button class="link hist-clear" data-testid="hist-clear" @click="clearHistory">{{ clearArm ? t.clearSure : t.clearHist }}</button></h2>
       <ul class="history" data-testid="history">
         <li v-for="(h, i) in historyLog.slice(0, historyOpen ? histPrefs.keep : histPrefs.show)" :key="i"><span class="hist-time">{{ historyTime(h.at) }}</span><span class="hist-main">{{ historyParts(h.text).main }}</span><span class="hist-tail">{{ historyParts(h.text).tail }}</span></li>
       </ul>

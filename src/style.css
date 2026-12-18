@@ -282,3 +282,5 @@ footer { margin-top: 40px; font-size: 14px; border-top: 1px solid var(--paper-di
 .tile, .side button, .view-toggle button, .io-bar button { min-height: 40px; }
 .retreat-link { padding: 10px 6px; }
 .lang-btn, .account-btn { min-height: 40px; min-width: 40px; }
+
+.hist-clear { font-size:12px; opacity:.6; margin-left:8px; }

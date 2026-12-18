@@ -5,7 +5,11 @@
 export const COLUMNS = ['code', 'name', 'nameEn', 'nameIt', 'status', 'location', 'level', 'bin', 'height', 'qty', 'note']
 
 export function toCsv(parts) {
-  const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
+  const esc = (v) => {
+  let s = String(v ?? '')
+  if (/^\s*[=+\-@]/.test(s)) s = "'" + s // spreadsheet formula injection guard
+  return '"' + s.replace(/"/g, '""') + '"'
+}
   return [COLUMNS.join(','), ...parts.map((p) => COLUMNS.map((c) => esc(p[c])).join(','))].join('\n')
 }
 

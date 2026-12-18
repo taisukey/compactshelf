@@ -97,8 +97,12 @@ app.get('/api/bom/:code', (c) => {
 
 // All BOM relations, flat. The keifu-family adapter reads this shape.
 app.get('/api/relations', (c) => {
+  // Edges only count while both ends are on the current shelf. After an
+  // import replaces the shelf, stale edges must not outlive their parts.
+  const codes = new Set(parts.map((p) => p.code))
   const edges = Object.entries(bom).flatMap(([parent, rows]) =>
-    rows.map((row) => ({ parent, child: row.code, qty: row.qty })))
+    rows.filter((row) => codes.has(parent) && codes.has(row.code))
+      .map((row) => ({ parent, child: row.code, qty: row.qty })))
   return c.json({ edges })
 })
 
@@ -108,21 +112,30 @@ app.post('/api/import', async (c) => {
   const body = await c.req.json().catch(() => null)
   const rows = Array.isArray(body?.parts) ? body.parts : null
   if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)
+  const seen = new Set()
   const clean = []
   for (const r of rows) {
     const code = String(r.code || '').trim()
     if (!code) return c.json({ error: 'code required' }, 400)
+    if (seen.has(code)) return c.json({ error: 'duplicate code', code }, 400)
+    seen.add(code)
+    // No silent reshaping: a present-but-invalid status or qty rejects
+    // the whole import, naming the row. Absent fields keep defaults.
+    if (r.status !== undefined && !(Number.isInteger(Number(r.status)) && Number(r.status) >= 0 && Number(r.status) <= 3))
+      return c.json({ error: 'bad status', code }, 400)
+    if (r.qty !== undefined && !(Number.isFinite(Number(r.qty)) && Number(r.qty) >= 0))
+      return c.json({ error: 'bad qty', code }, 400)
     clean.push({
       code,
       name: String(r.name || code),
       nameEn: String(r.nameEn || r.name || code),
       nameIt: String(r.nameIt || r.nameEn || r.name || code),
-      status: Math.min(3, Math.max(0, Number(r.status) || 0)),
+      status: Number(r.status) || 0,
       location: String(r.location || '-'),
       level: Math.min(9, Math.max(1, Number(r.level) || 1)),
       bin: Math.min(9, Math.max(1, Number(r.bin) || 1)),
       height: ['low', 'mid', 'high'].includes(r.height) ? r.height : 'mid',
-      qty: Math.max(0, Number(r.qty) || 0),
+      qty: Number(r.qty) || 0,
       note: String(r.note || ''),
       noteEn: String(r.noteEn || r.note || ''),
       noteIt: String(r.noteIt || r.note || ''),

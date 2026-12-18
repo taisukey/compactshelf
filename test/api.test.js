@@ -107,3 +107,15 @@ test('the Workers entry serves the same API', async () => {
   assert.equal(res.status, 200)
   assert.equal((await res.json()).parts.length, 12)
 })
+
+test('relations drop edges whose parts left the shelf', async () => {
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  await postJson('/api/import', { parts: [{ code: 'ONLY-1', name: 'one' }] })
+  assert.equal((await get('/api/relations')).body.edges.length, 0)
+  const dup = await postJson('/api/import', { parts: [{ code: 'D-1' }, { code: 'D-1' }] })
+  assert.equal(dup.status, 400)
+  const bad = await postJson('/api/import', { parts: [{ code: 'B-1', status: 99 }] })
+  assert.equal(bad.status, 400)
+  await post('/api/reset')
+})
+
