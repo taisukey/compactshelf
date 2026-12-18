@@ -373,7 +373,7 @@ html { scroll-padding-top: 64px; }
 .kit.ok { color: #4a7a4f; }
 .rel-jump { background: none; border: none; padding: 2px 4px; margin: -2px -4px; font: inherit; color: inherit; cursor: pointer; }
 .rel-jump:hover { background: var(--paper-dim); border-radius: var(--radius); }
-.map-card { max-width: 860px; width: min(860px, 94vw); }
+.map-card { max-width: 860px; width: min(860px, 94vw); margin: 3vh auto; max-height: 94vh; overflow: auto; display: block; }
 .map-tree { margin: 18px 0; }
 .map-node { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 4px; text-align: left; }
 .map-node small { opacity: .6; font-weight: 400; }
@@ -383,7 +383,12 @@ html { scroll-padding-top: 64px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 
 /* Graphical lineage chart: hand-drawn SVG, no library */
-.chart { width: 100%; height: auto; display: block; }
+.chart-wrap { overflow-x: auto; flex: none; }
+.map-card > h2, .map-card > .card-actions, .map-card > .map-orphans { flex: none; }
+.chart { width: max(100%, 560px); height: auto; display: block; }
+.chart .node:focus { outline: none; }
+.chart .node:focus rect { stroke-width: 2.5; }
+.map-orphans { margin: 10px 0 0; opacity: .85; }
 .chart .edge { fill: none; stroke: var(--ink); opacity: .35; stroke-width: 1.5; }
 .chart .node { cursor: pointer; }
 .chart .node rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }

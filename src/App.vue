@@ -34,7 +34,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', mapOrphan: 'つながっていない部品', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -68,7 +68,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', mapOrphan: 'Not connected to anything', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -102,7 +102,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -152,7 +152,12 @@ function childInfo(code) {
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
 const relOf = (code) => lineageOf(code, edges.value)
 const mapOpen = ref(false)
-const partByCode = (code) => parts.value.find((p) => p.code === code)
+const allParts = ref([])
+async function openMap() {
+  try { allParts.value = (await api('/api/parts?q=')).parts; edges.value = (await api('/api/relations')).edges } catch { allParts.value = parts.value }
+  mapOpen.value = true
+}
+const partByCode = (code) => (allParts.value.length ? allParts.value : parts.value).find((p) => p.code === code) || parts.value.find((p) => p.code === code)
 const kitState = (part) => {
   const kids = relOf(part.code).children
   if (!kids.length) return null
@@ -160,7 +165,8 @@ const kitState = (part) => {
   return { total: kids.length, left }
 }
 const mapTrees = computed(() => {
-  const roots = parts.value.filter((p) => relOf(p.code).children.length && !relOf(p.code).parents.length)
+  const pool = allParts.value.length ? allParts.value : parts.value
+  const roots = pool.filter((p) => relOf(p.code).children.length && !relOf(p.code).parents.length)
   return roots.map((r) => ({ root: r, kids: relOf(r.code).children.map((e) => ({ edge: e, part: partByCode(e.child) })).filter((x) => x.part) }))
 })
 
@@ -178,6 +184,14 @@ const chartTrees = computed(() => {
   })
 })
 const chartH = computed(() => { const t = chartTrees.value; return t.length ? t[t.length - 1].box.y + t[t.length - 1].box.h + 6 : 10 })
+const mapOrphans = computed(() => {
+  const pool = allParts.value.length ? allParts.value : parts.value
+  return pool.filter((p) => !relOf(p.code).children.length && !relOf(p.code).parents.length)
+})
+const chartName = (part, max) => {
+  const name = partName(part).replace(/\s*[（(][^）)]*[）)]\s*$/, '')
+  return name.length > max ? name.slice(0, max - 1) + '…' : name
+}
 const nodeFill = (st) => ['#c96a5e', '#d99a3d', '#7d9b76', '#4a7a96'][st] || '#999'
 
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
@@ -312,7 +326,7 @@ function focusSearch() {
   document.querySelector('[data-testid="search-input"]')?.focus()
 }
 function topLayer() {
-  for (const id of ['lightbox', 'palette', 'account-panel', 'part-card']) {
+  for (const id of ['lightbox', 'palette', 'lineage-map', 'account-panel', 'part-card']) {
     const el = document.querySelector(`[data-testid="${id}"]`)
     if (el) return el
   }
@@ -349,6 +363,7 @@ function onKey(e) {
   }
   if (e.key === 'Escape') {
     if (lightbox.value) { lightbox.value = null; return }
+    if (mapOpen.value) { mapOpen.value = false; return }
     if (langOpen.value) { langOpen.value = false; return }
     selected.value = null; bomView.value = null; accountOpen.value = false; return
   }
@@ -597,7 +612,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <Transition name="fade"><p v-if="message" class="message" data-testid="message">{{ message }}</p></Transition>
 
     <div class="db-bar">
-      <button data-testid="lineage-map-open" @click="mapOpen = true">{{ t.mapOpen }}</button>
+      <button data-testid="lineage-map-open" @click="openMap">{{ t.mapOpen }}</button>
       <span class="view-toggle">
         <button :class="{on:viewMode==='cards'}" data-testid="view-cards" @click="setView('cards')">{{ t.cards }}</button>
         <button :class="{on:viewMode==='table'}" data-testid="view-table" @click="setView('table')">{{ t.table }}</button>
@@ -754,24 +769,27 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <div v-if="mapOpen" class="backdrop" @click.self="mapOpen = false">
       <section class="card map-card" role="dialog" aria-modal="true" :aria-label="t.mapTitle" data-testid="lineage-map">
         <h2>{{ t.mapTitle }}</h2>
-        <svg class="chart" :viewBox="`0 0 640 ${chartH}`" data-testid="lineage-chart">
+        <div class="chart-wrap"><svg class="chart" :viewBox="`0 0 640 ${chartH}`" data-testid="lineage-chart">
           <g v-for="tree in chartTrees" :key="tree.root.part.code">
             <path v-for="(d, i) in tree.paths" :key="i" :d="d" class="edge" />
             <text v-for="(k, i) in tree.kids" :key="'q'+i" :x="300" :y="k.cy - 6" class="qty-t">×{{ k.edge.qty }}</text>
-            <g class="node" @click="mapOpen = false; openCard(tree.root.part)">
+            <g class="node" tabindex="0" role="button" :aria-label="tree.root.part.code" @click="mapOpen = false; openCard(tree.root.part)" @keydown.enter.prevent="mapOpen = false; openCard(tree.root.part)" @keydown.space.prevent="mapOpen = false; openCard(tree.root.part)">
               <rect :x="tree.root.x" :y="tree.root.y" :width="tree.root.w" :height="tree.root.h" rx="6" />
               <circle :cx="tree.root.x + 16" :cy="tree.root.cy" r="5" :fill="nodeFill(tree.root.part.status)" />
               <text :x="tree.root.x + 28" :y="tree.root.cy - 2" class="code-t">{{ tree.root.part.code }}</text>
-              <text :x="tree.root.x + 28" :y="tree.root.cy + 14" class="name-t">{{ partName(tree.root.part) }}</text>
+              <text :x="tree.root.x + 28" :y="tree.root.cy + 14" class="name-t">{{ chartName(tree.root.part, 30) }}</text>
             </g>
-            <g v-for="k in tree.kids" :key="k.part.code" class="node" @click="mapOpen = false; openCard(k.part)">
+            <g v-for="k in tree.kids" :key="k.part.code" class="node" tabindex="0" role="button" :aria-label="k.part.code" @click="mapOpen = false; openCard(k.part)" @keydown.enter.prevent="mapOpen = false; openCard(k.part)" @keydown.space.prevent="mapOpen = false; openCard(k.part)">
               <rect :x="k.x" :y="k.y" :width="k.w" :height="k.h" rx="6" />
               <circle :cx="k.x + 16" :cy="k.cy" r="5" :fill="nodeFill(k.part.status)" />
               <text :x="k.x + 28" :y="k.cy - 2" class="code-t">{{ k.part.code }}</text>
-              <text :x="k.x + 28" :y="k.cy + 14" class="name-t">{{ partName(k.part) }}</text>
+              <text :x="k.x + 28" :y="k.cy + 14" class="name-t">{{ chartName(k.part, 38) }}</text>
             </g>
           </g>
-        </svg>
+        </svg></div>
+        <p v-if="mapOrphans.length" class="map-orphans" data-testid="map-orphans">{{ t.mapOrphan }}：
+          <button v-for="p in mapOrphans" :key="p.code" class="rel-jump" @click="mapOpen = false; openCard(p)">{{ p.code }}</button>
+        </p>
         <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button></div>
       </section>
     </div>
