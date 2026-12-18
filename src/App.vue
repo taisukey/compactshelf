@@ -61,7 +61,7 @@ const STRINGS = {
     exportLabel: '書き出し', importLabel: '読み込み', account: 'アカウント設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c)=>`${c} の置き場所を変えました`,
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', appearance:'外観', tone:'色調', toneTico:'墨', toneNavy:'紺', toneMoss:'苔', radius:'角丸', rSharp:'角ばる', rStd:'標準', rRound:'丸い', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c)=>`${c} の置き場所を変えました`,
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
@@ -97,7 +97,7 @@ const STRINGS = {
     exportLabel: 'Export', importLabel: 'Import', account: 'Account settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c)=>`Moved ${c}`,
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', appearance:'Appearance', tone:'Tone', toneTico:'Ink', toneNavy:'Navy', toneMoss:'Moss', radius:'Corners', rSharp:'Sharp', rStd:'Standard', rRound:'Round', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c)=>`Moved ${c}`,
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
@@ -133,7 +133,7 @@ const STRINGS = {
     exportLabel: 'Esporta', importLabel: 'Importa', account: 'Impostazioni account',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c)=>`Posizione di ${c} aggiornata`,
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', appearance:'Aspetto', tone:'Tono', toneTico:'Inchiostro', toneNavy:'Blu', toneMoss:'Muschio', radius:'Angoli', rSharp:'Netti', rStd:'Standard', rRound:'Arrotondati', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c)=>`Posizione di ${c} aggiornata`,
   },
 }
 const t = computed(() => STRINGS[lang.value])
@@ -294,6 +294,12 @@ function onKey(e) {
 }
 
 const accountOpen = ref(false)
+const appearance = ref(JSON.parse(localStorage.getItem('compactshelf-appearance') || '{"tone":"tico","radius":"std"}'))
+function applyAppearance() {
+  document.documentElement.dataset.tone = appearance.value.tone
+  document.documentElement.style.setProperty('--radius', { sharp: '0px', std: '4px', round: '12px' }[appearance.value.radius] || '4px')
+  localStorage.setItem('compactshelf-appearance', JSON.stringify(appearance.value))
+}
 const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
 const lightbox = ref(null)
 const pendingImport = ref(null)
@@ -316,6 +322,7 @@ function toggleTheme() {
   theme.value = theme.value === 'dark' ? 'light' : 'dark'
   localStorage.setItem('compactshelf-theme', theme.value)
   document.documentElement.dataset.theme = theme.value
+applyAppearance()
 }
 const paletteOpen = ref(false)
 const langOpen = ref(false)
@@ -446,6 +453,7 @@ async function applyImport() {
 }
 onMounted(() => {
   document.documentElement.dataset.theme = theme.value
+  applyAppearance()
   applyLang()
   restoreFromUrl()
   window.addEventListener('keydown', onKey)
@@ -630,6 +638,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <option value="ja">日本語</option><option value="en">English</option><option value="it">Italiano</option>
           </select>
         </label>
+        <div class="field"><span>{{ t.appearance }} — {{ t.tone }}</span><div class="seg">
+          <button type="button" :class="{on: appearance.tone==='tico'}" @click="appearance.tone='tico'; applyAppearance()">{{ t.toneTico }}</button>
+          <button type="button" :class="{on: appearance.tone==='navy'}" @click="appearance.tone='navy'; applyAppearance()">{{ t.toneNavy }}</button>
+          <button type="button" :class="{on: appearance.tone==='moss'}" @click="appearance.tone='moss'; applyAppearance()">{{ t.toneMoss }}</button>
+        </div></div>
+        <div class="field"><span>{{ t.radius }}</span><div class="seg">
+          <button type="button" :class="{on: appearance.radius==='sharp'}" @click="appearance.radius='sharp'; applyAppearance()">{{ t.rSharp }}</button>
+          <button type="button" :class="{on: appearance.radius==='std'}" @click="appearance.radius='std'; applyAppearance()">{{ t.rStd }}</button>
+          <button type="button" :class="{on: appearance.radius==='round'}" @click="appearance.radius='round'; applyAppearance()">{{ t.rRound }}</button>
+        </div></div>
         <label class="field"><span>{{ t.histKeep }}</span>
           <select v-model.number="histPrefs.keep" data-testid="hist-keep"><option :value="10">10</option><option :value="20">20</option><option :value="50">50</option><option :value="100">100</option></select>
         </label>
