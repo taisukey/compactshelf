@@ -20,6 +20,10 @@ sample parts are generic IoT parts — a gateway, a sensor node, and the
 modules inside them. No real customer, supplier, or catalogue data is
 included, and none should be added in issues or pull requests.
 
+**Start here:** open the GWY-100 card — the drawer holds the status,
+placement and one level of lineage in one place. Then press the
+lineage-map button above the list for the whole family at a glance.
+
 ![compactshelf screen](docs/screenshot-en.png)
 
 Support is **best-effort**: issues are read when time allows, with no
