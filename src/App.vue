@@ -702,11 +702,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>
-        <p>
-          {{ t.status }}：<span class="dot" :class="`s${selected.status}`"></span>
-          <span data-testid="card-status">{{ statusLabel(selected) }}</span>
-        </p>
-        <p>{{ t.place }}：{{ t.shelf }} {{ fullLoc(selected) }}（{{ t.height }}：{{ heightLabel(selected) }}）　／　{{ t.stock }}：{{ selected.qty }}</p>
+        <div class="meta-table">
+          <span class="mt-row"><span class="mt-k">{{ t.status }}</span><span class="mt-v"><span class="dot" :class="`s${selected.status}`"></span><span data-testid="card-status">{{ statusLabel(selected) }}</span></span></span>
+          <span class="mt-row"><span class="mt-k">{{ t.place }}</span><span class="mt-v">{{ t.shelf }} {{ fullLoc(selected) }}（{{ t.height }}：{{ heightLabel(selected) }}）</span></span>
+          <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ selected.qty }}</span></span>
+        </div>
           <div class="loc-edit" data-testid="loc-edit">
             <label>{{ t.level }} <select v-model.number="locDraft.level"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></label>
             <label>{{ t.bin }} <select v-model.number="locDraft.bin"><option v-for="n in 6" :key="n" :value="n">{{ n }}</option></select></label>
