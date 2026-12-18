@@ -418,6 +418,19 @@ html { scroll-padding-top: 64px; }
 :root[data-theme="dark"] .loc-edit select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); }
 /* Select focus: no growing ring — the box itself just gets darker, same shape */
 .loc-edit select:focus-visible { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* Placement controls share one row: selects tightened, save at the right end */
+.loc-edit { flex-wrap: nowrap; gap: 6px; }
+.loc-edit select { min-width: 54px; }
+.loc-edit button { margin-left: auto; flex: none; white-space: nowrap; }
+/* Labels stack above their selects; the save button lands on the selects row */
+.loc-edit { align-items: flex-end; }
+.loc-edit label { display: flex; flex-direction: column; gap: 4px; }
+/* Drawer buttons share one voice: same size for save, advance and close */
+.loc-edit button, .card-actions > button, .card-actions > button[data-testid="card-advance"] { font-size: 13.5px; }
+
+/* Placement save is a quiet link beside the height select, like step-back */
+.loc-edit button.loc-save-link { height: auto; margin-left: 2px; padding: 10px 6px; font-size: 12.5px; opacity: .65; }
+.loc-edit button.loc-save-link:hover { opacity: 1; }
 
 /* Note line speaks at the drawer's size, label muted like the other keys */
 .note-line { font-size: 13.5px; margin: 10px 0 2px; }

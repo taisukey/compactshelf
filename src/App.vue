@@ -711,7 +711,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <label>{{ t.level }} <select v-model.number="locDraft.level"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></label>
             <label>{{ t.bin }} <select v-model.number="locDraft.bin"><option v-for="n in 6" :key="n" :value="n">{{ n }}</option></select></label>
             <label>{{ t.height }} <select v-model="locDraft.height"><option value="low">{{ t.hLow }}</option><option value="mid">{{ t.hMid }}</option><option value="high">{{ t.hHigh }}</option></select></label>
-            <button data-testid="loc-save" @click="saveLoc">{{ t.saveLoc }}</button>
+            <button class="link loc-save-link" data-testid="loc-save" @click="saveLoc">{{ t.saveLoc }}</button>
           </div>
         <p v-if="partNote(selected)" class="note-line"><span class="note-k">{{ t.note }}</span>{{ partNote(selected) }}</p>
         <div class="card-actions">
