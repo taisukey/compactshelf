@@ -76,6 +76,15 @@ test('location moves a part to another level and bin', async () => {
   assert.ok(found.body.parts.some((x) => x.code === 'ANT-240'))
 })
 
+test('import keeps the structured placement', async () => {
+  const { body } = await get('/api/parts')
+  const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: body.parts }) })
+  assert.equal(res.status, 200)
+  const ant = (await get('/api/parts/ANT-240')).body
+  assert.equal(ant.level, 3); assert.equal(ant.bin, 2); assert.equal(ant.height, 'low')
+  assert.equal((await get('/api/parts')).body.parts.length, 12)
+})
+
 test('relations lists every BOM edge flat', async () => {
   const { status, body } = await get('/api/relations')
   assert.equal(status, 200)

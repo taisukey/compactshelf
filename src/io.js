@@ -2,7 +2,7 @@
 // No dependency: XLSX is a zip of XML, written and read here in
 // the smallest form that Excel and LibreOffice accept.
 
-export const COLUMNS = ['code', 'name', 'nameEn', 'nameIt', 'status', 'location', 'qty', 'note']
+export const COLUMNS = ['code', 'name', 'nameEn', 'nameIt', 'status', 'location', 'level', 'bin', 'height', 'qty', 'note']
 
 export function toCsv(parts) {
   const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`

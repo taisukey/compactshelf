@@ -153,7 +153,7 @@ async function saveLoc() {
 }
 function childInfo(code) {
   const p = parts.value.find((x) => x.code === code)
-  return p ? `${partName(p)}（${t.value.shelf} ${p.location}、${statusLabel(p)}）` : ''
+  return p ? `${partName(p)}（${t.value.shelf} ${fullLoc(p)}、${statusLabel(p)}）` : ''
 }
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
 const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
@@ -549,7 +549,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <td><button class="code-link" @click="openCard(part)">{{ part.code }}</button></td>
             <td>{{ partName(part) }}</td>
             <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
-            <td>{{ part.location }}</td>
+            <td>{{ fullLoc(part) }}</td>
             <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>
             <td><button :disabled="part.status>=3" @click="advance(part)">{{ t.advance }}</button></td>
           </tr>
@@ -563,7 +563,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           <span class="name">{{ partName(part) }}</span>
           <span class="meta">
             <span class="dot" :class="`s${part.status}`"></span>
-            {{ statusLabel(part) }} ・ {{ t.shelf }} {{ part.location }} ・ {{ t.stock }} {{ part.qty }}
+            {{ statusLabel(part) }} ・ {{ t.shelf }} {{ fullLoc(part) }} ・ {{ t.stock }} {{ part.qty }}
           </span>
         </button>
         <button
