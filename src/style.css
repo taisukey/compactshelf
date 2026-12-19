@@ -233,6 +233,9 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 .check-strip { opacity:.75; }
 .bulk-bar { display:flex; gap:8px; align-items:center; font-weight:700; }
 .bulk-bar button { font:inherit; padding:4px 12px; border:1px solid var(--ink); border-radius:var(--radius); background:transparent; color:inherit; cursor:pointer; }
+/* The table keeps its own horizontal scroll on narrow screens: as a
+   grid item with visible overflow it would push the whole page wide. */
+.table-scroll { overflow-x:auto; min-width:0; }
 .db-table { width:100%; border-collapse:collapse; font-size:14px; background:#fff; }
 :root[data-theme="dark"] .db-table { background:#202226; }
 .db-table th, .db-table td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--paper-dim); vertical-align:middle; }

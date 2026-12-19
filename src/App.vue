@@ -694,7 +694,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
       </ul>
       <button v-if="historyLog.length > histPrefs.show" class="history-more" data-testid="history-more" @click="historyOpen = !historyOpen">{{ historyOpen ? t.less : t.more(historyLog.length - histPrefs.show) }}</button>
     </aside>
-    <table v-if="viewMode==='table'" class="db-table" data-testid="db-table">
+    <div v-if="viewMode==='table'" class="table-scroll"><table class="db-table" data-testid="db-table">
         <thead><tr>
           <th></th>
           <th><button @click="sortBy('code')">{{ t.colCode }} ↕</button></th>
@@ -715,7 +715,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
             <td><button class="advance" :disabled="part.status>=3" @click="advance(part)">{{ t.advance }} →</button></td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
       <TransitionGroup v-else name="rows" tag="ul" class="list">
       <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code, kbd: i === kbdIndex }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
         <img class="thumb" :src="`/parts/${part.code}.jpg`" alt="" loading="lazy" />
