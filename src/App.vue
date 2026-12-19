@@ -6,7 +6,15 @@ import { toKeifu, lineageOf } from './keifu.js'
 const query = ref('')
 const statuses = ref([])
 const parts = ref([])
-const selected = ref(null) // part card currently open
+const selected = ref(null)
+const drawerW = ref(Number(localStorage.getItem('compactshelf-drawer-w')) || 420)
+function startDrawerResize(e) {
+  e.preventDefault()
+  const move = (ev) => { drawerW.value = Math.min(760, Math.max(300, window.innerWidth - ev.clientX)) }
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('compactshelf-drawer-w', String(Math.round(drawerW.value))) }
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+}
+function resetDrawerW() { drawerW.value = 420; localStorage.removeItem('compactshelf-drawer-w') } // part card currently open
 const bomView = ref(null)
 const edges = ref([])
 const diveStack = ref([]) // { parent, children } when BOM is open
@@ -753,7 +761,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
     </div>
 
     <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
-    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card" role="dialog" aria-modal="true" :aria-label="selected.code">
+    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card" role="dialog" aria-modal="true" :aria-label="selected.code" :style="{ width: `min(${drawerW}px, 96vw)` }">
+      <span class="drawer-grip" data-testid="drawer-grip" @pointerdown="startDrawerResize" @dblclick="resetDrawerW"></span>
       <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
         <h2>{{ selected.code }}　{{ partName(selected) }}</h2>

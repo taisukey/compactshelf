@@ -463,3 +463,8 @@ html { scroll-padding-top: 64px; }
 .rack-cell { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
 .rack-chip { border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); background: var(--paper); }
 .rack-chip:hover { border-color: var(--ink); }
+
+/* Drawer resize grip (prototype) */
+.drawer-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none; }
+.drawer-grip:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+@media (max-width: 720px) { .drawer-grip { display: none; } }

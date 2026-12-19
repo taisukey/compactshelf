@@ -200,3 +200,29 @@ test('export selected downloads the checked parts as JSON', async () => {
   await page.fill('[data-testid=search-input]', '')
   await page.click('[data-testid=view-cards]')
 })
+
+test('drawer width follows the grip drag, persists, and resets on double-click', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.locator('.row-main').first().click()
+  await page.waitForSelector('[data-testid=part-card]')
+  const w0 = (await page.locator('[data-testid=part-card]').boundingBox()).width
+  const grip = await page.locator('[data-testid=drawer-grip]').boundingBox()
+  await page.mouse.move(grip.x + 5, 400)
+  await page.mouse.down()
+  await page.mouse.move(700, 400, { steps: 10 })
+  await page.mouse.up()
+  await page.waitForTimeout(300)
+  const w1 = (await page.locator('[data-testid=part-card]').boundingBox()).width
+  assert.ok(w1 > w0 + 100, `drawer widened ${w0} -> ${w1}`)
+  await page.keyboard.press('Escape')
+  await page.locator('.row-main').first().click()
+  await page.waitForSelector('[data-testid=part-card]')
+  const w2 = (await page.locator('[data-testid=part-card]').boundingBox()).width
+  assert.ok(Math.abs(w2 - w1) < 3, 'width persisted across reopen')
+  const grip2 = await page.locator('[data-testid=drawer-grip]').boundingBox()
+  await page.mouse.dblclick(grip2.x + 5, 400)
+  await page.waitForTimeout(300)
+  const w3 = (await page.locator('[data-testid=part-card]').boundingBox()).width
+  assert.ok(Math.abs(w3 - w0) < 3, 'double-click reset the width')
+  await page.keyboard.press('Escape')
+})
