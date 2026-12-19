@@ -254,3 +254,13 @@ test('history re-renders in the display language, legacy entries stay as written
   await page.waitForTimeout(300)
   await page.evaluate(async () => { await fetch('/api/reset', { method: 'POST' }) })
 })
+
+test('rack photos load in the elevation view', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.click('[data-testid=elevation-open]')
+  await page.waitForSelector('.rack')
+  await page.waitForTimeout(600)
+  const broken = await page.evaluate(() => [...document.querySelectorAll('.rack-head img')].filter((i) => !(i.complete && i.naturalWidth > 0)).length)
+  assert.equal(broken, 0, 'every rack photo decoded')
+  await page.keyboard.press('Escape')
+})
