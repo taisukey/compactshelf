@@ -83,7 +83,9 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 | `GET /api/bom/:code` | 親と、その子部品を出します |
 | `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |
 
-画面からは JSON / CSV / XLSX の書き出しと読み込みができます。日本語・English・Italiano の3言語で、ローカル設定はブラウザの中だけに残ります（ログインはありません）。読み取り専用の MCP サーバも入っています：`npm run mcp`（道具は `list_parts`、`search_parts`、`get_part`、`get_bom`）。
+画面からは JSON / CSV / XLSX の書き出しと読み込みができます。日本語・English・Italiano の3言語で、ローカル設定はブラウザの中だけに残ります（ログインはありません）。
+
+**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約131 KB（gzip で約47 KB）と CSS 約22 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
 
 ## あえて入れていないもの
 
