@@ -98,3 +98,38 @@ test('duplicate import names the duplicated code', async () => {
   const err = await page.locator('[data-testid=error]').innerText()
   assert.ok(err.includes('GWY-100'), 'error names the duplicated code')
 })
+
+test('an invalid status in the URL falls back to all parts', async () => {
+  await page.goto(base + '/?status=abc', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.row-main').count(), 12)
+  assert.ok(!page.url().includes('NaN'), 'URL is not poisoned with NaN')
+  await page.goto(base + '/?status=99', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.row-main').count(), 12)
+})
+
+test('corrupt stored settings do not blank the app', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.evaluate(() => {
+    localStorage.setItem('compactshelf-history', 'not-json{')
+    localStorage.setItem('compactshelf-history-prefs', '###')
+    localStorage.setItem('compactshelf-account', '{bad')
+    localStorage.setItem('compactshelf-appearance', 'xx')
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.row-main').count(), 12)
+  await page.evaluate(() => {
+    for (const k of ['compactshelf-history', 'compactshelf-history-prefs', 'compactshelf-account', 'compactshelf-appearance']) localStorage.removeItem(k)
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+})
+
+test('a part link outside the search filter still opens its drawer', async () => {
+  await page.goto(base + '/?q=zzz&part=GWY-100', { waitUntil: 'networkidle' })
+  await page.waitForSelector('[data-testid=part-card]')
+  const text = await page.locator('[data-testid=part-card]').innerText()
+  assert.ok(text.includes('GWY-100'))
+  await page.keyboard.press('Escape')
+})

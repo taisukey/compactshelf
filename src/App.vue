@@ -393,8 +393,16 @@ function onKey(e) {
   else if (e.key === '0') statusFilter.value = null
 }
 
+// Stored JSON can be truncated or hand-edited; a parse throw here would
+// blank the whole app, so every stored value goes through this guard.
+function storedJson(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key))
+    return v === null || v === undefined ? fallback : v
+  } catch { return fallback }
+}
 const accountOpen = ref(false)
-const appearance = ref(JSON.parse(localStorage.getItem('compactshelf-appearance') || '{"tone":"tico","radius":"std"}'))
+const appearance = ref((() => { const v = storedJson('compactshelf-appearance', {}); return { tone: 'tico', radius: 'std', ...(typeof v === 'object' && v ? v : {}) } })())
 function applyAppearance() {
   document.documentElement.dataset.tone = appearance.value.tone
   document.documentElement.style.setProperty('--radius', { sharp: '0px', std: '4px', round: '12px' }[appearance.value.radius] || '4px')
@@ -403,8 +411,8 @@ function applyAppearance() {
 const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
 const lightbox = ref(null)
 const pendingImport = ref(null)
-const histPrefs = ref(JSON.parse(localStorage.getItem('compactshelf-history-prefs') || '{"keep":20,"show":6}'))
-const historyLog = ref(JSON.parse(localStorage.getItem('compactshelf-history') || '[]'))
+const histPrefs = ref((() => { const v = storedJson('compactshelf-history-prefs', {}); return { keep: Number.isFinite(v?.keep) ? v.keep : 20, show: Number.isFinite(v?.show) ? v.show : 6 } })())
+const historyLog = ref((() => { const v = storedJson('compactshelf-history', []); return Array.isArray(v) ? v : [] })())
 function historyTime(at) {
   const d = new Date(at)
   if (Number.isNaN(d.getTime())) return at
@@ -437,7 +445,7 @@ const paletteOpen = ref(false)
 const langOpen = ref(false)
 function onDocClick(e) { if (langOpen.value && !e.target.closest('.lang-wrap')) langOpen.value = false }
 const historyOpen = ref(false)
-const viewMode = ref(localStorage.getItem('compactshelf-view') || 'cards')
+const viewMode = ref(['cards', 'table'].includes(localStorage.getItem('compactshelf-view')) ? localStorage.getItem('compactshelf-view') : 'cards')
 const sortKey = ref('code'); const sortDir = ref(1)
 const checked = ref(new Set())
 const sortedParts = computed(() => [...visibleParts.value].sort((a,b) => {
@@ -467,7 +475,7 @@ const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'�
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
 const kbdIndex = ref(-1)
-const account = ref(JSON.parse(localStorage.getItem('compactshelf-account') || '{"name":"","email":""}'))
+const account = ref((() => { const v = storedJson('compactshelf-account', {}); return { name: '', email: '', ...(typeof v === 'object' && v ? v : {}) } })())
 function saveAccount() {
   localStorage.setItem('compactshelf-account', JSON.stringify(account.value))
   localStorage.setItem('compactshelf-history-prefs', JSON.stringify(histPrefs.value))
@@ -545,11 +553,19 @@ async function restoreFromUrl() {
   if (['ja', 'en', 'it'].includes(params.get('lang'))) setLang(params.get('lang'))
   query.value = params.get('q') || ''
   const st = params.get('status')
-  statusFilter.value = st === 'stopped' ? 'stopped' : st !== null && st !== '' ? Number(st) : null
   await load()
+  // An out-of-range or non-numeric status must not blank the shelf or
+  // poison the URL (NaN): anything unrecognised falls back to "all".
+  const stNum = Number(st)
+  statusFilter.value = st === 'stopped' ? 'stopped'
+    : st !== null && st !== '' && Number.isInteger(stNum) && stNum >= 0 && stNum < statuses.value.length ? stNum : null
   const code = params.get('part')
   const found = code && parts.value.find((part) => part.code === code)
   if (found) await openCard(found)
+  else if (code) {
+    // The part may sit outside the q filter; a direct link still opens it.
+    try { await api(`/api/parts/${encodeURIComponent(code)}`); await openCard({ code }) } catch { /* not on the shelf: drop it */ }
+  }
   syncUrl()
 }
 
