@@ -478,7 +478,14 @@ function setView(v){ viewMode.value=v; localStorage.setItem('compactshelf-view',
 function sortBy(k){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
 function toggleCheck(code){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
 async function bulkAdvance(){ for(const code of checked.value) await api(`/api/parts/${code}/advance`,{method:'POST'}); logHistory(`${t.value.bulkAdvance}: ${checked.value.size}`); checked.value=new Set(); await load() }
-function exportSelected(){ const rows=parts.value.filter(p=>checked.value.has(p.code)); download('compactshelf-selected.json', JSON.stringify(rows,null,2), 'application/json') }
+function exportSelected(){
+  // The selection is shelf-wide: export from the full list, not the
+  // search-filtered one, and hand download() a Blob like every other
+  // export path (a plain string makes createObjectURL throw).
+  const pool = allParts.value.length ? allParts.value : parts.value
+  const rows = pool.filter(p=>checked.value.has(p.code))
+  download('compactshelf-selected.json', new Blob([JSON.stringify(rows,null,2)], { type: 'application/json' }))
+}
 async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory(`${u.code} ${t.value.colQty} ${u.qty}`) }
 const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
 const paletteQuery = ref('')

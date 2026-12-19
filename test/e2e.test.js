@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
 
 const PORT = 8917
 const base = `http://localhost:${PORT}`
@@ -169,4 +170,33 @@ test('table view keeps the page width on a phone', async () => {
   assert.ok(overflow <= 1, `the page must not overflow on a phone, got +${overflow}px`)
   assert.equal(await p2.locator('tbody tr').count(), 12)
   await ctx.close()
+})
+
+test('export selected downloads the checked parts as JSON', async () => {
+  // Pin the language: an earlier test leaves the shelf in Italian, and
+  // this test finds the export button by its Japanese label.
+  await page.goto(base + '/?lang=ja', { waitUntil: 'networkidle' })
+  await page.click('[data-testid=view-table]')
+  await page.waitForTimeout(300)
+  await page.locator('tbody input[type=checkbox]').nth(0).check()
+  await page.locator('tbody input[type=checkbox]').nth(2).check()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-testid=bulk] button', { hasText: '書き出す' }).first().click(),
+  ])
+  const path = await download.path()
+  const rows = JSON.parse(readFileSync(path, 'utf8'))
+  assert.deepEqual(rows.map((r) => r.code), ['ANT-240', 'ENC-120'])
+  // The selection is shelf-wide: filtering the view must not drop a
+  // checked part from the export.
+  await page.fill('[data-testid=search-input]', 'zzz-no-match')
+  await page.waitForTimeout(400)
+  const [download2] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-testid=bulk] button', { hasText: '書き出す' }).first().click(),
+  ])
+  const rows2 = JSON.parse(readFileSync(await download2.path(), 'utf8'))
+  assert.deepEqual(rows2.map((r) => r.code), ['ANT-240', 'ENC-120'])
+  await page.fill('[data-testid=search-input]', '')
+  await page.click('[data-testid=view-cards]')
 })
