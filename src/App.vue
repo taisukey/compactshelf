@@ -135,7 +135,13 @@ const statusLabel = (part) => t.value.statuses[part.status]
 async function diveBack() {
   const prev = diveStack.value[diveStack.value.length - 1]
   diveStack.value = diveStack.value.slice(0, -1)
-  if (prev) { selected.value = await api(`/api/parts/${prev}`); bomView.value = null }
+  if (prev) {
+    selected.value = await api(`/api/parts/${prev}`)
+    // The placement editor drafts from locDraft: it must follow the
+    // part on screen, or saving would move the wrong placement.
+    locDraft.value = { level: selected.value.level || 1, bin: selected.value.bin || 1, height: selected.value.height || 'mid' }
+    bomView.value = null
+  }
 }
 const fullLoc = (p) => `${p.location}-${p.level}-${p.bin}`
 const heightLabel = (p) => (p.height === 'low' ? t.value.hLow : p.height === 'high' ? t.value.hHigh : t.value.hMid)
@@ -384,6 +390,9 @@ function onKey(e) {
     if (langOpen.value) { langOpen.value = false; return }
     selected.value = null; bomView.value = null; accountOpen.value = false; return
   }
+  // The layers above are modal: shelf shortcuts (/, j, k, digits) must
+  // not leak through and change the shelf behind an open dialog.
+  if (topLayer()) return
   if (typing) return
   if (e.key === '/') { e.preventDefault(); focusSearch() }
   else if (e.key === 'j') { kbdIndex.value = Math.min(kbdIndex.value + 1, visibleParts.value.length - 1); nextTick(() => document.querySelector('.row.kbd')?.scrollIntoView({ block: 'nearest' })) }

@@ -133,3 +133,28 @@ test('a part link outside the search filter still opens its drawer', async () =>
   assert.ok(text.includes('GWY-100'))
   await page.keyboard.press('Escape')
 })
+
+test('shelf shortcuts do not leak behind an open drawer', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.locator('[data-testid=part-GWY-100]').click()
+  await page.waitForSelector('[data-testid=part-card]')
+  await page.keyboard.press('1')
+  await page.waitForTimeout(300)
+  assert.ok(!page.url().includes('status='), 'digit key must not filter behind the drawer')
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(200)
+})
+
+test('diving back restores the placement draft of the part on screen', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.locator('[data-testid=part-GWY-100]').click()
+  await page.waitForSelector('[data-testid=part-card]')
+  const draft = () => page.evaluate(() => [...document.querySelectorAll('[data-testid=part-card] .loc-edit select')].map((s) => s.value))
+  const before = await draft()
+  await page.locator('[data-testid=part-card] button', { hasText: 'MCU-240' }).first().click()
+  await page.waitForSelector('[data-testid=crumbs]')
+  await page.locator('[data-testid=dive-back]').click()
+  await page.waitForTimeout(400)
+  assert.deepEqual(await draft(), before)
+  await page.keyboard.press('Escape')
+})
