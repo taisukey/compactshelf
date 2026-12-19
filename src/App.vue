@@ -42,7 +42,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '子が揃っています', kitWait: '子 あと', kitUnit: 'つ', mapTitle: '系譜マップ（全体）', elevOpen: '棚の立面図', elevTitle: '棚の立面図', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '（揃っています）', kitWait: '（あと', kitUnit: 'つ）', mapTitle: '系譜マップ（全体）', elevOpen: '棚の立面図', elevTitle: '棚の立面図', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -76,7 +76,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: 'Children ready', kitWait: 'Children left', kitUnit: '', mapTitle: 'Lineage map (all)', elevOpen: 'Rack elevation', elevTitle: 'Rack elevation', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: ' (ready)', kitWait: ' (', kitUnit: ' left)', mapTitle: 'Lineage map (all)', elevOpen: 'Rack elevation', elevTitle: 'Rack elevation', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -110,7 +110,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', elevOpen: 'Prospetto degli scaffali', elevTitle: 'Prospetto degli scaffali', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: ' (pronti)', kitWait: ' (', kitUnit: ' mancanti)', mapTitle: 'Mappa delle genealogie', elevOpen: 'Prospetto degli scaffali', elevTitle: 'Prospetto degli scaffali', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -743,8 +743,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
             <span class="mt-row"><span class="mt-k">{{ t.statusH }}</span><span class="mt-v"><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.shelf }}</span><span class="mt-v">{{ fullLoc(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ part.qty }}</span></span>
-            <span class="mt-row" v-if="kitState(part)"><span class="mt-k">{{ t.relH }}</span><span class="mt-v kit" :class="{ ok: kitState(part).left === 0 }">{{ kitState(part).left === 0 ? t.kitOk : t.kitWait + kitState(part).left + t.kitUnit }}</span></span>
-            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><button v-if="relOf(part.code).parents.length" class="rel-jump" @click="openCard(partByCode(relOf(part.code).parents[0]))">{{ t.relParent }} {{ relOf(part.code).parents[0] }} →</button><span v-else-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}</span></span></span>
+            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><button v-if="relOf(part.code).parents.length" class="rel-jump" @click="openCard(partByCode(relOf(part.code).parents[0]))">{{ t.relParent }} {{ relOf(part.code).parents[0] }} →</button><span v-else-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part).left === 0 }">{{ kitState(part).left === 0 ? t.kitOk : t.kitWait + kitState(part).left + t.kitUnit }}</span></span></span></span>
           </span>
         <button
           class="advance"
