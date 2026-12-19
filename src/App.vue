@@ -157,7 +157,7 @@ const locDraft = ref({ level: 1, bin: 1, height: 'mid' })
 async function saveLoc() {
   const code = selected.value.code
   selected.value = await api(`/api/parts/${code}/location`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(locDraft.value) })
-  await load(); logHistory(t.value.locSaved(code)); message.value = t.value.locSaved(code)
+  await load(); logHistory({ kind: 'loc', code }); message.value = t.value.locSaved(code)
 }
 function childInfo(code) {
   const p = parts.value.find((x) => x.code === code)
@@ -286,7 +286,7 @@ async function retreat(part) {
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
     message.value = t.value.retreated(updated.code, statusLabel(updated))
-    logHistory(message.value)
+    logHistory({ kind: 'retreated', code: updated.code, status: updated.status })
     error.value = ''
   } catch { fail() }
 }
@@ -297,7 +297,7 @@ async function advance(part) {
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
     message.value = t.value.became(updated.code, statusLabel(updated))
-    logHistory(message.value)
+    logHistory({ kind: 'became', code: updated.code, status: updated.status })
     justAdvanced.value = updated.code
     setTimeout(() => { if (justAdvanced.value === updated.code) justAdvanced.value = '' }, 900)
     error.value = ''
@@ -322,7 +322,7 @@ async function resetSample() {
     bomView.value = null
     await load()
     message.value = t.value.resetDone
-    logHistory(message.value)
+    logHistory({ kind: 'reset' })
   } catch {
     fail()
   }
@@ -448,9 +448,25 @@ function clearHistory() {
   localStorage.removeItem('compactshelf-history')
   message.value = t.value.histCleared
 }
-function logHistory(text) {
-  historyLog.value = [{ at: new Date().toISOString(), text }, ...historyLog.value].slice(0, histPrefs.value.keep)
+function logHistory(entry) {
+  const e = typeof entry === 'string' ? { text: entry } : entry
+  historyLog.value = [{ at: new Date().toISOString(), ...e }, ...historyLog.value].slice(0, histPrefs.value.keep)
   localStorage.setItem('compactshelf-history', JSON.stringify(historyLog.value))
+}
+function historyText(h) {
+  if (!h.kind) return h.text || ''
+  const tt = t.value
+  switch (h.kind) {
+    case 'became': return tt.became(h.code, tt.statuses[h.status])
+    case 'retreated': return tt.retreated(h.code, tt.statuses[h.status])
+    case 'reset': return tt.resetDone
+    case 'imported': return tt.imported(h.n)
+    case 'exported': return `${tt.exportLabel} ${h.fmt}`
+    case 'bulk': return `${tt.bulkAdvance}: ${h.n}`
+    case 'qty': return `${h.code} ${tt.colQty} ${h.n}`
+    case 'loc': return tt.locSaved(h.code)
+    default: return h.text || ''
+  }
 }
 function toggleTheme() {
   theme.value = theme.value === 'dark' ? 'light' : 'dark'
@@ -485,7 +501,7 @@ const issues = computed(() => {
 function setView(v){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
 function sortBy(k){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
 function toggleCheck(code){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
-async function bulkAdvance(){ for(const code of checked.value) await api(`/api/parts/${code}/advance`,{method:'POST'}); logHistory(`${t.value.bulkAdvance}: ${checked.value.size}`); checked.value=new Set(); await load() }
+async function bulkAdvance(){ for(const code of checked.value) await api(`/api/parts/${code}/advance`,{method:'POST'}); logHistory({ kind: 'bulk', n: checked.value.size }); checked.value=new Set(); await load() }
 function exportSelected(){
   // The selection is shelf-wide: export from the full list, not the
   // search-filtered one, and hand download() a Blob like every other
@@ -494,7 +510,7 @@ function exportSelected(){
   const rows = pool.filter(p=>checked.value.has(p.code))
   download('compactshelf-selected.json', new Blob([JSON.stringify(rows,null,2)], { type: 'application/json' }))
 }
-async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory(`${u.code} ${t.value.colQty} ${u.qty}`) }
+async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory({ kind: 'qty', code: u.code, n: u.qty }) }
 const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
@@ -509,7 +525,7 @@ function saveAccount() {
   accountOpen.value = false
 }
 function exportParts(kind) {
-  logHistory(`${t.value.exportLabel} ${kind.toUpperCase()}`)
+  logHistory({ kind: 'exported', fmt: kind.toUpperCase() })
   const rows = parts.value
   if (kind === 'json') download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows }, null, 2)], { type: 'application/json' }))
   else if (kind === 'csv') download('compactshelf-parts.csv', new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }))
@@ -603,7 +619,7 @@ async function applyImport() {
     statusFilter.value = null
     await load()
     message.value = t.value.imported(res.count)
-    logHistory(message.value)
+    logHistory({ kind: 'imported', n: res.count })
     error.value = ''
   } catch (e) {
     if (e.serverError === 'duplicate code') error.value = t.value.importDup(e.code)
@@ -705,7 +721,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
       </button>
       <h2 class="hist-head">{{ t.history }} <button class="link hist-clear" data-testid="hist-clear" @click="clearHistory">{{ clearArm ? t.clearSure : t.clearHist }}</button></h2>
       <ul class="history" data-testid="history">
-        <li v-for="(h, i) in historyLog.slice(0, historyOpen ? histPrefs.keep : histPrefs.show)" :key="i"><span class="hist-time">{{ historyTime(h.at) }}</span><span class="hist-main">{{ historyParts(h.text).main }}</span><span class="hist-tail">{{ historyParts(h.text).tail }}</span></li>
+        <li v-for="(h, i) in historyLog.slice(0, historyOpen ? histPrefs.keep : histPrefs.show)" :key="i"><span class="hist-time">{{ historyTime(h.at) }}</span><span class="hist-main">{{ historyParts(historyText(h)).main }}</span><span class="hist-tail">{{ historyParts(historyText(h)).tail }}</span></li>
       </ul>
       <button v-if="historyLog.length > histPrefs.show" class="history-more" data-testid="history-more" @click="historyOpen = !historyOpen">{{ historyOpen ? t.less : t.more(historyLog.length - histPrefs.show) }}</button>
     </aside>
