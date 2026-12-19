@@ -21,7 +21,8 @@ Pull Request にも持ち込まないでください。
 
 **まず見てほしい所：** GWY-100 のカードを開いてください。状態・
 置き場所・系譜1段が、右のドロワー1枚に集まっています。次に一覧の
-上の「系譜マップ」ボタンで、家族全体がひと目で見られます。
+上の「系譜マップ」ボタンで家族全体が、その隣の「棚の立面図」で
+棚が正面からひと目で見られます。
 
 ![compactshelf の画面](docs/screenshot-jp.png)
 
@@ -50,12 +51,12 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 ## 作り
 
 - `src/` — Vue 3 の画面です（検索、部品カード、状態を進める、
-  子部品1段、見本を戻す）
+  子部品1段、系譜マップ、棚の立面図、見本を戻す）
 - `server/app.js` — Hono の API です。動かす場所に依りません
 - `server/index.js` — 手元用の入口です（Node、組み立てた画面も出します）
 - `server/worker.js` — Cloudflare Workers 用の入口です（同じ API です）
 - `server/data.js` — 作り話の部品と子部品の表です
-- `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる3本は `npm run test:ui`（Playwright）です
+- `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる4本は `npm run test:ui`（Playwright）です
 
 | 入口 | すること |
 | --- | --- |
@@ -70,7 +71,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 | `GET /api/bom/:code` | 親と、その子部品を出します |
 | `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |
 
-画面からは JSON / CSV / XLSX の書き出しと読み込みができます。日本語・English・Italiano の3言語で、アカウント設定はブラウザの中だけに残ります（ログインはありません）。読み取り専用の MCP サーバも入っています：`npm run mcp`（道具は `list_parts`、`search_parts`、`get_part`、`get_bom`）。
+画面からは JSON / CSV / XLSX の書き出しと読み込みができます。日本語・English・Italiano の3言語で、ローカル設定はブラウザの中だけに残ります（ログインはありません）。読み取り専用の MCP サーバも入っています：`npm run mcp`（道具は `list_parts`、`search_parts`、`get_part`、`get_bom`）。
 
 ## 正直な限界
 

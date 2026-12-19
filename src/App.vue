@@ -102,7 +102,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: 'Figli pronti', kitWait: 'Figli mancanti', kitUnit: '', mapTitle: 'Mappa delle genealogie', elevOpen: 'Prospetto degli scaffali', elevTitle: 'Prospetto degli scaffali', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -158,11 +158,15 @@ function onDragLeave() { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; dragO
 function onDrop(e) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
 const mapOpen = ref(false)
 const elevOpen = ref(false)
-const racks = computed(() => { const by = new Map(); for (const p of parts.value) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location).push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a, b) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
+const racks = computed(() => { const by = new Map(); for (const p of (allParts.value.length ? allParts.value : parts.value)) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location).push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a, b) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
 const allParts = ref([])
 async function openMap() {
   try { allParts.value = (await api('/api/parts?q=')).parts; edges.value = (await api('/api/relations')).edges } catch { allParts.value = parts.value }
   mapOpen.value = true
+}
+async function openElevation() {
+  try { allParts.value = (await api('/api/parts?q=')).parts } catch { allParts.value = parts.value }
+  elevOpen.value = true
 }
 const partByCode = (code) => (allParts.value.length ? allParts.value : parts.value).find((p) => p.code === code) || parts.value.find((p) => p.code === code)
 const kitState = (part) => {
@@ -333,7 +337,7 @@ function focusSearch() {
   document.querySelector('[data-testid="search-input"]')?.focus()
 }
 function topLayer() {
-  for (const id of ['lightbox', 'palette', 'lineage-map', 'account-panel', 'part-card']) {
+  for (const id of ['lightbox', 'palette', 'elevation', 'lineage-map', 'account-panel', 'part-card']) {
     const el = document.querySelector(`[data-testid="${id}"]`)
     if (el) return el
   }
@@ -370,6 +374,7 @@ function onKey(e) {
   }
   if (e.key === 'Escape') {
     if (lightbox.value) { lightbox.value = null; return }
+    if (elevOpen.value) { elevOpen.value = false; return }
     if (mapOpen.value) { mapOpen.value = false; return }
     if (langOpen.value) { langOpen.value = false; return }
     selected.value = null; bomView.value = null; accountOpen.value = false; return
@@ -552,7 +557,7 @@ async function applyImport() {
     error.value = ''
   } catch { error.value = t.value.importFailed }
 }
-watch([selected, accountOpen, lightbox], () => {
+watch([selected, accountOpen, lightbox, mapOpen, elevOpen], () => {
   nextTick(() => {
     const layer = topLayer()
     if (!layer) return
@@ -623,7 +628,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
     <div class="db-bar">
       <button data-testid="lineage-map-open" @click="openMap">{{ t.mapOpen }}</button>
-      <button data-testid="elevation-open" @click="elevOpen = true">{{ t.elevOpen }}</button>
+      <button data-testid="elevation-open" @click="openElevation">{{ t.elevOpen }}</button>
       <span class="view-toggle">
         <button :class="{on:viewMode==='cards'}" data-testid="view-cards" @click="setView('cards')">{{ t.cards }}</button>
         <button :class="{on:viewMode==='table'}" data-testid="view-table" @click="setView('table')">{{ t.table }}</button>
@@ -810,7 +815,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <h2>{{ t.elevTitle }}</h2>
         <div class="racks">
           <div v-for="r in racks" :key="r.loc" class="rack">
-            <div class="rack-head"><img :src="`/racks/${r.zone}.jpg`" alt="" /><strong>{{ r.loc }}</strong></div>
+            <div class="rack-head"><img v-if="['A','B','C','D','E'].includes(r.zone)" :src="`/racks/${r.zone}.jpg`" alt="" /><strong>{{ r.loc }}</strong></div>
             <div v-for="row in r.levels" :key="row.lv" class="rack-row">
               <span class="rack-lv">{{ row.lv }}</span>
               <span v-for="(cell, ci) in row.cells" :key="ci" class="rack-cell">

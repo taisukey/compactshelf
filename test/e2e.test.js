@@ -51,6 +51,8 @@ test('advance changes status and writes history', async () => {
 
 test('elevation shows every rack and a chip opens its drawer', async () => {
   await page.goto(base, { waitUntil: 'networkidle' })
+  await page.fill('[data-testid=search-input]', 'SEN')
+  await page.waitForTimeout(300)
   await page.click('[data-testid=elevation-open]')
   await page.waitForSelector('[data-testid=elevation]')
   assert.equal(await page.locator('.rack').count(), 10)
@@ -59,4 +61,11 @@ test('elevation shows every rack and a chip opens its drawer', async () => {
   await page.waitForSelector('[data-testid=part-card]')
   const text = await page.locator('[data-testid=part-card]').innerText()
   assert.ok(text.includes('ANT-240'), 'chip opened the ANT-240 drawer')
+  await page.keyboard.press('Escape')
+  await page.click('[data-testid=elevation-open]')
+  await page.waitForSelector('[data-testid=elevation]')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('[data-testid=elevation]').count(), 0, 'Escape closes the elevation')
+  await page.goto(`${base}/?lang=it`, { waitUntil: 'networkidle' })
+  assert.ok((await page.locator('[data-testid=elevation-open]').innerText()).trim().length > 0, 'Italian elevation button has a label')
 })

@@ -22,7 +22,8 @@ included, and none should be added in issues or pull requests.
 
 **Start here:** open the GWY-100 card — the drawer holds the status,
 placement and one level of lineage in one place. Then press the
-lineage-map button above the list for the whole family at a glance.
+lineage-map button above the list for the whole family at a glance,
+or the rack-elevation button beside it to see every shelf face-on.
 
 ![compactshelf screen](docs/screenshot-en.png)
 
@@ -51,12 +52,12 @@ deployed by default.
 ## How it is put together
 
 - `src/` — Vue 3 single-page app (search, part card, status advance,
-  BOM one level, sample reset)
+  BOM one level, lineage map, rack elevation, sample reset)
 - `server/app.js` — the Hono API routes, runtime-agnostic
 - `server/index.js` — local entry point (Node, serves the built SPA)
 - `server/worker.js` — Cloudflare Workers entry point (same API)
 - `server/data.js` — the fictional mock parts and BOM
-- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus three browser golden paths (`npm run test:ui`, Playwright)
+- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus four browser golden paths (`npm run test:ui`, Playwright)
 
 | Endpoint | What it does |
 | --- | --- |
@@ -71,7 +72,7 @@ deployed by default.
 | `GET /api/bom/:code` | Parent and its direct children |
 | `POST /api/import` | Replace the shelf with posted rows (JSON) |
 
-The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps a small account setting in the browser (no login). A read-only MCP server is included: `npm run mcp` (tools: `list_parts`, `search_parts`, `get_part`, `get_bom`).
+The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps small local settings in the browser (no login). A read-only MCP server is included: `npm run mcp` (tools: `list_parts`, `search_parts`, `get_part`, `get_bom`).
 
 ## Honest limitations
 
