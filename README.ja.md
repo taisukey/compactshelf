@@ -44,7 +44,7 @@ npm run api     # 1つ目のターミナル：API（8787番）
 npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 ```
 
-印は `public/logo.svg` です（`docs/branding.md` を見てください）。
+印は `public/logo.svg` です（`docs/branding.md` を見てください）。形の理由は `docs/DECISIONS.ja.md` にあります。
 `wrangler.jsonc` は Cloudflare Workers 用の設定の下書きで、
 既定では何も公開されません。
 

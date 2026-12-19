@@ -45,7 +45,7 @@ npm run api     # terminal 1: API on http://localhost:8787
 npm run dev     # terminal 2: Vite dev server (proxies /api)
 ```
 
-The mark is `public/logo.svg` (see `docs/branding.md`).
+The mark is `public/logo.svg` (see `docs/branding.md`). Why the shelf is shaped this way: `docs/DECISIONS.md`.
 `wrangler.jsonc` is a draft Cloudflare Workers config; nothing is
 deployed by default.
 
