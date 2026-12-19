@@ -511,7 +511,12 @@ function exportSelected(){
   download('compactshelf-selected.json', new Blob([JSON.stringify(rows,null,2)], { type: 'application/json' }))
 }
 async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory({ kind: 'qty', code: u.code, n: u.qty }) }
-const LANGS = [{code:'ja',flag:'🇯🇵',name:'日本語'},{code:'en',flag:'🇬🇧',name:'English'},{code:'it',flag:'🇮🇹',name:'Italiano'}]
+const FLAG_SVG = {
+  ja: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#fff"/><circle cx="10" cy="7.5" r="3.4" fill="#bc002d"/></svg>',
+  en: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#012169"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#fff" stroke-width="3"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#c8102e" stroke-width="1.2"/><path d="M10,0 V15 M0,7.5 H20" stroke="#fff" stroke-width="5"/><path d="M10,0 V15 M0,7.5 H20" stroke="#c8102e" stroke-width="3"/></svg>',
+  it: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="6.7" height="15" fill="#009246"/><rect x="6.7" width="6.6" height="15" fill="#fff"/><rect x="13.3" width="6.7" height="15" fill="#ce2b37"/></svg>',
+}
+const LANGS = [{code:'ja',name:'日本語'},{code:'en',name:'English'},{code:'it',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
 const kbdIndex = ref(-1)
@@ -654,9 +659,9 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
         <div class="lang-switch">
         <span class="lang-wrap">
-          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" :aria-label="LANGS.find(l => l.code === lang).name" @click="langOpen = !langOpen">{{ LANGS.find(l => l.code === lang).flag }} <span class="lang-name">{{ LANGS.find(l => l.code === lang).name }}</span> ▾</button>
+          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" :aria-label="LANGS.find(l => l.code === lang).name" @click="langOpen = !langOpen"><span class="flag" v-html="FLAG_SVG[lang]"></span> <span class="lang-name">{{ LANGS.find(l => l.code === lang).name }}</span> ▾</button>
           <span v-if="langOpen" class="lang-menu" data-testid="lang-menu">
-            <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false">{{ l.flag }} {{ l.name }}</button>
+            <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false"><span class="flag" v-html="FLAG_SVG[l.code]"></span> {{ l.name }}</button>
           </span>
         </span>
         <button class="account-btn" data-testid="theme-toggle" :aria-label="theme === 'dark' ? t.toLight : t.toDark" :title="theme === 'dark' ? t.toLight : t.toDark" @click="toggleTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button>

@@ -468,3 +468,6 @@ html { scroll-padding-top: 64px; }
 .drawer-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none; }
 .drawer-grip:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
 @media (max-width: 720px) { .drawer-grip { display: none; } }
+
+.flag { display: inline-flex; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 3px; overflow: hidden; vertical-align: -3px; }
+.flag svg { display: block; }
