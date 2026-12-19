@@ -497,6 +497,9 @@ async function importParts(event) {
   if (file) takeImportFile(file)
 }
 async function takeImportFile(file) {
+  // A new file replaces the pending diff at once: if this file turns
+  // out unreadable, no stale diff from an earlier file may stay behind.
+  pendingImport.value = null
   try {
     let rows
     if (file.name.endsWith('.json')) {
@@ -580,7 +583,7 @@ async function applyImport() {
     error.value = ''
   } catch (e) {
     if (e.serverError === 'duplicate code') error.value = t.value.importDup(e.code)
-    else if (e.serverError === 'bad status' || e.serverError === 'bad qty') error.value = t.value.importBad(e.code)
+    else if (['bad status', 'bad qty', 'bad level', 'bad bin', 'bad name'].includes(e.serverError)) error.value = t.value.importBad(e.code)
     else error.value = t.value.importFailed
   }
 }

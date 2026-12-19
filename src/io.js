@@ -127,14 +127,32 @@ export async function parseXlsx(file) {
     : []
   const sheet = await unzipEntry(buf, 'xl/worksheets/sheet1.xml')
   if (!sheet) throw new Error('sheet not found')
-  const rows = [...sheet.matchAll(/<row[^>]*>(.*?)<\/row>/gs)].map((m) =>
-    [...m[1].matchAll(/<c[^>]*(?:t="(\w+)")?[^>]*>(.*?)<\/c>/gs)].map((c) => {
-      const inline = c[2].match(/<t[^>]*>(.*?)<\/t>/s)
-      const v = c[2].match(/<v>(.*?)<\/v>/s)
-      if (inline) return xmlUnesc(inline[1])
-      if (c[1] === 's' && v) return shared[Number(v[1])] ?? ''
-      return v ? v[1] : ''
-    }))
+  // Cells are placed by their r attribute: Excel writes empty cells as
+  // self-closing <c r="B2"/>, and skipping those would shift every
+  // value after them one column left.
+  const colIndex = (ref) => {
+    const m = /^([A-Z]+)/.exec(ref || '')
+    if (!m) return -1
+    let n = 0
+    for (const ch of m[1]) n = n * 26 + (ch.charCodeAt(0) - 64)
+    return n - 1
+  }
+  const rows = [...sheet.matchAll(/<row[^>]*>(.*?)<\/row>/gs)].map((m) => {
+    const cells = []
+    for (const c of m[1].matchAll(/<c\s[^>]*?(?:\/>|>(.*?)<\/c>)/gs)) {
+      const tag = c[0], body = c[1] || ''
+      const type = /t="(\w+)"/.exec(tag)?.[1]
+      const inline = body.match(/<t[^>]*>(.*?)<\/t>/s)
+      const v = body.match(/<v>(.*?)<\/v>/s)
+      let value = ''
+      if (inline) value = xmlUnesc(inline[1])
+      else if (type === 's' && v) value = shared[Number(v[1])] ?? ''
+      else if (v) value = v[1]
+      const idx = colIndex(/r="([A-Z]+\d+)"/.exec(tag)?.[1])
+      cells[idx >= 0 ? idx : cells.length] = value
+    }
+    return Array.from({ length: cells.length }, (_, i) => cells[i] ?? '')
+  })
   const [head, ...body] = rows
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ''])))
 }

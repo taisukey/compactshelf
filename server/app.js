@@ -126,6 +126,18 @@ app.post('/api/import', async (c) => {
       return c.json({ error: 'bad status', code }, 400)
     if (r.qty !== undefined && !(Number.isFinite(Number(r.qty)) && Number(r.qty) >= 0))
       return c.json({ error: 'bad qty', code }, 400)
+    // Names are text: an object here would otherwise be stored as the
+    // literal string "[object Object]".
+    for (const key of ['name', 'nameEn', 'nameIt']) {
+      if (r[key] !== undefined && typeof r[key] !== 'string')
+        return c.json({ error: 'bad name', code }, 400)
+    }
+    // Placement follows the same rule as the location endpoint: an
+    // integer in 1..9, never a silent clamp or a fractional bin.
+    if (r.level !== undefined && !(Number.isInteger(Number(r.level)) && Number(r.level) >= 1 && Number(r.level) <= 9))
+      return c.json({ error: 'bad level', code }, 400)
+    if (r.bin !== undefined && !(Number.isInteger(Number(r.bin)) && Number(r.bin) >= 1 && Number(r.bin) <= 9))
+      return c.json({ error: 'bad bin', code }, 400)
     clean.push({
       code,
       name: String(r.name || code),

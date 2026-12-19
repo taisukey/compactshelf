@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { toKeifu, lineageOf } from '../src/keifu.js'
-import { toCsv, parseCsv } from '../src/io.js'
+import { toCsv, parseCsv, parseXlsx } from '../src/io.js'
+import { readFileSync } from 'node:fs'
 
 const edges = [
   { parent: 'GWY-100', child: 'MCU-240', qty: 1 },
@@ -36,4 +37,18 @@ test('csv export disarms formula cells', () => {
   const rows = [{ code: 'A-1', name: '=SUM(A1:A9)', nameEn: '', nameIt: '', status: 0, location: '', level: 1, bin: 1, height: 'mid', qty: 0, note: '' }]
   const csv = toCsv(rows)
   assert.ok(csv.includes("'=SUM(A1:A9)"), 'formula cell must gain a leading quote')
+})
+
+test('xlsx reader keeps columns aligned past a self-closing empty cell', async () => {
+  // Excel writes empty cells as <c r="B2"/>; the value after one must
+  // stay in its own column instead of shifting left.
+  const file = new File([readFileSync(new URL('./fixtures/sparse.xlsx', import.meta.url))], 'sparse.xlsx')
+  const rows = await parseXlsx(file)
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].code, 'SPR-001')
+  assert.equal(rows[0].name, '')
+  assert.equal(rows[0].nameEn, 'English Name')
+  assert.equal(rows[0].location, 'B-07')
+  assert.equal(rows[0].height, 'low')
+  assert.equal(rows[0].note, 'memo')
 })
