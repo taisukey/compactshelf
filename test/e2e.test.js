@@ -205,6 +205,7 @@ test('drawer width follows the grip drag, persists, and resets on double-click',
   await page.goto(base, { waitUntil: 'networkidle' })
   await page.locator('.row-main').first().click()
   await page.waitForSelector('[data-testid=part-card]')
+  await page.waitForTimeout(500) // let the slide-in finish before measuring the grip
   const w0 = (await page.locator('[data-testid=part-card]').boundingBox()).width
   const grip = await page.locator('[data-testid=drawer-grip]').boundingBox()
   await page.mouse.move(grip.x + 5, 400)
@@ -217,6 +218,7 @@ test('drawer width follows the grip drag, persists, and resets on double-click',
   await page.keyboard.press('Escape')
   await page.locator('.row-main').first().click()
   await page.waitForSelector('[data-testid=part-card]')
+  await page.waitForTimeout(500)
   const w2 = (await page.locator('[data-testid=part-card]').boundingBox()).width
   assert.ok(Math.abs(w2 - w1) < 3, 'width persisted across reopen')
   const grip2 = await page.locator('[data-testid=drawer-grip]').boundingBox()
