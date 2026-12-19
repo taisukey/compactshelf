@@ -1,0 +1,56 @@
+{
+  "parts": [
+    {
+      "code": "VIB-300",
+      "name": "振動センサーノード",
+      "nameEn": "Vibration sensor node",
+      "nameIt": "Nodo sensore di vibrazione",
+      "status": 1,
+      "location": "F-01",
+      "level": 2,
+      "bin": 1,
+      "height": "mid",
+      "qty": 4,
+      "note": ""
+    },
+    {
+      "code": "ACC-310",
+      "name": "加速度センサ素子",
+      "nameEn": "Accelerometer element",
+      "nameIt": "Elemento accelerometro",
+      "status": 3,
+      "location": "F-01",
+      "level": 2,
+      "bin": 2,
+      "height": "mid",
+      "qty": 120,
+      "note": ""
+    },
+    {
+      "code": "BLE-320",
+      "name": "BLEモジュール",
+      "nameEn": "BLE module",
+      "nameIt": "Modulo BLE",
+      "status": 2,
+      "location": "F-02",
+      "level": 1,
+      "bin": 1,
+      "height": "low",
+      "qty": 36,
+      "note": ""
+    },
+    {
+      "code": "CAS-330",
+      "name": "小型防水ケース",
+      "nameEn": "Small waterproof case",
+      "nameIt": "Custodia impermeabile piccola",
+      "status": 0,
+      "location": "F-02",
+      "level": 3,
+      "bin": 2,
+      "height": "high",
+      "qty": 15,
+      "note": ""
+    }
+  ]
+}

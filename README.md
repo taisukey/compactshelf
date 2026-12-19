@@ -84,7 +84,7 @@ the same API the screen uses. It cannot change anything.
 | `GET /api/bom/:code` | Parent and its direct children |
 | `POST /api/import` | Replace the shelf with posted rows (JSON) |
 
-The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps small local settings in the browser (no login).
+The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps small local settings in the browser (no login). Small import samples live in `samples/` — import one and the shelf is replaced, so the diff confirmation can be tried safely.
 
 **Small on purpose:** 3 runtime dependencies (Vue, Hono,
 @hono/node-server). The built screen is about 131 KB of JavaScript

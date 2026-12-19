@@ -1,0 +1,5 @@
+code,name,nameEn,nameIt,status,location,level,bin,height,qty,note
+"VIB-300","振動センサーノード","Vibration sensor node","Nodo sensore di vibrazione",1,"F-01",2,1,"mid",4,""
+"ACC-310","加速度センサ素子","Accelerometer element","Elemento accelerometro",3,"F-01",2,2,"mid",120,""
+"BLE-320","BLEモジュール","BLE module","Modulo BLE",2,"F-02",1,1,"low",36,""
+"CAS-330","小型防水ケース","Small waterproof case","Custodia impermeabile piccola",0,"F-02",3,2,"high",15,""
