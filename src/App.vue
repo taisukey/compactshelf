@@ -744,7 +744,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
           <tr v-for="part in sortedParts" :key="part.code">
             <td><input type="checkbox" :checked="checked.has(part.code)" @change="toggleCheck(part.code)" /></td>
             <td><button class="code-link" @click="openCard(part)">{{ part.code }}</button></td>
-            <td>{{ partName(part) }}</td>
+            <td>{{ partName(part) }}<span v-if="relOf(part.code).parents.length || relOf(part.code).children.length" class="rel-sub"><button v-for="code in relOf(part.code).parents" :key="code" class="rel-jump" :data-testid="`table-parent-${part.code}`" @click="openCard(partByCode(code))">{{ t.relParent }} {{ code }} →</button><span v-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part).left === 0 }">{{ kitState(part).left === 0 ? t.kitOk : t.kitWait + kitState(part).left + t.kitUnit }}</span></span></span></td>
             <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
             <td>{{ fullLoc(part) }}</td>
             <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>

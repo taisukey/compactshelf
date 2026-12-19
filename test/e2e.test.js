@@ -298,3 +298,17 @@ test('tab focus stays inside the lineage map and the elevation', async () => {
   assert.ok(await page.evaluate(() => document.querySelector('[data-testid=elevation]').contains(document.activeElement)), 'elevation trap')
   await page.keyboard.press('Escape')
 })
+
+test('the table carries lineage: kit counts and a parent jump', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.click('[data-testid=view-table]')
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.db-table .rel-sub').count(), 12)
+  const gwyRow = await page.evaluate(() => { const r = [...document.querySelectorAll('.db-table tbody tr')].find(tr => tr.querySelector('td:nth-child(2)')?.innerText.startsWith('GWY-100')); return r.innerText })
+  assert.ok(gwyRow.includes('子部品'), 'parent row shows its children')
+  await page.click('[data-testid=table-parent-MCU-240]')
+  await page.waitForTimeout(500)
+  assert.ok((await page.locator('[data-testid=part-card]').innerText()).includes('GWY-100'), 'jump opens the parent')
+  await page.keyboard.press('Escape')
+  await page.click('[data-testid=view-cards]')
+})
