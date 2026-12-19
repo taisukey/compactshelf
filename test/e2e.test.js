@@ -264,3 +264,37 @@ test('rack photos load in the elevation view', async () => {
   assert.equal(broken, 0, 'every rack photo decoded')
   await page.keyboard.press('Escape')
 })
+
+test('a parent imported without its children becomes a clean orphan', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.evaluate(async () => {
+    await fetch('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: [
+      { code: 'GWY-100', name: 'IoTゲートウェイ（組み立て品）', nameEn: 'IoT gateway (assembly)', nameIt: 'Gateway IoT (assemblato)', status: 2, location: 'A-01', level: 2, bin: 1, height: 'mid', qty: 6, note: '' },
+      { code: 'SOLO-1', name: '単独センサー', nameEn: 'Solo sensor', nameIt: 'Sensore singolo', status: 0, location: 'F-01', level: 1, bin: 1, height: 'low', qty: 3, note: '' },
+    ] }) })
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.row').count(), 2)
+  await page.click('[data-testid=lineage-map-open]')
+  await page.waitForTimeout(400)
+  const mapText = await page.locator('[data-testid=lineage-map]').innerText()
+  assert.ok(mapText.includes('GWY-100'), 'orphan parent is listed in the map')
+  await page.keyboard.press('Escape')
+  await page.evaluate(async () => { await fetch('/api/reset', { method: 'POST' }) })
+  await page.reload({ waitUntil: 'networkidle' })
+})
+
+test('tab focus stays inside the lineage map and the elevation', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.click('[data-testid=lineage-map-open]')
+  await page.waitForTimeout(400)
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab')
+  assert.ok(await page.evaluate(() => document.querySelector('[data-testid=lineage-map]').contains(document.activeElement)), 'lineage trap')
+  await page.keyboard.press('Escape')
+  await page.click('[data-testid=elevation-open]')
+  await page.waitForTimeout(400)
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab')
+  assert.ok(await page.evaluate(() => document.querySelector('[data-testid=elevation]').contains(document.activeElement)), 'elevation trap')
+  await page.keyboard.press('Escape')
+})
