@@ -49,6 +49,18 @@ The mark is `public/logo.svg` (see `docs/branding.md`).
 `wrangler.jsonc` is a draft Cloudflare Workers config; nothing is
 deployed by default.
 
+## Ask it with an AI (MCP)
+
+A read-only MCP server is included, so an AI assistant can look parts
+up instead of scraping the screen:
+
+```sh
+npm run mcp   # stdio server: list_parts, search_parts, get_part, get_bom
+```
+
+Ask it "where is SEN-CO2 and what is its status?" and it answers from
+the same API the screen uses. It cannot change anything.
+
 ## How it is put together
 
 - `src/` — Vue 3 single-page app (search, part card, status advance,
@@ -72,7 +84,24 @@ deployed by default.
 | `GET /api/bom/:code` | Parent and its direct children |
 | `POST /api/import` | Replace the shelf with posted rows (JSON) |
 
-The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps small local settings in the browser (no login). A read-only MCP server is included: `npm run mcp` (tools: `list_parts`, `search_parts`, `get_part`, `get_bom`).
+The screen exports and imports JSON / CSV / XLSX, speaks Japanese / English / Italiano, and keeps small local settings in the browser (no login).
+
+**Small on purpose:** 3 runtime dependencies (Vue, Hono,
+@hono/node-server). The built screen is about 131 KB of JavaScript
+(47 KB gzipped) and 22 KB of CSS. Tests run on Node's built-in test
+runner — no test framework dependency.
+
+## What it deliberately does not do
+
+- No accounts, login, or permissions — it is a sample, not a service.
+- No prices, orders, invoices, or stock transactions. The stock count
+  is a number on a card, not a ledger.
+- No barcode or QR scanning, no photo search, no measurement tools.
+- No supplier or marketplace connections.
+
+These are not missing features waiting to be added. They belong to
+the full system this sample is modelled on, and keeping them out is
+what keeps this shelf small enough to read in one sitting.
 
 ## Honest limitations
 
