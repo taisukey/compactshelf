@@ -57,7 +57,7 @@ const STRINGS = {
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
     bandOk: (stopped, ready) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
     exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', account: 'ローカル設定',
-    imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。',
+    imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c) => `${c} の値が正しくありません。直してから読み込んでください。`,
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
     accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', appearance:'外観', tone:'色調', toneTico:'墨', toneNavy:'紺', toneMoss:'苔', radius:'角丸', rSharp:'角ばる', rStd:'標準', rRound:'丸い', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c)=>`${c} の置き場所を変えました`,
   },
@@ -91,7 +91,7 @@ const STRINGS = {
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
     bandOk: (stopped, ready) => `${stopped} waiting, ${ready} ready to ship.`,
     exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', account: 'Local settings',
-    imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.',
+    imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c) => `A value in ${c} is not valid. Fix it and import again.`,
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
     accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', appearance:'Appearance', tone:'Tone', toneTico:'Ink', toneNavy:'Navy', toneMoss:'Moss', radius:'Corners', rSharp:'Sharp', rStd:'Standard', rRound:'Round', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c)=>`Moved ${c}`,
   },
@@ -125,7 +125,7 @@ const STRINGS = {
     tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
     bandOk: (stopped, ready) => `${stopped} in attesa, ${ready} pronti.`,
     exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', account: 'Impostazioni locali',
-    imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.',
+    imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
     accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', appearance:'Aspetto', tone:'Tono', toneTico:'Inchiostro', toneNavy:'Blu', toneMoss:'Muschio', radius:'Angoli', rSharp:'Netti', rStd:'Standard', rRound:'Arrotondati', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c)=>`Posizione di ${c} aggiornata`,
   },
@@ -224,7 +224,11 @@ function setLang(next) {
 // Every call goes through here so a failure is shown, not swallowed.
 async function api(path, options) {
   const res = await fetch(path, options)
-  if (!res.ok) throw new Error(`${path} -> ${res.status}`)
+  if (!res.ok) {
+    const err = new Error(`${path} -> ${res.status}`)
+    try { const body = await res.json(); err.serverError = body.error; err.code = body.code } catch { /* no detail */ }
+    throw err
+  }
   return res.json()
 }
 
@@ -241,6 +245,7 @@ async function load() {
     statuses.value = data.statuses
     parts.value = data.parts
     try { edges.value = (await api('/api/relations')).edges } catch { edges.value = [] }
+    try { allParts.value = (await api('/api/parts?q=')).parts } catch { /* keep the last full list */ }
     error.value = ''
   } catch {
     if (seq === loadSeq) fail()
@@ -430,6 +435,7 @@ applyAppearance()
 }
 const paletteOpen = ref(false)
 const langOpen = ref(false)
+function onDocClick(e) { if (langOpen.value && !e.target.closest('.lang-wrap')) langOpen.value = false }
 const historyOpen = ref(false)
 const viewMode = ref(localStorage.getItem('compactshelf-view') || 'cards')
 const sortKey = ref('code'); const sortDir = ref(1)
@@ -440,8 +446,9 @@ const sortedParts = computed(() => [...visibleParts.value].sort((a,b) => {
   return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * sortDir.value
 }))
 const issues = computed(() => {
-  const codes = parts.value.map(p=>p.code); const out=[]
-  for (const p of parts.value) {
+  const pool = allParts.value.length ? allParts.value : parts.value
+  const codes = pool.map(p=>p.code); const out=[]
+  for (const p of pool) {
     if (codes.filter(c=>c===p.code).length>1) out.push(`${p.code} ${t.value.dup}`)
     if (p.qty===0) out.push(`${p.code} ${t.value.zero}`)
     const lin = lineageOf(p.code, edges.value)
@@ -555,13 +562,17 @@ async function applyImport() {
     message.value = t.value.imported(res.count)
     logHistory(message.value)
     error.value = ''
-  } catch { error.value = t.value.importFailed }
+  } catch (e) {
+    if (e.serverError === 'duplicate code') error.value = t.value.importDup(e.code)
+    else if (e.serverError === 'bad status' || e.serverError === 'bad qty') error.value = t.value.importBad(e.code)
+    else error.value = t.value.importFailed
+  }
 }
 watch([selected, accountOpen, lightbox, mapOpen, elevOpen], () => {
   nextTick(() => {
     const layer = topLayer()
     if (!layer) return
-    const target = layer.querySelector('button, input, select') || layer
+    const target = layer.querySelector('button') || layer.querySelector('input, select') || layer
     target.focus?.()
   })
 })
@@ -572,8 +583,9 @@ onMounted(() => {
   applyLang()
   restoreFromUrl()
   window.addEventListener('keydown', onKey)
+  window.addEventListener('click', onDocClick)
 })
-onUnmounted(() => window.removeEventListener('keydown', onKey))
+onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('click', onDocClick) })
 </script>
 
 <template>

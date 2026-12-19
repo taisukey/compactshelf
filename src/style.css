@@ -254,7 +254,7 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 .lineage .tree-root { font-weight:700; }
 .tree-sub { opacity:.65; font-size:12.5px; margin-left:8px; }
 .loc-edit { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 4px; font-size:13px; }
-.loc-edit select { font:inherit; padding:2px 4px; }
+.loc-edit select, .account select { font:inherit; padding:2px 4px; }
 
 /* Appearance: tone presets shift ink/paper only; status colours never move. */
 :root[data-tone="navy"] { --ink:#182c47; --paper:#f3f5f9; --paper-dim:#dde4ee; }
@@ -406,21 +406,21 @@ html { scroll-padding-top: 64px; }
 .drawer-meta .mt-row { padding: 5px 0; }
 
 /* Drawer buttons: one height, one row each, primary grows */
-.loc-edit select { height: 40px; padding: 0 8px; }
+.loc-edit select, .account select { height: 40px; padding: 0 8px; }
 .loc-edit button { height: 40px; padding: 0 16px; margin-left: auto; }
 .card-actions { align-items: center; }
 .card-actions > button[data-testid="card-advance"] { flex: 1; height: 44px; font-size: 14px; }
 .card-actions > button:not([data-testid]) { height: 44px; padding: 0 20px; }
 /* Select arrows breathe: room between the arrow and the border */
-.loc-edit select { padding-right: 24px; min-width: 64px; }
+.loc-edit select, .account select { padding-right: 24px; min-width: 64px; }
 /* Selects draw their own arrow: same place in every browser, focus keeps the box shape */
-.loc-edit select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23151516' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
-:root[data-theme="dark"] .loc-edit select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.loc-edit select, .account select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23151516' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+:root[data-theme="dark"] .loc-edit select, .account select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); }
 /* Select focus: no growing ring — the box itself just gets darker, same shape */
-.loc-edit select:focus-visible { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.loc-edit select:focus-visible, .account select:focus-visible { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 /* Placement controls share one row: selects tightened, save at the right end */
 .loc-edit { flex-wrap: nowrap; gap: 6px; }
-.loc-edit select { min-width: 54px; }
+.loc-edit select, .account select { min-width: 54px; }
 .loc-edit button { margin-left: auto; flex: none; white-space: nowrap; }
 /* Labels stack above their selects; the save button lands on the selects row */
 .loc-edit { align-items: flex-end; }

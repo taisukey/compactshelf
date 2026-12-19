@@ -69,3 +69,32 @@ test('elevation shows every rack and a chip opens its drawer', async () => {
   await page.goto(`${base}/?lang=it`, { waitUntil: 'networkidle' })
   assert.ok((await page.locator('[data-testid=elevation-open]').innerText()).trim().length > 0, 'Italian elevation button has a label')
 })
+
+test('language menu closes on an outside click', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.click('[data-testid=lang-open]')
+  await page.waitForSelector('[data-testid=lang-menu]')
+  await page.mouse.click(700, 600)
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator('[data-testid=lang-menu]').count(), 0)
+})
+
+test('checks stay honest while searching', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  const rest = await page.locator('[data-testid=checks]').innerText()
+  await page.fill('[data-testid=search-input]', 'zzz-no-match')
+  await page.waitForTimeout(500)
+  assert.equal(await page.locator('[data-testid=checks]').innerText(), rest)
+  await page.fill('[data-testid=search-input]', '')
+})
+
+test('duplicate import names the duplicated code', async () => {
+  await page.goto(base, { waitUntil: 'networkidle' })
+  const dup = [{ code: 'GWY-100', name: { ja: 'x', en: 'x', it: 'x' }, status: 0, qty: 1, location: 'A-01', level: 1, bin: 1, height: 'mid', bom: [] }, { code: 'GWY-100', name: { ja: 'y', en: 'y', it: 'y' }, status: 0, qty: 1, location: 'A-01', level: 1, bin: 1, height: 'mid', bom: [] }]
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'dup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dup)) })
+  await page.waitForSelector('[data-testid=import-apply]')
+  await page.click('[data-testid=import-apply]')
+  await page.waitForSelector('[data-testid=error]')
+  const err = await page.locator('[data-testid=error]').innerText()
+  assert.ok(err.includes('GWY-100'), 'error names the duplicated code')
+})
