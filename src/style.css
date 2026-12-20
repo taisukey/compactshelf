@@ -475,3 +475,9 @@ html { scroll-padding-top: 64px; }
 .db-table .rel-sub { display:block; margin-top:3px; font-size:12.5px; opacity:.78; white-space:nowrap; }
 .db-table .rel-sub .rel-jump + span { margin-left: 8px; }
 .db-table th, .db-table td:nth-child(2), .db-table td:nth-child(4), .db-table td:nth-child(5), .db-table td:nth-child(6), .db-table td:nth-child(7) { white-space: nowrap; }
+
+/* Intro line for first-time visitors (above the status band) */
+.intro { margin: 14px 0 0; font-size: 13px; color: var(--ink-2, #55555c); }
+.intro-code { font: inherit; font-weight: 600; color: inherit; background: none; border: none; border-bottom: 1px solid currentColor; padding: 0 1px; cursor: pointer; }
+.intro-gh { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.band { margin-top: 8px; }

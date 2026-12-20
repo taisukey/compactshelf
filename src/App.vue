@@ -66,6 +66,7 @@ const STRINGS = {
     ready: '出せるもの',
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
     bandOk: (stopped: number, ready: number) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
+    introA: 'Studio Tico の部品棚の仕事見本です。データは全て架空のものです。まず', introB: 'のカードを開いてみてください。',
     storyInsp: '検品中：', storyKit: '揃っていない親：', storyJoin: '、', storySep: ' ／ ',
     exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', account: 'ローカル設定',
     imported: (n: number) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c: string) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c: string) => `${c} の値が正しくありません。直してから読み込んでください。`,
@@ -101,6 +102,7 @@ const STRINGS = {
     ready: 'Ready',
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
     bandOk: (stopped: number, ready: number) => `${stopped} waiting, ${ready} ready to ship.`,
+    introA: 'A work sample from Studio Tico — a small parts shelf, with fictional data. Try the', introB: 'card first.',
     storyInsp: 'Inspecting: ', storyKit: 'Kits not ready: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', account: 'Local settings',
     imported: (n: number) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c: string) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c: string) => `A value in ${c} is not valid. Fix it and import again.`,
@@ -136,6 +138,7 @@ const STRINGS = {
     ready: 'Pronti',
     tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
     bandOk: (stopped: number, ready: number) => `${stopped} in attesa, ${ready} pronti.`,
+    introA: 'Un esempio di lavoro di Studio Tico: un piccolo scaffale per ricambi, con dati inventati. Prova la scheda', introB: '.',
     storyInsp: 'In controllo: ', storyKit: 'Kit incompleti: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', account: 'Impostazioni locali',
     imported: (n: number) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c: string) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c: string) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
@@ -712,6 +715,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         <button class="account-btn" data-testid="theme-toggle" :aria-label="theme === 'dark' ? t.toLight : t.toDark" :title="theme === 'dark' ? t.toLight : t.toDark" @click="toggleTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="account-btn" data-testid="account-open" :aria-label="t.account" :title="t.account" @click="accountOpen = true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></button>
       </div>
       </div>
+      <p class="intro" data-testid="intro-line">{{ t.introA }} <button class="intro-code" @click="openByCode('GWY-100')">GWY-100</button> {{ t.introB }} <a class="intro-gh" href="https://github.com/taisukey/compactshelf" target="_blank" rel="noopener">GitHub</a></p>
       <p class="band" data-testid="status-band">
         {{ t.bandOk(rawCounts[0] + rawCounts[1], rawCounts[3]) }}
         <span class="band-sub">{{ t.showing(parts.length, counts.join(' / ')) }}</span>
