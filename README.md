@@ -85,6 +85,12 @@ npm run build   # build the Vue SPA into dist/
 npm start       # Hono API + built SPA on http://localhost:8787
 ```
 
+The server runs the TypeScript sources directly — Node ≥ 22.18
+executes .ts files natively, so there is no server build step.
+`npm start` serves whatever is in `dist/`, so run `npm run build`
+first; on a fresh clone without it, the API answers but the page
+itself is a 404.
+
 For development with hot reload, run the API and Vite side by side:
 
 ```sh
@@ -218,6 +224,12 @@ only, and its restart puts the sample back. The demo also restores
 itself: 30 minutes after the last change, the object quietly puts
 the seed shelf back, so a shelf a visitor rearranged does not stay
 rearranged. A local server resets when it restarts.
+
+BOM relations live in `server/data.ts` with the sample data.
+Import and export carry part rows only, so a shelf you import has
+no parent/child relations of its own — the lineage map and the BOM
+endpoints answer for the sample's two assemblies. Relations are
+code, not data, in this sample.
 
 There is no authentication; the write endpoints are open so anyone
 can try the sample. Two exceptions on the public demo: import (the

@@ -255,3 +255,34 @@ test('import accepts the numeric strings its own CSV flow sends', async () => {
   }
   await post('/api/reset')
 })
+
+test('mutation bodies must be JSON objects when a body is sent at all', async () => {
+  await post('/api/reset')
+  // c.req.json() resolves to null for a literal null body instead of
+  // rejecting, and primitives pass straight through: reading fields
+  // off them crashed (null) or silently advanced the part.
+  for (const path of ['/api/parts/ANT-240/advance', '/api/parts/ANT-240/retreat', '/api/parts/ANT-240/qty', '/api/parts/ANT-240/location']) {
+    for (const bad of ['null', '12345', '"x"', '[1,2]', '{oops']) {
+      const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: bad })
+      assert.equal(res.status, 400, `${path} body=${bad}`)
+      assert.equal((await res.json()).error, 'bad body')
+    }
+  }
+  const ant = (await get('/api/parts/ANT-240')).body
+  assert.equal(ant.status, 1)
+  assert.equal(ant.level, 1)
+  await post('/api/reset')
+})
+
+test('location reads integers the import way, not with Number()', async () => {
+  await post('/api/reset')
+  const loc = async (payload) => {
+    const res = await app.request('/api/parts/ANT-240/location', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+    return res.status
+  }
+  assert.equal(await loc({ level: true, bin: 1, height: 'mid' }), 400)
+  assert.equal(await loc({ level: '2.0', bin: 1, height: 'mid' }), 400)
+  assert.equal(await loc({ level: [2], bin: 1, height: 'mid' }), 400)
+  assert.equal(await loc({ level: '2', bin: '1', height: 'mid' }), 200)
+  await post('/api/reset')
+})

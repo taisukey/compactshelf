@@ -39,6 +39,38 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     return { value: v }
   }
 
+  // An integer field arrives either as a JSON number or as digits in
+  // text form — the shelf's own CSV/XLSX import flow posts every cell
+  // as a string. Both are the same value; anything else (a fraction,
+  // a word, an empty cell, a boolean, an array) is invalid, never
+  // coerced. Returns the integer, undefined when absent, null when
+  // invalid. One rule, shared by import and the location endpoint.
+  const intField = (v: unknown): number | null | undefined => {
+    if (v === undefined) return undefined
+    if (typeof v === 'number') return Number.isInteger(v) ? v : null
+    if (typeof v === 'string' && /^-?\d+$/.test(v.trim())) return Number(v.trim())
+    return null
+  }
+  const intIn = (v: unknown, lo: number, hi: number) => {
+    const n = intField(v)
+    return n !== undefined && n !== null && n >= lo && n <= hi
+  }
+
+  // A mutation body, when one is sent at all, must be a JSON object.
+  // c.req.json() resolves to null for a literal null body (it does
+  // not reject) and passes primitives straight through, so the old
+  // .catch(() => ({})) read fields off null (a 500) or off a number
+  // (a silent success). No body at all stays an empty object: a
+  // plain body-less curl POST is a supported call.
+  async function jsonBody(c: { req: { text(): Promise<string> } }): Promise<Record<string, unknown> | null> {
+    const text = await c.req.text()
+    if (!text) return {}
+    try {
+      const v: unknown = JSON.parse(text)
+      return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
+    } catch { return null }
+  }
+
   app.get('/api/parts', (c) => {
     const rows = searchParts(shelf, c.req.query('q') || '')
     return c.json({ statuses: STATUSES, parts: rows.map(view), demoMode: demo })
@@ -57,7 +89,8 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   // second step. The check and the change are synchronous, so on the
   // single-threaded shelf the guard is atomic.
   app.post('/api/parts/:code/advance', async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as { expectedStatus?: unknown }
+    const body = await jsonBody(c)
+    if (!body) return c.json({ error: 'bad body' }, 400)
     const exp = expectation(body, 'expectedStatus')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
@@ -73,7 +106,8 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   // the flow itself stays one-way. The same expectedStatus guard as
   // advance applies: a double tap must not step back twice either.
   app.post('/api/parts/:code/retreat', async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as { expectedStatus?: unknown }
+    const body = await jsonBody(c)
+    if (!body) return c.json({ error: 'bad body' }, 400)
     const exp = expectation(body, 'expectedStatus')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
@@ -86,8 +120,8 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   })
 
   app.post('/api/parts/:code/qty', async (c) => {
-    // The request body is untyped JSON; only the fields read are named.
-    const body = (await c.req.json().catch(() => ({}))) as { delta?: unknown; expectedQty?: unknown }
+    const body = await jsonBody(c)
+    if (!body) return c.json({ error: 'bad body' }, 400)
     const exp = expectation(body, 'expectedQty')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
@@ -113,12 +147,15 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   // Phase A: structured placement. level = shelf board, bin = slot on
   // the board, height = how high the board sits (low / mid / high).
   app.post('/api/parts/:code/location', async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as { level?: unknown; bin?: unknown; height?: unknown }
+    const body = await jsonBody(c)
+    if (!body) return c.json({ error: 'bad body' }, 400)
     const p = find(c.req.param('code'))
     if (!p) return c.json({ error: 'not found' }, 404)
-    const level = Number(body.level), bin = Number(body.bin)
-    if (!Number.isInteger(level) || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
-    if (!Number.isInteger(bin) || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
+    // The same integer rule as import (intField): Number() would
+    // accept true, "2.0" and [2] here while import refuses them.
+    const level = intField(body.level), bin = intField(body.bin)
+    if (level === undefined || level === null || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
+    if (bin === undefined || bin === null || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
     if (body.height !== 'low' && body.height !== 'mid' && body.height !== 'high') return c.json({ error: 'bad height' }, 400)
     p.level = level; p.bin = bin; p.height = body.height
     return c.json(view(p))
@@ -183,21 +220,6 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     noteIt?: unknown
   }
 
-  // An integer field arrives either as a JSON number or as digits in
-  // text form — the shelf's own CSV/XLSX import flow posts every cell
-  // as a string. Both are the same value; anything else (a fraction,
-  // a word, an empty cell) is invalid, never coerced.
-  // Returns the integer, undefined when absent, null when invalid.
-  const intField = (v: unknown): number | null | undefined => {
-    if (v === undefined) return undefined
-    if (typeof v === 'number') return Number.isInteger(v) ? v : null
-    if (typeof v === 'string' && /^-?\d+$/.test(v.trim())) return Number(v.trim())
-    return null
-  }
-  const intIn = (v: unknown, lo: number, hi: number) => {
-    const n = intField(v)
-    return n !== undefined && n !== null && n >= lo && n <= hi
-  }
   const isText = (v: unknown) => v === undefined || typeof v === 'string'
 
   app.post('/api/import', bodyLimit({ maxSize: 512 * 1024 }), async (c) => {

@@ -24,6 +24,16 @@ An AI assistant may look parts up; it may not change the shelf.
 Read-only keeps the trust question small: the worst case is a wrong
 answer, never a wrong write.
 
+## BOM relations are code, not data
+
+The parent/child relations live in `server/data.ts`, next to the
+sample parts. Import and export deliberately carry part rows only:
+a shelf a visitor imports has no relations of its own, and the
+lineage map answers for the sample's two assemblies. Making
+relations importable data would turn a parts list into a small
+graph editor — a different, larger sample. If a real user ever
+needs their own relations, that is the signal to revisit this.
+
 ## One shared shelf on Workers
 
 Since 2026-12-20 the deployed demo keeps its shelf in one Durable

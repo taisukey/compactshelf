@@ -567,7 +567,26 @@ const issues = computed(() => {
 function setView(v: string){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
 function sortBy(k: SortKey){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
 function toggleCheck(code: string){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
-async function bulkAdvance(){ for(const code of checked.value) await api<unknown>(`/api/parts/${code}/advance`,{method:'POST'}); logHistory({ kind: 'bulk', n: checked.value.size }); checked.value=new Set(); await load() }
+async function bulkAdvance(){
+  // Send each part's current status as the expectation, the way
+  // step() does: the public demo requires it (a body-less call is
+  // 400 there), and a part that moved under us must not advance
+  // twice. A failure surfaces and resyncs; it must not die silently
+  // with the checks still on.
+  const n = checked.value.size
+  try {
+    for (const code of checked.value) {
+      const cur = parts.value.find((p) => p.code === code)
+      await api<unknown>(`/api/parts/${code}/advance`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cur ? { expectedStatus: cur.status } : {}) })
+    }
+    logHistory({ kind: 'bulk', n })
+    checked.value = new Set()
+    error.value = ''
+  } catch (e) {
+    if ((e as { status?: number }).status !== 409) fail()
+  }
+  await load()
+}
 function exportSelected(){
   // The selection is shelf-wide: export from the full list, not the
   // search-filtered one, and hand download() a Blob like every other
@@ -936,7 +955,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
 
     <ElevationView v-if="elevOpen" :racks="racks" :title="t.elevTitle" :close-label="t.close" :height-label="heightLabel" @open="(p: Part) => { elevOpen = false; openCard(p) }" @close="elevOpen = false" />
 
-    <div v-if="dragOver" class="drop-veil" data-testid="drop-veil"><p>{{ t.dropHere }}</p></div>
+    <div v-if="dragOver && !demoMode" class="drop-veil" data-testid="drop-veil"><p>{{ t.dropHere }}</p></div>
     <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
     <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-modal="true" aria-label="Command palette">
       <input v-model="paletteQuery" data-testid="palette-input" type="text" placeholder="⌘K" @input="paletteIndex = 0" />

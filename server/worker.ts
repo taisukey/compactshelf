@@ -68,9 +68,12 @@ export class ShelfDO {
     const url = new URL(request.url)
     const res = await this.app.fetch(request)
     // Self-healing, as a maximum lifetime rather than a sliding one:
-    // the first successful change books the return to the seed
-    // shelf 30 minutes out; later changes do not extend it, failed
-    // requests never book it, and reads over /mcp do not count.
+    // the first successful POST to /api/* books the return to the
+    // seed shelf 30 minutes out; later POSTs do not extend it,
+    // failed requests never book it, and reads over /mcp do not
+    // count. "Successful POST" is the honest trigger: a no-op
+    // advance at the last status books it too, which is harmless —
+    // the shelf still returns to the seed on the same clock.
     if (request.method === 'POST' && res.ok && url.pathname.startsWith('/api/')) {
       if ((await this.state.storage.getAlarm()) === null) {
         await this.state.storage.setAlarm(Date.now() + 30 * 60_000)

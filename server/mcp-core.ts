@@ -31,7 +31,7 @@ export function searchParts(shelf: Part[], q: string) {
 const READ_ONLY = { annotations: { readOnlyHint: true } }
 export const TOOLS = [
   { name: 'list_parts', ...READ_ONLY, description: 'List every part on the shelf.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'search_parts', ...READ_ONLY, description: 'Search parts by code or name (Japanese, English, Italian).', inputSchema: { type: 'object', properties: { q: { type: 'string' } }, required: ['q'] } },
+  { name: 'search_parts', ...READ_ONLY, description: 'Search parts by code or name (Japanese, English, Italian).', inputSchema: { type: 'object', properties: { q: { type: 'string' } } } },
   { name: 'get_part', ...READ_ONLY, description: 'Get one part by code.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
   { name: 'get_bom', ...READ_ONLY, description: 'Get the direct child parts (one BOM level) of a part.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
 ]
