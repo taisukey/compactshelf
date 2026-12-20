@@ -183,8 +183,21 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     noteIt?: unknown
   }
 
-  const intIn = (v: unknown, lo: number, hi: number) =>
-    typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi
+  // An integer field arrives either as a JSON number or as digits in
+  // text form — the shelf's own CSV/XLSX import flow posts every cell
+  // as a string. Both are the same value; anything else (a fraction,
+  // a word, an empty cell) is invalid, never coerced.
+  // Returns the integer, undefined when absent, null when invalid.
+  const intField = (v: unknown): number | null | undefined => {
+    if (v === undefined) return undefined
+    if (typeof v === 'number') return Number.isInteger(v) ? v : null
+    if (typeof v === 'string' && /^-?\d+$/.test(v.trim())) return Number(v.trim())
+    return null
+  }
+  const intIn = (v: unknown, lo: number, hi: number) => {
+    const n = intField(v)
+    return n !== undefined && n !== null && n >= lo && n <= hi
+  }
   const isText = (v: unknown) => v === undefined || typeof v === 'string'
 
   app.post('/api/import', bodyLimit({ maxSize: 512 * 1024 }), async (c) => {
@@ -227,12 +240,12 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
         name: String(r.name || code),
         nameEn: String(r.nameEn || r.name || code),
         nameIt: String(r.nameIt || r.nameEn || r.name || code),
-        status: Number(r.status) || 0,
+        status: intField(r.status) ?? 0,
         location: String(r.location || '-'),
-        level: Math.min(9, Math.max(1, Number(r.level) || 1)),
-        bin: Math.min(9, Math.max(1, Number(r.bin) || 1)),
+        level: intField(r.level) ?? 1,
+        bin: intField(r.bin) ?? 1,
         height: r.height === 'low' || r.height === 'mid' || r.height === 'high' ? r.height : 'mid',
-        qty: Number(r.qty) || 0,
+        qty: intField(r.qty) ?? 0,
         note: String(r.note || ''),
         noteEn: String(r.noteEn || r.note || ''),
         noteIt: String(r.noteIt || r.note || ''),

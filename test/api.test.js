@@ -236,3 +236,22 @@ test('BOM lookup survives prototype-chain codes', async () => {
   }
   await post('/api/reset')
 })
+
+test('import accepts the numeric strings its own CSV flow sends', async () => {
+  await post('/api/reset')
+  // parseCsv returns every cell as a string; the UI posts those rows
+  // as they are. Integer fields written as digits are numbers in
+  // text form, not invalid values.
+  const rows = [{ code: 'VIB-300', name: 'Vibration sensor node', status: '1', location: 'F-01', level: '2', bin: '1', height: 'mid', qty: '4' }]
+  const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: rows }) })
+  assert.equal(res.status, 200)
+  const vib = (await get('/api/parts/VIB-300')).body
+  assert.equal(vib.status, 1); assert.equal(vib.qty, 4); assert.equal(vib.level, 2); assert.equal(vib.bin, 1)
+  // Text that is not an integer is still refused, in any field.
+  for (const [patch, error] of [[{ status: 'soon' }, 'bad status'], [{ qty: '2.5' }, 'bad qty'], [{ level: '' }, 'bad level'], [{ bin: '1.0' }, 'bad bin']]) {
+    const bad = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: [{ code: 'BAD-1', ...patch }] }) })
+    assert.equal(bad.status, 400, JSON.stringify(patch))
+    assert.equal((await bad.json()).error, error)
+  }
+  await post('/api/reset')
+})
