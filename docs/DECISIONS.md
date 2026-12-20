@@ -9,6 +9,8 @@ The sample resets when the server restarts. That is a feature of a
 work sample: anyone can break it and put it back. Persistence belongs
 to the full system this is modelled on. If a database is ever added
 here, it comes together with a designed reset, never instead of one.
+The Workers-side candidate is D1, and the order is settled: publish
+first, read the reaction, then decide on persistence.
 
 ## No accounts, no permissions
 

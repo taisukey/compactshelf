@@ -120,6 +120,9 @@ replaced, so the diff confirmation can be tried safely.
 | `npm run typecheck` | Type-check the screen and the server |
 | `npm run mcp` | Start the read-only MCP server |
 
+CI runs the type check, the tests, the browser paths and the build
+on every push.
+
 ## API
 
 | Endpoint | What it does |

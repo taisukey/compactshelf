@@ -112,6 +112,8 @@ compactshelf/
 | `npm run typecheck` | 画面とサーバの型検査 |
 | `npm run mcp` | 読み取り専用の MCP サーバを起動 |
 
+CI は push のたびに、型検査、テスト、ブラウザの通し、ビルドを回します。
+
 ## API
 
 | 入口 | すること |
