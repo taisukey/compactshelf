@@ -1,9 +1,9 @@
 // Draft only — compactshelf is not deployed. When (and only when)
 // deployment is decided, the Hono app runs on Workers from
-// server/worker.js and the built SPA in dist/ is served as static assets.
+// server/worker.ts and the built SPA in dist/ is served as static assets.
 {
   "name": "compactshelf",
-  "main": "server/worker.js",
+  "main": "server/worker.ts",
   "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./dist",

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { toKeifu, lineageOf } from '../src/keifu.js'
-import { toCsv, parseCsv, parseXlsx } from '../src/io.js'
+import { toKeifu, lineageOf } from '../src/keifu.ts'
+import { toCsv, parseCsv, parseXlsx } from '../src/io.ts'
 import { readFileSync } from 'node:fs'
 
 const edges = [

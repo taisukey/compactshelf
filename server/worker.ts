@@ -5,6 +5,6 @@
 // isolate is recycled. That is acceptable for fictional sample data and
 // is stated in the README.
 
-import app from './app.js'
+import app from './app.ts'
 
 export default app

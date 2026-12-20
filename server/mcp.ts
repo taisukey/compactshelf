@@ -4,7 +4,7 @@
 // a sample, and writing belongs to the full product.
 
 import { createInterface } from 'node:readline'
-import { parts, bom, STATUSES } from './data.js'
+import { parts, bom, STATUSES } from './data.ts'
 
 const view = (p) => ({ ...p, statusLabel: STATUSES[p.status] })
 const TOOLS = [
@@ -14,7 +14,7 @@ const TOOLS = [
   { name: 'get_bom', description: 'Get the direct child parts (one BOM level) of a part.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
 ]
 
-function call(name, args = {}) {
+function call(name: string, args: any = {}) {
   if (name === 'list_parts') return parts.map(view)
   if (name === 'search_parts') {
     const q = String(args.q || '').toLowerCase()

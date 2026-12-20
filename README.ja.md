@@ -59,10 +59,10 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 
 - `src/` — Vue 3 の画面です（検索、部品カード、状態を進める、
   子部品1段、系譜マップ、棚の立面図、見本を戻す）
-- `server/app.js` — Hono の API です。動かす場所に依りません
-- `server/index.js` — 手元用の入口です（Node、組み立てた画面も出します）
-- `server/worker.js` — Cloudflare Workers 用の入口です（同じ API です）
-- `server/data.js` — 作り話の部品と子部品の表です
+- `server/app.ts` — Hono の API です。動かす場所に依りません
+- `server/index.ts` — 手元用の入口です（Node、組み立てた画面も出します）
+- `server/worker.ts` — Cloudflare Workers 用の入口です（同じ API です）
+- `server/data.ts` — 作り話の部品と子部品の表です
 - `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる20本は `npm run test:ui`（Playwright）です
 
 | 入口 | すること |

@@ -3,18 +3,12 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "checkJs": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": false,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
-  "include": [
-    "server/**/*.js",
-    "src/io.js",
-    "src/keifu.js"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.vue", "server/**/*.ts"]
 }

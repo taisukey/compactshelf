@@ -11,7 +11,7 @@ const base = `http://localhost:${PORT}`
 let server, browser, page
 
 before(async () => {
-  server = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' })
+  server = spawn('node', ['server/index.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' })
   for (let i = 0; i < 40; i++) {
     try { const r = await fetch(`${base}/api/parts`); if (r.ok) break } catch {}
     await new Promise((r) => setTimeout(r, 250))

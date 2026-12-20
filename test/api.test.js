@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import app from '../server/app.js'
+import app from '../server/app.ts'
 
 const get = async (path) => {
   const res = await app.request(path)
@@ -102,7 +102,7 @@ test('relations lists every BOM edge flat', async () => {
 })
 
 test('the Workers entry serves the same API', async () => {
-  const worker = (await import('../server/worker.js')).default
+  const worker = (await import('../server/worker.ts')).default
   const res = await worker.request('/api/parts')
   assert.equal(res.status, 200)
   assert.equal((await res.json()).parts.length, 12)

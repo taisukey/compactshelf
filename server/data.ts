@@ -5,8 +5,30 @@
 
 export const STATUSES = ['受入待ち', '検品中', '棚入れ済み', '出庫可']
 
-// status: index into STATUSES. location: shelf address on the floor.
-export const parts = [
+export interface Part {
+  code: string
+  name: string
+  nameEn: string
+  nameIt: string
+  status: number // index into STATUSES
+  location: string // shelf address on the floor
+  level: number
+  bin: number
+  height: string // low / mid / high
+  qty: number
+  note: string
+  noteEn: string
+  noteIt: string
+}
+
+export interface BomChild {
+  code: string
+  qty: number
+  nameIt: string
+  noteIt: string
+}
+
+export const parts: Part[] = [
   { code: 'GWY-100', name: 'IoTゲートウェイ（組み立て品）', nameEn: 'IoT gateway (assembly)', status: 2, location: 'A-01', level: 2, bin: 1, height: 'mid', qty: 6, note: '子部品を持つ親の例', noteEn: 'Example of a parent with child parts', nameIt: 'Gateway IoT (assemblato)', noteIt: 'Esempio di genitore con ricambi figli' },
   { code: 'MCU-240', name: 'Wi-Fiマイコンモジュール', nameEn: 'Wi-Fi microcontroller module', status: 3, location: 'A-02', level: 2, bin: 2, height: 'mid', qty: 48, note: 'ファームウェア版を確認', noteEn: 'Check the firmware version', nameIt: 'Modulo microcontrollore Wi-Fi', noteIt: 'Controllare la versione del firmware' },
   { code: 'LTE-001', name: 'LTE通信モジュール', nameEn: 'LTE communication module', status: 3, location: 'A-02', level: 2, bin: 3, height: 'mid', qty: 24, note: '', noteEn: '', nameIt: 'Modulo di comunicazione LTE', noteIt: '' },
@@ -22,7 +44,7 @@ export const parts = [
 ]
 
 // One level of BOM: parent code -> child rows (code + quantity per parent).
-export const bom = {
+export const bom: Record<string, BomChild[]> = {
   'GWY-100': [
     { code: 'MCU-240', qty: 1, nameIt: 'Modulo microcontrollore Wi-Fi', noteIt: 'Controllare la versione del firmware' },
     { code: 'LTE-001', qty: 1, nameIt: 'Modulo di comunicazione LTE', noteIt: '' },

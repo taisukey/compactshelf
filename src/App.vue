@@ -1,12 +1,13 @@
-<script setup>
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.js'
-import { toKeifu, lineageOf } from './keifu.js'
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, watch, nextTick, type Ref } from 'vue'
+import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.ts'
+import { toKeifu, lineageOf } from './keifu.ts'
+import type { Part, BomView, Edge } from './types.ts'
 
 const query = ref('')
-const statuses = ref([])
-const parts = ref([])
-const selected = ref(null)
+const statuses = ref<string[]>([])
+const parts = ref<Part[]>([])
+const selected = ref<Part | null>(null)
 const drawerW = ref(Number(localStorage.getItem('compactshelf-drawer-w')) || 420)
 function startDrawerResize(e) {
   e.preventDefault()
@@ -15,11 +16,11 @@ function startDrawerResize(e) {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
 }
 function resetDrawerW() { drawerW.value = 420; localStorage.removeItem('compactshelf-drawer-w') } // part card currently open
-const bomView = ref(null)
-const edges = ref([])
+const bomView = ref<BomView | null>(null)
+const edges = ref<Edge[]>([])
 const diveStack = ref([]) // { parent, children } when BOM is open
 const message = ref('')
-const statusFilter = ref(null)
+const statusFilter: Ref<string | number | null> = ref(null)
 const justAdvanced = ref('') // Partline-style sidebar filter
 const error = ref('')
 // First visit follows the browser language; a chosen language is remembered.
@@ -42,7 +43,7 @@ const STRINGS = {
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
-    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '（揃っています）', kitWait: '（あと', kitUnit: 'つ）', mapTitle: '系譜マップ（全体）', elevOpen: '棚の立面図', elevTitle: '棚の立面図', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品', statusH: '状態',
+    shelf: '棚', statusH: '状態', relChild: '子部品', relParent: '親', relH: '関係', mapOpen: '系譜マップ', kitOk: '（揃っています）', kitWait: '（あと', kitUnit: 'つ）', mapTitle: '系譜マップ（全体）', elevOpen: '棚の立面図', elevTitle: '棚の立面図', dropHere: '離すと読み込みます（JSON / CSV / XLSX）', mapOrphan: 'つながっていない部品',
     stock: '在庫',
     advance: '次へ進める',
     empty: '見つかりませんでした。言葉を変えてみてください。',
@@ -77,7 +78,7 @@ const STRINGS = {
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
-    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: ' (ready)', kitWait: ' (', kitUnit: ' left)', mapTitle: 'Lineage map (all)', elevOpen: 'Rack elevation', elevTitle: 'Rack elevation', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything', statusH: 'Status',
+    shelf: 'Shelf', statusH: 'Status', relChild: 'Children', relParent: 'Parent', relH: 'Related', mapOpen: 'Lineage map', kitOk: ' (ready)', kitWait: ' (', kitUnit: ' left)', mapTitle: 'Lineage map (all)', elevOpen: 'Rack elevation', elevTitle: 'Rack elevation', dropHere: 'Drop to import (JSON / CSV / XLSX)', mapOrphan: 'Not connected to anything',
     stock: 'Stock',
     advance: 'Move on',
     empty: 'Nothing found. Try different words.',
@@ -112,7 +113,7 @@ const STRINGS = {
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
-    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: ' (pronti)', kitWait: ' (', kitUnit: ' mancanti)', mapTitle: 'Mappa delle genealogie', elevOpen: 'Prospetto degli scaffali', elevTitle: 'Prospetto degli scaffali', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti', statusH: 'Stato',
+    shelf: 'Scaffale', statusH: 'Stato', relChild: 'Figli', relParent: 'Genitore', relH: 'Relazioni', mapOpen: 'Mappa', kitOk: ' (pronti)', kitWait: ' (', kitUnit: ' mancanti)', mapTitle: 'Mappa delle genealogie', elevOpen: 'Prospetto degli scaffali', elevTitle: 'Prospetto degli scaffali', dropHere: 'Rilascia per importare (JSON / CSV / XLSX)', mapOrphan: 'Ricambi senza collegamenti',
     stock: 'Giacenza',
     advance: 'Avanza',
     empty: 'Nessun ricambio trovato. Prova altre parole.',
@@ -175,8 +176,8 @@ function onDragLeave() { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; dragO
 function onDrop(e) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
 const mapOpen = ref(false)
 const elevOpen = ref(false)
-const racks = computed(() => { const by = new Map(); for (const p of (allParts.value.length ? allParts.value : parts.value)) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location).push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a, b) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
-const allParts = ref([])
+const racks = computed(() => { const by = new Map<string, Part[]>(); for (const p of (allParts.value.length ? allParts.value : parts.value)) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location)!.push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a: number, b: number) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
+const allParts = ref<Part[]>([])
 async function openMap() {
   try { allParts.value = (await api('/api/parts?q=')).parts; edges.value = (await api('/api/relations')).edges } catch { allParts.value = parts.value }
   mapOpen.value = true
@@ -239,10 +240,10 @@ function setLang(next) {
 }
 
 // Every call goes through here so a failure is shown, not swallowed.
-async function api(path, options) {
+async function api(path: string, options?: RequestInit): Promise<any> {
   const res = await fetch(path, options)
   if (!res.ok) {
-    const err = new Error(`${path} -> ${res.status}`)
+    const err = new Error(`${path} -> ${res.status}`) as Error & { serverError?: string; code?: string }
     try { const body = await res.json(); err.serverError = body.error; err.code = body.code } catch { /* no detail */ }
     throw err
   }
@@ -358,12 +359,13 @@ const counts = computed(() =>
 
 function focusSearch() {
   statusFilter.value = null
-  document.querySelector('[data-testid="search-input"]')?.focus()
+  const el = document.querySelector('[data-testid="search-input"]') as HTMLElement | null
+  el?.focus()
 }
-function topLayer() {
+function topLayer(): HTMLElement | null {
   for (const id of ['lightbox', 'palette', 'elevation', 'lineage-map', 'account-panel', 'part-card']) {
     const el = document.querySelector(`[data-testid="${id}"]`)
-    if (el) return el
+    if (el) return el as HTMLElement
   }
   return null
 }
@@ -373,13 +375,13 @@ function onKey(e) {
     e.preventDefault()
     paletteOpen.value = !paletteOpen.value
     paletteIndex.value = 0
-    nextTick(() => document.querySelector('[data-testid=palette-input]')?.focus())
+    nextTick(() => (document.querySelector('[data-testid=palette-input]') as HTMLElement | null)?.focus())
     return
   }
   if (e.key === 'Tab') {
     const layer = topLayer()
     if (layer) {
-      const f = [...layer.querySelectorAll('button, input, select, [href]')].filter((el) => !el.disabled && el.offsetParent !== null)
+      const f = [...layer.querySelectorAll<HTMLElement>('button, input, select, [href]')].filter((el) => !(el as HTMLButtonElement).disabled && el.offsetParent !== null)
       if (!f.length) { e.preventDefault(); layer.focus?.() }
       else {
         const first = f[0], last = f[f.length - 1]
@@ -541,17 +543,18 @@ function exportParts(kind) {
   else if (kind === 'csv') download('compactshelf-parts.csv', new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }))
   else download('compactshelf-parts.xlsx', toXlsx(rows))
 }
-async function importParts(event) {
-  const file = event.target.files?.[0]
-  event.target.value = ''
+async function importParts(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
   if (file) takeImportFile(file)
 }
-async function takeImportFile(file) {
+async function takeImportFile(file: File) {
   // A new file replaces the pending diff at once: if this file turns
   // out unreadable, no stale diff from an earlier file may stay behind.
   pendingImport.value = null
   try {
-    let rows
+    let rows: any[]
     if (file.name.endsWith('.json')) {
       const data = JSON.parse(await file.text())
       rows = Array.isArray(data) ? data : data.parts
@@ -641,7 +644,7 @@ watch([selected, accountOpen, lightbox, mapOpen, elevOpen], () => {
   nextTick(() => {
     const layer = topLayer()
     if (!layer) return
-    const target = layer.querySelector('button') || layer.querySelector('input, select') || layer
+    const target = (layer.querySelector('button') || layer.querySelector('input, select') || layer) as HTMLElement
     target.focus?.()
   })
 })
@@ -835,7 +838,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         <label class="field"><span>{{ t.name }}</span><input v-model="account.name" data-testid="account-name" type="text" /></label>
         <label class="field"><span>{{ t.email }}</span><input v-model="account.email" data-testid="account-email" type="email" /></label>
         <label class="field"><span>{{ t.language }}</span>
-          <select :value="lang" @change="setLang($event.target.value)">
+          <select :value="lang" @change="setLang(($event.target as HTMLSelectElement).value)">
             <option value="ja">日本語</option><option value="en">English</option><option value="it">Italiano</option>
           </select>
         </label>

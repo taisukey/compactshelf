@@ -69,10 +69,10 @@ the same API the screen uses. It cannot change anything.
 
 - `src/` — Vue 3 single-page app (search, part card, status advance,
   BOM one level, lineage map, rack elevation, sample reset)
-- `server/app.js` — the Hono API routes, runtime-agnostic
-- `server/index.js` — local entry point (Node, serves the built SPA)
-- `server/worker.js` — Cloudflare Workers entry point (same API)
-- `server/data.js` — the fictional mock parts and BOM
+- `server/app.ts` — the Hono API routes, runtime-agnostic
+- `server/index.ts` — local entry point (Node, serves the built SPA)
+- `server/worker.ts` — Cloudflare Workers entry point (same API)
+- `server/data.ts` — the fictional mock parts and BOM
 - `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus 20 browser golden paths (`npm run test:ui`, Playwright)
 
 | Endpoint | What it does |

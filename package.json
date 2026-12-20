@@ -8,17 +8,17 @@
   "homepage": "https://studiotico.com/",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
-    "api": "node server/index.js",
+    "api": "node server/index.ts",
     "build": "vite build",
     "dev": "vite",
-    "start": "node server/index.js",
+    "start": "node server/index.ts",
     "test": "node --test test/api.test.js test/front.test.js",
-    "mcp": "node server/mcp.js",
+    "mcp": "node server/mcp.ts",
     "test:ui": "node --test test/e2e.test.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -29,7 +29,8 @@
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "playwright": "^1.64.1",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vue-tsc": "^3.4.3"
   }
 }
