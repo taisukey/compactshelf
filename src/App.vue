@@ -6,6 +6,7 @@ import type { Part, BomView, Edge } from './types.ts'
 
 const query = ref('')
 const statuses = ref<string[]>([])
+const importDisabled = ref(false)
 const parts = ref<Part[]>([])
 const selected = ref<Part | null>(null)
 const drawerW = ref(Number(localStorage.getItem('compactshelf-drawer-w')) || 420)
@@ -68,7 +69,7 @@ const STRINGS = {
     bandOk: (stopped: number, ready: number) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
     introA: 'Studio Tico の部品棚の仕事見本です。データは全て架空のものです。まず', introB: 'のカードを開いてみてください。',
     storyInsp: '検品中：', storyKit: '揃っていない親：', storyJoin: '、', storySep: ' ／ ',
-    exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', account: 'ローカル設定',
+    exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', importOff: '公開デモでは止めています。手元のコピーでお試しください。', account: 'ローカル設定',
     imported: (n: number) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c: string) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c: string) => `${c} の値が正しくありません。直してから読み込んでください。`,
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
     accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n: number)=>`もっと見る（あと${n}件）`, less:'閉じる', appearance:'外観', tone:'色調', toneTico:'墨', toneNavy:'紺', toneMoss:'苔', radius:'角丸', rSharp:'角ばる', rStd:'標準', rRound:'丸い', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n: number)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a: number, c: number, r: number)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c: string)=>`${c} の置き場所を変えました`,
@@ -104,7 +105,7 @@ const STRINGS = {
     bandOk: (stopped: number, ready: number) => `${stopped} waiting, ${ready} ready to ship.`,
     introA: 'A work sample from Studio Tico — a small parts shelf, with fictional data. Try the', introB: 'card first.',
     storyInsp: 'Inspecting: ', storyKit: 'Kits not ready: ', storyJoin: ', ', storySep: ' / ',
-    exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', account: 'Local settings',
+    exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', importOff: 'Off on the public demo — try it in a local copy.', account: 'Local settings',
     imported: (n: number) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c: string) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c: string) => `A value in ${c} is not valid. Fix it and import again.`,
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
     accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n: number)=>`Show ${n} more`, less:'Show less', appearance:'Appearance', tone:'Tone', toneTico:'Ink', toneNavy:'Navy', toneMoss:'Moss', radius:'Corners', rSharp:'Sharp', rStd:'Standard', rRound:'Round', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n: number)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a: number, c: number, r: number)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c: string)=>`Moved ${c}`,
@@ -140,7 +141,7 @@ const STRINGS = {
     bandOk: (stopped: number, ready: number) => `${stopped} in attesa, ${ready} pronti.`,
     introA: 'Un esempio di lavoro di Studio Tico: un piccolo scaffale per ricambi, con dati inventati. Prova la scheda', introB: '.',
     storyInsp: 'In controllo: ', storyKit: 'Kit incompleti: ', storyJoin: ', ', storySep: ' / ',
-    exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', account: 'Impostazioni locali',
+    exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', importOff: 'Disattivata nella demo pubblica: provala in una copia locale.', account: 'Impostazioni locali',
     imported: (n: number) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c: string) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c: string) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
     accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n: number)=>`Mostra altri ${n}`, less:'Chiudi', appearance:'Aspetto', tone:'Tono', toneTico:'Inchiostro', toneNavy:'Blu', toneMoss:'Muschio', radius:'Angoli', rSharp:'Netti', rStd:'Standard', rRound:'Arrotondati', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n: number)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a: number, c: number, r: number)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c: string)=>`Posizione di ${c} aggiornata`,
@@ -269,7 +270,8 @@ let loadSeq = 0
 async function load() {
   const seq = ++loadSeq
   try {
-    const data = await api<{ statuses: string[]; parts: Part[] }>(`/api/parts?q=${encodeURIComponent(query.value)}`)
+    const data = await api<{ statuses: string[]; parts: Part[]; importDisabled?: boolean }>(`/api/parts?q=${encodeURIComponent(query.value)}`)
+    importDisabled.value = !!data.importDisabled
     if (seq !== loadSeq) return // a newer search already answered
     statuses.value = data.statuses
     parts.value = data.parts
@@ -584,6 +586,7 @@ async function importParts(event: Event) {
   if (file) takeImportFile(file)
 }
 async function takeImportFile(file: File) {
+  if (importDisabled.value) return
   // A new file replaces the pending diff at once: if this file turns
   // out unreadable, no stale diff from an earlier file may stay behind.
   pendingImport.value = null
@@ -741,7 +744,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
 
     <div class="io-bar">
       <span class="io-group"><span class="io-k">{{ t.exportLabel }}</span><span class="io-seg"><button data-testid="export-json" @click="exportParts('json')">JSON</button><button data-testid="export-csv" @click="exportParts('csv')">CSV</button><button data-testid="export-xlsx" @click="exportParts('xlsx')">XLSX</button></span></span>
-      <span class="io-group"><span class="io-k">{{ t.importLabel }}</span><label class="import-btn">{{ t.importFile }}<input data-testid="import-file" type="file" accept=".json,.csv,.xlsx" hidden @change="importParts" /></label></span>
+      <span class="io-group"><span class="io-k">{{ t.importLabel }}</span><span v-if="importDisabled" class="io-note" data-testid="import-off">{{ t.importOff }}</span><label v-else class="import-btn">{{ t.importFile }}<input data-testid="import-file" type="file" accept=".json,.csv,.xlsx" hidden @change="importParts" /></label></span>
     </div>
 
     <div v-if="pendingImport" class="diff-bar" data-testid="import-diff">

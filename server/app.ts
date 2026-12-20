@@ -8,7 +8,12 @@
 import { Hono } from 'hono'
 import { parts, bom, STATUSES, type Part } from './data.ts'
 
-const app = new Hono()
+// The public demo entry (server/worker.ts) marks its requests with
+// the importDisabled variable: import is the one route that replaces
+// the whole shelf with a visitor's file, so the demo turns just that
+// route off. Every other write stays available, and POST /api/reset
+// still restores the sample. Local runs never set the variable.
+const app = new Hono<{ Variables: { importDisabled?: boolean } }>()
 
 const initialParts = parts.map((p) => ({ ...p }))
 const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
@@ -28,7 +33,7 @@ app.get('/api/parts', (c) => {
           `${p.location}-${p.level}-${p.bin}`.toLowerCase().includes(q),
       )
     : parts
-  return c.json({ statuses: STATUSES, parts: rows.map(view) })
+  return c.json({ statuses: STATUSES, parts: rows.map(view), importDisabled: !!c.get('importDisabled') })
 })
 
 app.get('/api/parts/:code', (c) => {
@@ -131,6 +136,7 @@ interface ImportRow {
 }
 
 app.post('/api/import', async (c) => {
+  if (c.get('importDisabled')) return c.json({ error: 'import is disabled on the public demo' }, 403)
   const body = (await c.req.json().catch(() => null)) as { parts?: ImportRow[] } | null
   const rows = Array.isArray(body?.parts) ? body.parts : null
   if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)

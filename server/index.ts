@@ -5,10 +5,14 @@
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import app from './app.ts'
+import demo from './worker.ts'
 
-app.use('/*', serveStatic({ root: './dist' }))
+// Set COMPACTSHELF_DEMO=1 to mirror the public demo (import off).
+const root = process.env.COMPACTSHELF_DEMO === '1' ? demo : app
+
+root.use('/*', serveStatic({ root: './dist' }))
 
 const port = Number(process.env.PORT || 8787)
-serve({ fetch: app.fetch, port }, () => {
+serve({ fetch: root.fetch, port }, () => {
   console.log(`compactshelf api: http://localhost:${port}`)
 })

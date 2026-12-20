@@ -481,3 +481,4 @@ html { scroll-padding-top: 64px; }
 .intro-code { font: inherit; font-weight: 600; color: inherit; background: none; border: none; border-bottom: 1px solid currentColor; padding: 0 1px; cursor: pointer; }
 .intro-gh { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .band { margin-top: 8px; }
+.io-note { font-size: 12.5px; color: var(--ink-2, #55555c); }
