@@ -23,6 +23,13 @@ before(async () => {
 
 after(async () => { await browser?.close(); server?.kill() })
 
+test('the status band tells the story: who is being inspected, which kits are short', async () => {
+  const line = await page.locator('[data-testid=story-line]').innerText()
+  assert.ok(line.includes('検品中') && line.includes('ANT-240') && line.includes('PCB-500'), `inspecting line: ${line}`)
+  assert.ok(line.includes('GWY-100') && line.includes('あと2つ'), `kit line: ${line}`)
+  assert.ok(line.includes('NOD-500') && line.includes('あと1つ'), `kit line: ${line}`)
+})
+
 test('search narrows the shelf', async () => {
   await page.fill('[data-testid=search-input]', 'SEN')
   await page.waitForTimeout(300)

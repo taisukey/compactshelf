@@ -64,6 +64,7 @@ const STRINGS = {
     ready: '出せるもの',
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
     bandOk: (stopped, ready) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
+    storyInsp: '検品中：', storyKit: '揃っていない親：', storyJoin: '、', storySep: ' ／ ',
     exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', account: 'ローカル設定',
     imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c) => `${c} の値が正しくありません。直してから読み込んでください。`,
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
@@ -98,6 +99,7 @@ const STRINGS = {
     ready: 'Ready',
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
     bandOk: (stopped, ready) => `${stopped} waiting, ${ready} ready to ship.`,
+    storyInsp: 'Inspecting: ', storyKit: 'Kits not ready: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', account: 'Local settings',
     imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c) => `A value in ${c} is not valid. Fix it and import again.`,
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
@@ -132,6 +134,7 @@ const STRINGS = {
     ready: 'Pronti',
     tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
     bandOk: (stopped, ready) => `${stopped} in attesa, ${ready} pronti.`,
+    storyInsp: 'In controllo: ', storyKit: 'Kit incompleti: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', account: 'Impostazioni locali',
     imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
@@ -345,6 +348,8 @@ const visibleParts = computed(() => {
   return parts.value.filter((p) => p.status === statusFilter.value)
 })
 const rawCounts = computed(() => t.value.statuses.map((_, i) => parts.value.filter((p) => p.status === i).length))
+const storyInsp = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.filter((p) => p.status === 1).map((p) => p.code) })
+const storyKits = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.map((p) => ({ code: p.code, k: kitState(p) })).filter((x) => x.k && x.k.left > 0) })
 const counts = computed(() =>
   t.value.statuses.map((label, i) =>
     t.value.count(label, parts.value.filter((p) => p.status === i).length),
@@ -670,6 +675,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
       <p class="band" data-testid="status-band">
         {{ t.bandOk(rawCounts[0] + rawCounts[1], rawCounts[3]) }}
         <span class="band-sub">{{ t.showing(parts.length, counts.join(' / ')) }}</span>
+        <span v-if="storyInsp.length || storyKits.length" class="band-sub" data-testid="story-line"><span v-if="storyInsp.length">{{ t.storyInsp }}{{ storyInsp.join(t.storyJoin) }}</span><span v-if="storyInsp.length && storyKits.length">{{ t.storySep }}</span><span v-if="storyKits.length">{{ t.storyKit }}{{ storyKits.map((x) => x.code + t.kitWait + x.k.left + t.kitUnit).join(t.storyJoin) }}</span></span>
       </p>
       <div class="tiles">
         <button class="tile" @click="focusSearch"><span>{{ t.tiles[0] }}</span><strong>{{ parts.length }}</strong></button>
