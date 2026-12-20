@@ -68,7 +68,9 @@ const STRINGS = {
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
     bandOk: (stopped: number, ready: number) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
     introA: 'Studio Tico の部品棚の仕事見本です。データは全て架空のものです。まず', introB: 'のカードを開いてみてください。',
-    storyInsp: '検品中：', storyKit: '揃っていない親：', storyJoin: '、', storySep: ' ／ ',
+    storyInsp: (names: string[], more: number) => more > 0 ? `${names.join('と')}、ほか${more}件が検品中。` : `${names.join('と')}が検品中。`,
+    storyKitHead: (name: string, code: string, missing: string[], moreMissing: number) => `${name} ${code} は${missing.join('と')}${moreMissing > 0 ? `、ほか${moreMissing}つ` : ''}が`,
+    storyKitTail: (moreParents: number, _total: number) => moreParents > 0 ? `揃わず、出庫できません。ほか${moreParents}件の親も揃っていません。` : '揃わず、出庫できません。', storyClauseSep: '、',
     exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', importOff: '公開デモでは止めています。手元のコピーでお試しください。', account: 'ローカル設定',
     imported: (n: number) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c: string) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c: string) => `${c} の値が正しくありません。直してから読み込んでください。`,
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
@@ -104,7 +106,9 @@ const STRINGS = {
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
     bandOk: (stopped: number, ready: number) => `${stopped} waiting, ${ready} ready to ship.`,
     introA: 'A work sample from Studio Tico — a small parts shelf, with fictional data. Try the', introB: 'card first.',
-    storyInsp: 'Inspecting: ', storyKit: 'Kits not ready: ', storyJoin: ', ', storySep: ' / ',
+    storyInsp: (names: string[], more: number) => more > 0 ? `${names.join(' and ')}, and ${more} more, are in inspection.` : names.length > 1 ? `${names.join(' and ')} are in inspection.` : `${names[0]} is in inspection.`,
+    storyKitHead: (name: string, code: string, missing: string[], moreMissing: number) => `${name} ${code} is missing ${missing.join(' and ')}${moreMissing > 0 ? ` and ${moreMissing} more` : ''}`,
+    storyKitTail: (moreParents: number, total: number) => moreParents > 0 ? `, so they cannot ship yet. ${moreParents} more kits are also incomplete.` : total > 1 ? ', so they cannot ship yet.' : ', so it cannot ship yet.', storyClauseSep: '; ',
     exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', importOff: 'Off on the public demo — try it in a local copy.', account: 'Local settings',
     imported: (n: number) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c: string) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c: string) => `A value in ${c} is not valid. Fix it and import again.`,
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
@@ -140,7 +144,9 @@ const STRINGS = {
     tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
     bandOk: (stopped: number, ready: number) => `${stopped} in attesa, ${ready} pronti.`,
     introA: 'Un esempio di lavoro di Studio Tico: un piccolo scaffale per ricambi, con dati inventati. Prova la scheda', introB: '.',
-    storyInsp: 'In controllo: ', storyKit: 'Kit incompleti: ', storyJoin: ', ', storySep: ' / ',
+    storyInsp: (names: string[], more: number) => more > 0 ? `${names.join(' e ')}, e altri ${more}, sono in verifica.` : `${names.join(' e ')} ${names.length > 1 ? 'sono' : 'è'} in verifica.`,
+    storyKitHead: (name: string, code: string, missing: string[], moreMissing: number) => `a ${name} ${code} ${missing.length > 1 || moreMissing > 0 ? 'mancano' : 'manca'} ${missing.join(' e ')}${moreMissing > 0 ? ` e altri ${moreMissing}` : ''}`,
+    storyKitTail: (moreParents: number, total: number) => moreParents > 0 ? `, quindi non possono partire. Altri ${moreParents} kit sono incompleti.` : total > 1 ? ', quindi non possono partire.' : ', quindi non può partire.', storyClauseSep: '; ',
     exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', importOff: 'Disattivata nella demo pubblica: provala in una copia locale.', account: 'Impostazioni locali',
     imported: (n: number) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c: string) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c: string) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
@@ -198,8 +204,9 @@ const partByCode = (code: string) => (allParts.value.length ? allParts.value : p
 const kitState = (part: Part) => {
   const kids = relOf(part.code).children
   if (!kids.length) return null
+  const missing = kids.map((e) => partByCode(e.child)).filter((k): k is Part => !!k && k.status < 2)
   const left = kids.filter((e) => { const k = partByCode(e.child); return !k || k.status < 2 }).length
-  return { total: kids.length, left }
+  return { total: kids.length, left, missing }
 }
 const mapTrees = computed(() => {
   const pool = allParts.value.length ? allParts.value : parts.value
@@ -372,8 +379,19 @@ const visibleParts = computed(() => {
   return parts.value.filter((p) => p.status === statusFilter.value)
 })
 const rawCounts = computed(() => t.value.statuses.map((_, i) => parts.value.filter((p) => p.status === i).length))
-const storyInsp = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.filter((p) => p.status === 1).map((p) => p.code) })
-const storyKits = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.map((p) => ({ code: p.code, k: kitState(p) })).filter((x): x is { code: string; k: { total: number; left: number } } => !!x.k && x.k.left > 0) })
+const storyName = (p: Part) => partName(p).replace(/（[^）]*）$/, '').replace(/ \([^)]*\)$/, '')
+const storyText = computed(() => {
+  const pool = allParts.value.length ? allParts.value : parts.value
+  const out: string[] = []
+  const insp = pool.filter((p) => p.status === 1)
+  if (insp.length) out.push(t.value.storyInsp(insp.slice(0, 2).map(storyName), Math.max(0, insp.length - 2)))
+  const kits = pool.map((p) => ({ part: p, k: kitState(p) })).filter((x): x is { part: Part; k: { total: number; left: number; missing: Part[] } } => !!x.k && x.k.left > 0)
+  if (kits.length) {
+    const clauses = kits.slice(0, 2).map((x) => t.value.storyKitHead(storyName(x.part), x.part.code, x.k.missing.slice(0, 2).map(storyName), Math.max(0, x.k.missing.length - 2)))
+    out.push(clauses.join(t.value.storyClauseSep) + t.value.storyKitTail(Math.max(0, kits.length - 2), kits.length))
+  }
+  return out.join(' ')
+})
 const counts = computed(() =>
   t.value.statuses.map((label, i) =>
     t.value.count(label, parts.value.filter((p) => p.status === i).length),
@@ -722,7 +740,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
       <p class="band" data-testid="status-band">
         {{ t.bandOk(rawCounts[0] + rawCounts[1], rawCounts[3]) }}
         <span class="band-sub">{{ t.showing(parts.length, counts.join(' / ')) }}</span>
-        <span v-if="storyInsp.length || storyKits.length" class="band-sub" data-testid="story-line"><span v-if="storyInsp.length">{{ t.storyInsp }}{{ storyInsp.join(t.storyJoin) }}</span><span v-if="storyInsp.length && storyKits.length">{{ t.storySep }}</span><span v-if="storyKits.length">{{ t.storyKit }}{{ storyKits.map((x) => x.code + t.kitWait + x.k.left + t.kitUnit).join(t.storyJoin) }}</span></span>
+        <span v-if="storyText" class="band-sub" data-testid="story-line">{{ storyText }}</span>
       </p>
       <div class="tiles">
         <button class="tile" @click="focusSearch"><span>{{ t.tiles[0] }}</span><strong>{{ parts.length }}</strong></button>

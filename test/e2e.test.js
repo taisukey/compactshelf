@@ -23,11 +23,11 @@ before(async () => {
 
 after(async () => { await browser?.close(); server?.kill() })
 
-test('the status band tells the story: who is being inspected, which kits are short', async () => {
+test('the status band tells the story as sentences: names, and which children are missing', async () => {
   const line = await page.locator('[data-testid=story-line]').innerText()
-  assert.ok(line.includes('検品中') && line.includes('ANT-240') && line.includes('PCB-500'), `inspecting line: ${line}`)
-  assert.ok(line.includes('GWY-100') && line.includes('あと2つ'), `kit line: ${line}`)
-  assert.ok(line.includes('NOD-500') && line.includes('あと1つ'), `kit line: ${line}`)
+  assert.ok(line.includes('2.4GHzアンテナとセンサー基板が検品中。'), `inspecting sentence: ${line}`)
+  assert.ok(line.includes('GWY-100') && line.includes('2.4GHzアンテナと防水ケースが'), `kit sentence: ${line}`)
+  assert.ok(line.includes('NOD-500') && line.includes('センサー基板が') && line.includes('揃わず、出庫できません。'), `kit sentence: ${line}`)
 })
 
 test('search narrows the shelf', async () => {
