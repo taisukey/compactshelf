@@ -63,7 +63,7 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 - `server/index.ts` — 手元用の入口です（Node、組み立てた画面も出します）
 - `server/worker.ts` — Cloudflare Workers 用の入口です（同じ API です）
 - `server/data.ts` — 作り話の部品と子部品の表です
-- `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる20本は `npm run test:ui`（Playwright）です
+- `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる21本は `npm run test:ui`（Playwright）です
 
 | 入口 | すること |
 | --- | --- |
@@ -84,7 +84,7 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 
 読み込みの見本は `samples/` にあり、読み込むと棚が入れ替わるので、差分確認を安全に試せます。
 
-**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約131 KB（gzip で約47 KB）と CSS 約22 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
+**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
 
 </details>
 

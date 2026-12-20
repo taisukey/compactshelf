@@ -63,5 +63,5 @@ what the shelf does, not as the principles' wording.
 | Honest | What it cannot do is written in the README. It never hides that it is a sample |
 | Long-lasting | Three runtime dependencies. No framework fashion |
 | Thorough | Focus shapes, measured numbers, edge behaviour pinned by tests |
-| Environmentally friendly | About 47 KB over the wire. A small server that resets to the sample on restart |
+| Environmentally friendly | About 48 KB over the wire. A small server that resets to the sample on restart |
 | As little design as possible | Remove before adding. The list of what is left out is published, with reasons |

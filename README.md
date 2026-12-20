@@ -73,7 +73,7 @@ the same API the screen uses. It cannot change anything.
 - `server/index.ts` — local entry point (Node, serves the built SPA)
 - `server/worker.ts` — Cloudflare Workers entry point (same API)
 - `server/data.ts` — the fictional mock parts and BOM
-- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus 20 browser golden paths (`npm run test:ui`, Playwright)
+- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus 21 browser golden paths (`npm run test:ui`, Playwright)
 
 | Endpoint | What it does |
 | --- | --- |
@@ -97,8 +97,8 @@ Small import samples live in `samples/`. Import one and the shelf is
 replaced, so the diff confirmation can be tried safely.
 
 **Small on purpose:** 3 runtime dependencies (Vue, Hono,
-@hono/node-server). The built screen is about 131 KB of JavaScript
-(47 KB gzipped) and 22 KB of CSS. Tests run on Node's built-in test
+@hono/node-server). The built screen is about 134 KB of JavaScript
+(48 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
 runner — no test framework dependency.
 
 </details>
