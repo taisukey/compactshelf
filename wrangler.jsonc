@@ -1,7 +1,7 @@
 // compactshelf runs on Workers from server/worker.ts, with the built
 // SPA in dist/ served as static assets. Since 2026-12-20 it is
-// deployed privately (behind Cloudflare Access, owner only) at
-// shelf.studiotico.com. A public release has not been decided.
+// deployed publicly at shelf.studiotico.com as a login-free demo
+// (fictional sample data only).
 {
   "name": "compactshelf",
   "main": "server/worker.ts",

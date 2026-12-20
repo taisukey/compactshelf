@@ -9,11 +9,13 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
+  <a href="https://shelf.studiotico.com">Live demo</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
 </p>
 
 ---
@@ -86,8 +88,10 @@ npm run dev     # terminal 2: Vite dev server (proxies /api)
 ```
 
 The mark is `public/logo.svg` (see `docs/branding.md`). Why the shelf
-is shaped this way: `docs/DECISIONS.md`. `wrangler.jsonc` is a draft
-Cloudflare Workers config; nothing is deployed by default.
+is shaped this way: `docs/DECISIONS.md`. `wrangler.jsonc` is the
+Cloudflare Workers config for the live demo at
+[shelf.studiotico.com](https://shelf.studiotico.com) (sample data only,
+no login).
 
 ## Project structure
 

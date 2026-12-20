@@ -9,11 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>日本語</strong> · <a href="CONTRIBUTING.md">貢献の手引き</a> · <a href="SUPPORT.md">サポート</a> · <a href="https://studiotico.com/">studiotico.com</a>
+  <a href="https://shelf.studiotico.com">ライブデモ</a> · <a href="README.md">English</a> · <strong>日本語</strong> · <a href="CONTRIBUTING.md">貢献の手引き</a> · <a href="SUPPORT.md">サポート</a> · <a href="https://studiotico.com/">studiotico.com</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="ライセンス: MIT" /></a>
+  <a href="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
 </p>
 
 ---
@@ -80,7 +82,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 ```
 
 印は `public/logo.svg` です（`docs/branding.md` を見てください）。形の理由は `docs/DECISIONS.ja.md` にあります。
-`wrangler.jsonc` は Cloudflare Workers 用の設定の下書きで、既定では何も公開されません。
+`wrangler.jsonc` は Cloudflare Workers 用の設定で、ライブデモ（[shelf.studiotico.com](https://shelf.studiotico.com)、見本データのみ・ログインなし）で使っています。
 
 ## 構成
 
