@@ -317,14 +317,14 @@ async function openCard(part: Pick<Part, 'code'>, dive = false) {
 
 async function retreat(part: Part) {
   try {
-    const updated = await api<Part>(`/api/parts/${part.code}/retreat`, { method: 'POST' })
+    const updated = await api<Part>(`/api/parts/${part.code}/retreat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedStatus: part.status }) })
     const i = parts.value.findIndex((p) => p.code === updated.code)
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
     message.value = t.value.retreated(updated.code, statusLabel(updated))
     logHistory({ kind: 'retreated', code: updated.code, status: updated.status })
     error.value = ''
-  } catch { fail() }
+  } catch { await load() }
 }
 async function advance(part: Part) {
   try {

@@ -214,8 +214,10 @@ what keeps this shelf small enough to read in one sitting.
 State lives in memory — there is no database. On the deployed
 demo, one Durable Object holds the shelf, so every visitor and the
 MCP endpoint share the same state; the object keeps it in memory
-only, and its restart puts the sample back. A local server resets
-when it restarts.
+only, and its restart puts the sample back. The demo also restores
+itself: 30 minutes after the last change, the object quietly puts
+the seed shelf back, so a shelf a visitor rearranged does not stay
+rearranged. A local server resets when it restarts.
 
 There is no authentication; the write endpoints are open so anyone
 can try the sample. Two exceptions on the public demo: import (the

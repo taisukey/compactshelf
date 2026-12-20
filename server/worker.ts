@@ -26,22 +26,57 @@ interface WorkerEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
 }
 
+interface DOStorage {
+  setAlarm(scheduledTime: number): Promise<void>
+}
+interface DOState {
+  storage: DOStorage
+}
+
+function buildDemoApp() {
+  const shelf: Part[] = sampleParts.map((p) => ({ ...p }))
+  const demo = new Hono<{ Variables: { demoMode?: boolean } }>()
+  demo.use('*', async (c, next) => {
+    c.set('demoMode', true)
+    await next()
+  })
+  demo.route('/', buildApp(shelf))
+  return demo
+}
+
 export class ShelfDO {
   private app: Hono<{ Variables: { demoMode?: boolean } }>
+  private state?: DOState
+  private windowStart = 0
+  private windowCount = 0
 
-  constructor() {
-    const shelf: Part[] = sampleParts.map((p) => ({ ...p }))
-    const demo = new Hono<{ Variables: { demoMode?: boolean } }>()
-    demo.use('*', async (c, next) => {
-      c.set('demoMode', true)
-      await next()
-    })
-    demo.route('/', buildApp(shelf))
-    this.app = demo
+  constructor(state?: DOState) {
+    this.state = state
+    this.app = buildDemoApp()
   }
 
   async fetch(request: Request): Promise<Response> {
-    return this.app.fetch(request)
+    // Every demo request funnels through this one object, so a plain
+    // fixed window here is a real rate limit for the whole demo.
+    const now = Date.now()
+    if (now - this.windowStart > 60_000) {
+      this.windowStart = now
+      this.windowCount = 0
+    }
+    if (++this.windowCount > 600) return new Response('rate limited', { status: 429 })
+    const res = await this.app.fetch(request)
+    // Self-healing: reset is off on the demo, so after the last write
+    // the object books its own return to the seed shelf, 30 minutes
+    // later. The alarm is a timer only — the shelf data itself is
+    // still never written to storage.
+    if (request.method === 'POST' && this.state) {
+      await this.state.storage.setAlarm(Date.now() + 30 * 60_000)
+    }
+    return res
+  }
+
+  async alarm(): Promise<void> {
+    this.app = buildDemoApp()
   }
 }
 

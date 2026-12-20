@@ -64,10 +64,15 @@ app.post('/api/parts/:code/advance', async (c) => {
 })
 
 // One step back, for correcting a mis-tap. Drawer-only in the UI:
-// the flow itself stays one-way.
-app.post('/api/parts/:code/retreat', (c) => {
+// the flow itself stays one-way. The same expectedStatus guard as
+// advance applies: a double tap must not step back twice either.
+app.post('/api/parts/:code/retreat', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
+  const body = (await c.req.json().catch(() => ({}))) as { expectedStatus?: unknown }
+  if (body.expectedStatus !== undefined && Number(body.expectedStatus) !== p.status) {
+    return c.json({ error: 'status changed', ...view(p) }, 409)
+  }
   if (p.status > 0) p.status -= 1
   return c.json(view(p))
 })
@@ -82,7 +87,9 @@ app.post('/api/parts/:code/qty', async (c) => {
   if (body.expectedQty !== undefined && Number(body.expectedQty) !== p.qty) {
     return c.json({ error: 'qty changed', ...view(p) }, 409)
   }
-  p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
+  const next = p.qty + (Number(body.delta) || 0)
+  if (next > 9999) return c.json({ error: 'bad qty', ...view(p) }, 400)
+  p.qty = Math.max(0, next)
   return c.json(view(p))
 })
 
@@ -208,6 +215,15 @@ app.post('/api/import', async (c) => {
 // (Streamable HTTP, stateless). The tools read this app's shelf, so
 // on the deployed demo an AI client and the screen share one state.
 app.post('/mcp', async (c) => {
+  // Streamable HTTP housekeeping: a browser always sends Origin, and
+  // a foreign one has no business here (DNS-rebinding hygiene). MCP
+  // clients are not browsers and usually send none.
+  const origin = c.req.header('origin')
+  if (origin) {
+    try {
+      if (new URL(origin).host !== new URL(c.req.url).host) return c.json({ error: 'bad origin' }, 403)
+    } catch { return c.json({ error: 'bad origin' }, 403) }
+  }
   const msg = await c.req.json().catch(() => null)
   if (!msg || typeof msg !== 'object') return c.json({ error: 'bad request' }, 400)
   const res = handleMcpMessage(shelf, msg)

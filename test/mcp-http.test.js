@@ -25,3 +25,9 @@ test('HTTP MCP reads the same shelf the API writes', async () => {
   const after = await rpc('tools/call', { name: 'get_part', arguments: { code: 'ANT-240' } })
   assert.equal(JSON.parse(after.body.result.content[0].text).status, statusBefore + 1)
 })
+
+test('HTTP and stdio tool lists are the same four tools', async () => {
+  const { TOOLS } = await import('../server/mcp-core.ts')
+  const list = await rpc('tools/list')
+  assert.deepEqual(list.body.result.tools, TOOLS)
+})

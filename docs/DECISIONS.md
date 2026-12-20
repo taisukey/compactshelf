@@ -35,7 +35,10 @@ see different shelves, and the MCP server only ran next to a clone.
 One object fixes both: the screen, the API and the AI share a single
 state. The object holds the shelf in memory only — nothing is
 written to storage, so the persistence decision above (publish,
-read the reaction, then decide) still stands.
+read the reaction, then decide) still stands. Because reset is off
+on the demo, the object books an alarm on every write and restores
+the seed shelf 30 minutes after the last one: a shared shelf that
+anyone can rearrange has to be able to put itself back.
 
 ## History is stored as facts, not sentences
 

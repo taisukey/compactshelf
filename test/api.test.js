@@ -172,3 +172,17 @@ test('advance and qty honour expectations: a stale view answers 409 and changes 
   assert.equal((await get('/api/parts/ANT-240')).body.qty, before.qty)
   await post('/api/reset')
 })
+
+test('retreat honours expectedStatus, and qty is capped', async () => {
+  await post('/api/reset')
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  await postJson('/api/parts/ANT-240/advance', { expectedStatus: 1 })
+  const stale = await postJson('/api/parts/ANT-240/retreat', { expectedStatus: 1 })
+  assert.equal(stale.status, 409)
+  const okBack = await postJson('/api/parts/ANT-240/retreat', { expectedStatus: 2 })
+  assert.equal(okBack.status, 200)
+  assert.equal(okBack.body.status, 1)
+  const cap = await postJson('/api/parts/ANT-240/qty', { delta: 100000 })
+  assert.equal(cap.status, 400)
+  await post('/api/reset')
+})
