@@ -3,6 +3,9 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick, type Ref } from
 import { toCsv, parseCsv, toXlsx, parseXlsx, download } from './io.ts'
 import { toKeifu, lineageOf } from './keifu.ts'
 import type { Part, BomView, Edge } from './types.ts'
+import LineageMap from './components/LineageMap.vue'
+import ElevationView from './components/ElevationView.vue'
+import PartCard from './components/PartCard.vue'
 
 const query = ref('')
 const statuses = ref<string[]>([])
@@ -824,29 +827,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         </tbody>
       </table></div>
       <TransitionGroup v-else name="rows" tag="ul" class="list">
-      <li v-for="(part, i) in visibleParts" :key="part.code" class="row" :class="{ pulse: justAdvanced === part.code, kbd: i === kbdIndex }" :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }">
-        <img class="thumb" :src="`/parts/${part.code}.jpg`" alt="" loading="lazy" />
-        <button class="row-main" :data-testid="`part-${part.code}`" @click="openCard(part)">
-          <span class="code">{{ part.code }}</span>
-          <span class="name">{{ partName(part) }}</span>
-        </button>
-        <div class="row-foot">
-          <span class="meta-table">
-            <span class="mt-row"><span class="mt-k">{{ t.statusH }}</span><span class="mt-v"><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</span></span>
-            <span class="mt-row"><span class="mt-k">{{ t.shelf }}</span><span class="mt-v">{{ fullLoc(part) }}</span></span>
-            <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ part.qty }}</span></span>
-            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><button v-if="relOf(part.code).parents.length" class="rel-jump" @click="openByCode(relOf(part.code).parents[0])">{{ t.relParent }} {{ relOf(part.code).parents[0] }} →</button><span v-else-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part)!.left === 0 }">{{ kitState(part)!.left === 0 ? t.kitOk : t.kitWait + kitState(part)!.left + t.kitUnit }}</span></span></span></span>
-          </span>
-        <button
-          class="advance"
-          :data-testid="`advance-${part.code}`"
-          :disabled="part.status >= statuses.length - 1"
-          @click="advance(part)"
-        >
-          {{ t.advance }} →
-        </button>
-        </div>
-      </li>
+      <PartCard v-for="(part, i) in visibleParts" :key="part.code" :part="part" :index="i" :pulse="justAdvanced === part.code" :kbd="i === kbdIndex" :labels="t" :max-status="statuses.length - 1" :part-name="partName" :status-label="statusLabel" :full-loc="fullLoc" :parents="relOf(part.code).parents" :child-count="relOf(part.code).children.length" :kit="kitState(part)" @open="openCard" @open-parent="openByCode" @advance="advance" />
       <li v-if="visibleParts.length === 0" class="empty">{{ t.empty }}</li>
     </TransitionGroup>
     </div>
@@ -929,51 +910,9 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
     </section></Transition>
 
 
-    <div v-if="mapOpen" class="backdrop" @click.self="mapOpen = false">
-      <section class="card map-card" role="dialog" aria-modal="true" :aria-label="t.mapTitle" data-testid="lineage-map">
-        <h2>{{ t.mapTitle }}</h2>
-        <div class="chart-wrap"><svg class="chart" :viewBox="`0 0 640 ${chartH}`" data-testid="lineage-chart">
-          <g v-for="tree in chartTrees" :key="tree.root.part.code">
-            <path v-for="(d, i) in tree.paths" :key="i" :d="d" class="edge" />
-            <text v-for="(k, i) in tree.kids" :key="'q'+i" :x="300" :y="k.cy - 6" class="qty-t">×{{ k.edge.qty }}</text>
-            <g class="node" tabindex="0" role="button" :aria-label="tree.root.part.code" @click="mapOpen = false; openCard(tree.root.part)" @keydown.enter.prevent="mapOpen = false; openCard(tree.root.part)" @keydown.space.prevent="mapOpen = false; openCard(tree.root.part)">
-              <rect :x="tree.root.x" :y="tree.root.y" :width="tree.root.w" :height="tree.root.h" rx="6" />
-              <circle :cx="tree.root.x + 16" :cy="tree.root.cy" r="5" :fill="nodeFill(tree.root.part.status)" />
-              <text :x="tree.root.x + 28" :y="tree.root.cy - 2" class="code-t">{{ tree.root.part.code }}</text>
-              <text :x="tree.root.x + 28" :y="tree.root.cy + 14" class="name-t">{{ chartName(tree.root.part, 30) }}</text>
-            </g>
-            <g v-for="k in tree.kids" :key="k.part.code" class="node" tabindex="0" role="button" :aria-label="k.part.code" @click="mapOpen = false; openCard(k.part)" @keydown.enter.prevent="mapOpen = false; openCard(k.part)" @keydown.space.prevent="mapOpen = false; openCard(k.part)">
-              <rect :x="k.x" :y="k.y" :width="k.w" :height="k.h" rx="6" />
-              <circle :cx="k.x + 16" :cy="k.cy" r="5" :fill="nodeFill(k.part.status)" />
-              <text :x="k.x + 28" :y="k.cy - 2" class="code-t">{{ k.part.code }}</text>
-              <text :x="k.x + 28" :y="k.cy + 14" class="name-t">{{ chartName(k.part, 38) }}</text>
-            </g>
-          </g>
-        </svg></div>
-        <p v-if="mapOrphans.length" class="map-orphans" data-testid="map-orphans">{{ t.mapOrphan }}：
-          <button v-for="p in mapOrphans" :key="p.code" class="rel-jump" @click="mapOpen = false; openCard(p)">{{ p.code }}</button>
-        </p>
-        <div class="card-actions"><button @click="mapOpen = false">{{ t.close }}</button><span class="map-links"><a href="https://github.com/taisukey/keifu" target="_blank" rel="noopener">keifu (GitHub)</a><a href="https://taisukey.github.io/keifu/" target="_blank" rel="noopener">keifu (Pages)</a></span></div>
-      </section>
-    </div>
+    <LineageMap v-if="mapOpen" :trees="chartTrees" :height="chartH" :orphans="mapOrphans" :title="t.mapTitle" :close-label="t.close" :orphan-label="t.mapOrphan" :node-fill="nodeFill" :chart-name="chartName" @open="(p: Part) => { mapOpen = false; openCard(p) }" @close="mapOpen = false" />
 
-    <div v-if="elevOpen" class="backdrop" @click.self="elevOpen = false">
-      <section class="card map-card" role="dialog" aria-modal="true" :aria-label="t.elevTitle" data-testid="elevation">
-        <h2>{{ t.elevTitle }}</h2>
-        <div class="racks">
-          <div v-for="r in racks" :key="r.loc" class="rack">
-            <div class="rack-head"><img v-if="['A','B','C','D','E'].includes(r.zone)" :src="`/racks/${r.zone}.jpg`" alt="" /><strong>{{ r.loc }}</strong></div>
-            <div v-for="row in r.levels" :key="row.lv" class="rack-row">
-              <span class="rack-lv">{{ row.lv }}</span>
-              <span v-for="(cell, ci) in row.cells" :key="ci" class="rack-cell">
-                <button v-for="p in cell" :key="p.code" class="rack-chip" @click="elevOpen = false; openCard(p)"><span class="dot" :class="`s${p.status}`"></span>{{ p.code }}<span class="rack-h">{{ heightLabel(p) }}</span></button>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="card-actions"><button @click="elevOpen = false">{{ t.close }}</button></div>
-      </section>
-    </div>
+    <ElevationView v-if="elevOpen" :racks="racks" :title="t.elevTitle" :close-label="t.close" :height-label="heightLabel" @open="(p: Part) => { elevOpen = false; openCard(p) }" @close="elevOpen = false" />
 
     <div v-if="dragOver" class="drop-veil" data-testid="drop-veil"><p>{{ t.dropHere }}</p></div>
     <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>

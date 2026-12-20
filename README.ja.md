@@ -84,7 +84,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 
 ```
 compactshelf/
-├── src/            Vue 3 の画面（App.vue、io.ts、keifu.ts、style.css）
+├── src/            Vue 3 の画面（App.vue、components/、io.ts、keifu.ts、style.css）
 ├── server/
 │   ├── app.ts      Hono の API。動かす場所に依りません
 │   ├── index.ts    手元用の入口（Node、組み立てた画面も出します）

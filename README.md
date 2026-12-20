@@ -102,7 +102,7 @@ no login).
 
 ```
 compactshelf/
-├── src/            Vue 3 SPA (App.vue, io.ts, keifu.ts, style.css)
+├── src/            Vue 3 SPA (App.vue, components/, io.ts, keifu.ts, style.css)
 ├── server/
 │   ├── app.ts      Hono API routes, runtime-agnostic
 │   ├── index.ts    local entry (Node, serves the built SPA)
