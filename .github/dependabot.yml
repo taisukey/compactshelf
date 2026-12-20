@@ -4,6 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # TypeScript 7 is held back on purpose: vue-tsc does not check
+      # .vue files under TS 7 yet (verified 2026-12-20), which would
+      # silently empty the typecheck gate. Revisit when vue-tsc
+      # supports TS 7.
+      - dependency-name: "typescript"
+        versions: [">=7"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
