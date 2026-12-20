@@ -9,11 +9,12 @@ import { Hono } from 'hono'
 import { parts, bom, STATUSES, type Part } from './data.ts'
 
 // The public demo entry (server/worker.ts) marks its requests with
-// the importDisabled variable: import is the one route that replaces
+// the demoMode variable: import is the one route that replaces
 // the whole shelf with a visitor's file, so the demo turns just that
-// route off. Every other write stays available, and POST /api/reset
-// still restores the sample. Local runs never set the variable.
-const app = new Hono<{ Variables: { importDisabled?: boolean } }>()
+// routes off: import, and reset (one tap would restore the sample
+// for every visitor of that isolate). Every other write stays
+// available. Local runs never set the variable.
+const app = new Hono<{ Variables: { demoMode?: boolean } }>()
 
 const initialParts = parts.map((p) => ({ ...p }))
 const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
@@ -33,7 +34,7 @@ app.get('/api/parts', (c) => {
           `${p.location}-${p.level}-${p.bin}`.toLowerCase().includes(q),
       )
     : parts
-  return c.json({ statuses: STATUSES, parts: rows.map(view), importDisabled: !!c.get('importDisabled') })
+  return c.json({ statuses: STATUSES, parts: rows.map(view), demoMode: !!c.get('demoMode') })
 })
 
 app.get('/api/parts/:code', (c) => {
@@ -43,9 +44,16 @@ app.get('/api/parts/:code', (c) => {
 })
 
 // One tap advances the status by one step. At the last status it stays.
-app.post('/api/parts/:code/advance', (c) => {
+// A caller that saw a status can send it as expectedStatus: if the part
+// has moved since (a double tap, a second client), the request answers
+// 409 with the current row instead of advancing a second step.
+app.post('/api/parts/:code/advance', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
+  const body = (await c.req.json().catch(() => ({}))) as { expectedStatus?: unknown }
+  if (body.expectedStatus !== undefined && Number(body.expectedStatus) !== p.status) {
+    return c.json({ error: 'status changed', ...view(p) }, 409)
+  }
   if (p.status < STATUSES.length - 1) p.status += 1
   return c.json(view(p))
 })
@@ -63,7 +71,12 @@ app.post('/api/parts/:code/qty', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
   // The request body is untyped JSON; only the fields read are named.
-  const body = (await c.req.json().catch(() => ({}))) as { delta?: unknown }
+  const body = (await c.req.json().catch(() => ({}))) as { delta?: unknown; expectedQty?: unknown }
+  // Same guard as advance: a stale view of the stock answers 409
+  // instead of applying the delta twice.
+  if (body.expectedQty !== undefined && Number(body.expectedQty) !== p.qty) {
+    return c.json({ error: 'qty changed', ...view(p) }, 409)
+  }
   p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
   return c.json(view(p))
 })
@@ -85,6 +98,7 @@ app.post('/api/parts/:code/location', async (c) => {
 // Put the fictional sample back to its first state. Needed whichever
 // storage is chosen: advancing is one-way, so a demo needs a way back.
 app.post('/api/reset', (c) => {
+  if (c.get('demoMode')) return c.json({ error: 'reset is disabled on the public demo' }, 403)
   // Back to the first state means the whole shelf: status, stock,
   // placement, and the sample rows themselves after an import.
   parts.splice(0, parts.length, ...initialParts.map((p) => ({ ...p })))
@@ -136,7 +150,7 @@ interface ImportRow {
 }
 
 app.post('/api/import', async (c) => {
-  if (c.get('importDisabled')) return c.json({ error: 'import is disabled on the public demo' }, 403)
+  if (c.get('demoMode')) return c.json({ error: 'import is disabled on the public demo' }, 403)
   const body = (await c.req.json().catch(() => null)) as { parts?: ImportRow[] } | null
   const rows = Array.isArray(body?.parts) ? body.parts : null
   if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)

@@ -44,7 +44,7 @@ Issue や Pull Request などの対応は**できる範囲で**行います。
 - **検索と状態の流れ** — コードや名前で探し、受入待ち → 検品中 → 棚入れ済み → 出庫可 へ進めます（押し間違い用に1つ戻すのもあります）。
 - **カードと表** — 同じ棚の2つの顔。表は並べ替えができ、選んだ分をまとめて進めたり書き出したりできます。
 - **棚の立面図** — 棚を正面から段ごとに。チップを選ぶと、その部品のドロワーが開きます。
-- **系譜マップ** — BOM の家族全体を小さな木で（keifu 一家の形）。
+- **系譜マップ** — BOM の家族全体を小さな木で（[keifu](https://github.com/taisukey/keifu) 一家の形）。
 - **読み込みと書き出し** — JSON / CSV / XLSX の両方向。棚を入れ替える前に、差分の確認が出ます。
 - **AI から引けます** — 読み取り専用の MCP サーバが、画面と同じ見本データを直接読んで答えます。
 - **操作履歴** — 事実として残し、表示中の言語で描き直します。
@@ -62,7 +62,7 @@ Issue や Pull Request などの対応は**できる範囲で**行います。
 | テスト | Node 標準のテストランナー、[Playwright](https://playwright.dev/) |
 | データ | メモリの中だけ（意図して）。部品はすべて架空の見本 |
 
-**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。`npm audit` の結果は脆弱性 0 件で、依存の全リストは SBOM（CycloneDX 形式、このリポジトリの `sbom.json`）として同梱しています。
+**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約137 KB（gzip で約49 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。`npm audit` の結果は脆弱性 0 件で、依存の全リストは SBOM（CycloneDX 形式、このリポジトリの `sbom.json`）として同梱しています。
 
 ## 手元で動かす
 
@@ -95,7 +95,7 @@ compactshelf/
 │   ├── worker.ts   Cloudflare Workers 用の入口（同じ API）
 │   ├── data.ts     作り話の部品と子部品の表
 │   └── mcp.ts      読み取り専用の MCP サーバ（stdio）
-├── test/           API とフロントのテスト、ブラウザの通し21本
+├── test/           API・フロント・MCP・デモモードのテストと、ブラウザの通し
 ├── samples/        読み込みの見本（CSV / JSON）
 └── docs/           ブランド、設計判断、スクリーンショット
 ```
@@ -109,8 +109,8 @@ compactshelf/
 | `npm start` | API と組み立て済みの画面を開く |
 | `npm run dev` | Vite の開発サーバ（横で `npm run api`） |
 | `npm run build` | 画面を `dist/` へ組み立てる |
-| `npm test` | API とフロントのテスト（20件） |
-| `npm run test:ui` | ブラウザの通し（21本、Playwright） |
+| `npm test` | API・フロント・MCP・デモモードのテスト |
+| `npm run test:ui` | ブラウザの通し（Playwright） |
 | `npm run typecheck` | 画面とサーバの型検査 |
 | `npm run mcp` | 読み取り専用の MCP サーバを起動 |
 
@@ -139,7 +139,7 @@ CI は push のたびに、型検査、テスト、ブラウザの通し、ビ�
 npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 ```
 
-「SEN-CO2 はどこにあって、状態は？」と聞けば、画面と同じ見本データを直接読んで答えます。変更はできません。
+「SEN-CO2 はどこにあって、状態は？」と聞けば、画面と同じ見本データを直接読んで答えます。変更はできません（書き込みの道具自体がありません）。読むのはこのリポジトリの見本データなので、動いている棚での変更は伝わりません。棚を再起動すれば、どちらも見本から始まります。
 
 MCP のクライアントからつなぐ設定は、このリポジトリの `.mcp.json` にあります：
 

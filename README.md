@@ -45,7 +45,7 @@ Issues and pull requests are handled on a **best-effort** basis.
 - **Search and a status flow** — find a part by code or name, then move it through waiting → inspecting → shelved → ready (and one step back for mis-taps).
 - **Cards and a table** — the same shelf two ways. The table sorts, and advances or exports a selection in bulk.
 - **Rack elevation** — every shelf face-on, level by level; a chip opens that part's drawer.
-- **Lineage map** — the whole BOM family as a small tree, in the keifu family's shape.
+- **Lineage map** — the whole BOM family as a small tree, in the [keifu](https://github.com/taisukey/keifu) family's shape.
 - **Import and export** — JSON / CSV / XLSX both ways, with a diff confirmation before the shelf is replaced.
 - **Ask it with an AI** — a read-only MCP server reads the same sample data the screen uses.
 - **Operation history** — kept as facts and re-rendered in the current display language.
@@ -64,8 +64,8 @@ Issues and pull requests are handled on a **best-effort** basis.
 | Data | In memory, on purpose — fictional sample parts |
 
 **Small on purpose:** 3 runtime dependencies (Vue, Hono,
-@hono/node-server). The built screen is about 134 KB of JavaScript
-(48 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
+@hono/node-server). The built screen is about 137 KB of JavaScript
+(49 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
 runner — no test framework dependency. `npm audit` reports 0
 vulnerabilities, and the full dependency list ships as an SBOM
 (CycloneDX, `sbom.json` in this repository).
@@ -104,7 +104,7 @@ compactshelf/
 │   ├── worker.ts   Cloudflare Workers entry (same API)
 │   ├── data.ts     the fictional mock parts and BOM
 │   └── mcp.ts      read-only MCP server (stdio)
-├── test/           API + front tests, 21 browser golden paths
+├── test/           API, front, MCP and demo-mode tests, plus browser golden paths
 ├── samples/        small import samples (CSV / JSON)
 └── docs/           branding, decisions, screenshots
 ```
@@ -119,8 +119,8 @@ replaced, so the diff confirmation can be tried safely.
 | `npm start` | Serve the API and the built screen |
 | `npm run dev` | Vite dev server (with `npm run api` beside it) |
 | `npm run build` | Build the screen into `dist/` |
-| `npm test` | API and front-end logic tests (20) |
-| `npm run test:ui` | Browser golden paths (21, Playwright) |
+| `npm test` | API, front-end logic, MCP and demo-mode tests |
+| `npm run test:ui` | Browser golden paths (Playwright) |
 | `npm run typecheck` | Type-check the screen and the server |
 | `npm run mcp` | Start the read-only MCP server |
 
@@ -152,7 +152,10 @@ npm run mcp   # stdio server: list_parts, search_parts, get_part, get_bom
 ```
 
 Ask it "where is SEN-CO2 and what is its status?" and it answers from
-the same sample data the screen uses, directly. It cannot change anything.
+the same sample data the screen uses, directly. It cannot change
+anything: the server has no write tools at all. It reads the sample
+data in this repository, so changes made on a running shelf are not
+shared with it — restart the shelf and both start from the sample.
 
 To connect an MCP client, this repository carries `.mcp.json`:
 

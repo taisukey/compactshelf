@@ -6,17 +6,18 @@
 // is stated in the README.
 //
 // The deployed shelf is the public demo, so this entry wraps the app
-// and marks requests importDisabled: POST /api/import (the one route
-// that replaces the whole shelf with a visitor's file) answers 403,
-// and the parts payload carries the flag so the screen can say why
-// the import button is a note instead. Everything else stays usable.
+// and marks requests demoMode: POST /api/import (the one route that
+// replaces the whole shelf with a visitor's file) and POST /api/reset
+// answer 403, and the parts payload carries the flag so the screen
+// can say why those two are notes instead of buttons. Everything
+// else stays usable.
 
 import { Hono } from 'hono'
 import app from './app.ts'
 
-const demo = new Hono<{ Variables: { importDisabled?: boolean } }>()
+const demo = new Hono<{ Variables: { demoMode?: boolean } }>()
 demo.use('*', async (c, next) => {
-  c.set('importDisabled', true)
+  c.set('demoMode', true)
   await next()
 })
 demo.route('/', app)

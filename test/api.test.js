@@ -155,3 +155,19 @@ test('BOM survives a partial import instead of failing', async () => {
   await post('/api/reset')
   assert.equal((await get('/api/parts')).body.parts.length, 12)
 })
+
+test('advance and qty honour expectations: a stale view answers 409 and changes nothing', async () => {
+  await post('/api/reset')
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  const before = (await get('/api/parts/ANT-240')).body
+  const stale = await postJson('/api/parts/ANT-240/advance', { expectedStatus: (before.status + 1) % 4 })
+  assert.equal(stale.status, 409)
+  assert.equal(stale.body.status, before.status)
+  const ok = await postJson('/api/parts/ANT-240/advance', { expectedStatus: before.status })
+  assert.equal(ok.status, 200)
+  assert.equal(ok.body.status, before.status + 1)
+  const qtyStale = await postJson('/api/parts/ANT-240/qty', { delta: 5, expectedQty: before.qty + 9 })
+  assert.equal(qtyStale.status, 409)
+  assert.equal((await get('/api/parts/ANT-240')).body.qty, before.qty)
+  await post('/api/reset')
+})
