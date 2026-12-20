@@ -492,7 +492,7 @@ function applyAppearance() {
 }
 const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
 const lightbox = ref<Part | null>(null)
-const pendingImport = ref<{ rows: Record<string, unknown>[]; added: number; removed: number; changed: number } | null>(null)
+const pendingImport = ref<{ rows: Record<string, unknown>[]; relations?: unknown; added: number; removed: number; changed: number } | null>(null)
 const histPrefs = ref((() => { const v = storedJson<{ keep?: unknown; show?: unknown }>('compactshelf-history-prefs', {}); return { keep: typeof v?.keep === 'number' && Number.isFinite(v.keep) ? v.keep : 20, show: typeof v?.show === 'number' && Number.isFinite(v.show) ? v.show : 6 } })())
 const historyLog = ref<HistoryEntry[]>((() => { const v = storedJson<HistoryEntry[]>('compactshelf-history', []); return Array.isArray(v) ? v : [] })())
 function historyTime(at: string | undefined) {
@@ -637,7 +637,11 @@ function saveAccount() {
 function exportParts(kind: string) {
   logHistory({ kind: 'exported', fmt: kind.toUpperCase() })
   const rows = parts.value
-  if (kind === 'json') download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows }, null, 2)], { type: 'application/json' }))
+  if (kind === 'json') {
+    const codes = new Set(rows.map((r) => r.code))
+    const relations = edges.value.filter((e) => codes.has(e.parent) && codes.has(e.child))
+    download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows, relations }, null, 2)], { type: 'application/json' }))
+  }
   else if (kind === 'csv') download('compactshelf-parts.csv', new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }))
   else download('compactshelf-parts.xlsx', toXlsx(rows))
 }
@@ -654,16 +658,18 @@ async function takeImportFile(file: File) {
   pendingImport.value = null
   try {
     let rows: Record<string, unknown>[]
+    let relations: unknown
     if (file.name.endsWith('.json')) {
       const data = JSON.parse(await file.text())
       rows = Array.isArray(data) ? data : data.parts
+      if (!Array.isArray(data)) relations = data.relations
     } else if (file.name.endsWith('.csv')) rows = parseCsv(await file.text())
     else if (file.name.endsWith('.xlsx')) rows = await parseXlsx(file)
     else throw new Error('unknown type')
     const before = new Map(parts.value.map((part) => [part.code, JSON.stringify(part)]))
     const after = new Map(rows.map((r) => [String(r.code), r]))
     pendingImport.value = {
-      rows,
+      rows, relations,
       added: [...after.keys()].filter((c) => !before.has(c)).length,
       removed: [...before.keys()].filter((c) => !after.has(c)).length,
       changed: [...after.entries()].filter(([c, r]) => before.has(c) && Number(r.status ?? 0) !== parts.value.find((part) => part.code === c)?.status).length,
@@ -730,7 +736,7 @@ async function applyImport() {
   const pending = pendingImport.value
   if (!pending) { error.value = t.value.importFailed; return }
   try {
-    const res = await api<{ count: number }>('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: pending.rows }) })
+    const res = await api<{ count: number }>('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: pending.rows, ...(pending.relations !== undefined ? { relations: pending.relations } : {}) }) })
     pendingImport.value = null
     statusFilter.value = null
     await load()
@@ -741,7 +747,7 @@ async function applyImport() {
     // api() enriches its errors with the server's error name and code.
     const err = e as { serverError?: string; code?: string }
     if (err.serverError === 'duplicate code') error.value = t.value.importDup(err.code as string)
-    else if (['bad status', 'bad qty', 'bad level', 'bad bin', 'bad name'].includes(err.serverError as string)) error.value = t.value.importBad(err.code as string)
+    else if (['bad status', 'bad qty', 'bad level', 'bad bin', 'bad name', 'bad relation'].includes(err.serverError as string)) error.value = t.value.importBad(err.code as string)
     else error.value = t.value.importFailed
   }
 }

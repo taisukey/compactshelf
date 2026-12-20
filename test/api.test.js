@@ -166,7 +166,8 @@ test('advance and qty honour expectations: a stale view answers 409 and changes 
   const before = (await get('/api/parts/ANT-240')).body
   const stale = await postJson('/api/parts/ANT-240/advance', { expectedStatus: (before.status + 1) % 4 })
   assert.equal(stale.status, 409)
-  assert.equal(stale.body.status, before.status)
+  assert.equal(stale.body.part.status, before.status)
+  assert.equal(stale.body.code, 'ANT-240')
   const ok = await postJson('/api/parts/ANT-240/advance', { expectedStatus: before.status })
   assert.equal(ok.status, 200)
   assert.equal(ok.body.status, before.status + 1)
@@ -285,4 +286,31 @@ test('location reads integers the import way, not with Number()', async () => {
   assert.equal(await loc({ level: [2], bin: 1, height: 'mid' }), 400)
   assert.equal(await loc({ level: '2', bin: '1', height: 'mid' }), 200)
   await post('/api/reset')
+})
+
+test('import can replace the BOM relations; without them they stay', async () => {
+  await post('/api/reset')
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  const rows = [{ code: 'P-1', name: 'Parent' }, { code: 'C-1', name: 'Child' }]
+  const withRel = await postJson('/api/import', { parts: rows, relations: [{ parent: 'P-1', child: 'C-1', qty: 3 }] })
+  assert.equal(withRel.status, 200)
+  let rel = await get('/api/relations')
+  assert.deepEqual(rel.body.edges, [{ parent: 'P-1', child: 'C-1', qty: 3 }])
+  const bomRes = await get('/api/bom/P-1')
+  assert.equal(bomRes.body.children[0].qtyPerParent, 3)
+  // A dangling end is refused, naming the parent.
+  const bad = await postJson('/api/import', { parts: rows, relations: [{ parent: 'P-1', child: 'GHOST', qty: 1 }] })
+  assert.equal(bad.status, 400)
+  assert.equal(bad.body.error, 'bad relation')
+  // No relations key: the parts are replaced, the relations stay.
+  await postJson('/api/import', { parts: rows })
+  rel = await get('/api/relations')
+  assert.equal(rel.body.edges.length, 1)
+  // An empty relations array clears them.
+  await postJson('/api/import', { parts: rows, relations: [] })
+  rel = await get('/api/relations')
+  assert.equal(rel.body.edges.length, 0)
+  await post('/api/reset')
+  rel = await get('/api/relations')
+  assert.equal(rel.body.edges.length, 10) // the sample's relations are back
 })

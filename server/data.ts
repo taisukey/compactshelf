@@ -58,3 +58,19 @@ export const bom: Record<string, BomChild[]> = {
     { code: 'LED-003', qty: 1 },
   ],
 }
+
+// A shelf is the parts plus their BOM relations, held together so
+// an import can replace both and a reset can restore both. The
+// sample above is the initial value; makeShelf hands out a deep
+// copy an entry point can own and mutate.
+export interface Shelf {
+  parts: Part[]
+  bom: Record<string, BomChild[]>
+}
+
+export function makeShelf(): Shelf {
+  return {
+    parts: parts.map((p) => ({ ...p })),
+    bom: Object.fromEntries(Object.entries(bom).map(([k, rows]) => [k, rows.map((r) => ({ ...r }))])),
+  }
+}

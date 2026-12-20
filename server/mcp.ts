@@ -5,7 +5,7 @@
 // sample data in this repository, as a local copy.
 
 import { createInterface } from 'node:readline'
-import { parts } from './data.ts'
+import { makeShelf } from './data.ts'
 import { handleMcpMessage } from './mcp-core.ts'
 
 process.stdout.on('error', () => process.exit(0))
@@ -14,6 +14,6 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (!line.trim()) return
   let msg
   try { msg = JSON.parse(line) } catch { return }
-  const res = handleMcpMessage(parts, msg)
+  const res = handleMcpMessage(makeShelf(), msg)
   if (res) send(res)
 })

@@ -1,7 +1,7 @@
 // compactshelf API (Hono).
 //
 // buildApp(shelf, opts) registers every route against one in-memory
-// shelf array. server/index.ts runs it on Node with the sample data;
+// shelf (its parts plus their BOM relations). server/index.ts runs it on Node with the sample data;
 // server/worker.ts runs it inside a Durable Object, so the deployed
 // demo has exactly one shelf that the screen and the MCP endpoint
 // share. State is in memory on purpose — this is a work sample with
@@ -17,17 +17,21 @@
 
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { parts, bom, STATUSES, type Part } from './data.ts'
+import { STATUSES, type Part, type Shelf, type BomChild } from './data.ts'
 import { handleMcpMessage, searchParts, view } from './mcp-core.ts'
 
 const MAX_QTY = 9999
 
-export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
+export function buildApp(shelf: Shelf, opts: { demo?: boolean } = {}) {
   const demo = !!opts.demo
   const app = new Hono()
 
-  const initialParts = shelf.map((p) => ({ ...p }))
-  const find = (code: string) => shelf.find((p) => p.code === code)
+  const shelfParts = shelf.parts
+  const copyBom = (b: Record<string, BomChild[]>) =>
+    Object.fromEntries(Object.entries(b).map(([k, rs]) => [k, rs.map((r) => ({ ...r }))]))
+  const initialParts = shelfParts.map((p) => ({ ...p }))
+  const initialBom = copyBom(shelf.bom)
+  const find = (code: string) => shelfParts.find((p) => p.code === code)
 
   // An expectation, when present, must be a plain integer; null and
   // friends are a bad request, not a quiet mismatch. In demo mode
@@ -76,9 +80,14 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     return c.json({ statuses: STATUSES, parts: rows.map(view), demoMode: demo })
   })
 
+  // The error contract, one envelope for every route: { error } is
+  // always present; a route about one row adds code (the part it
+  // names); a conflict about that row's current state (409, and the
+  // qty ceiling) adds part, the row as it stands, so the caller can
+  // resync from the response itself.
   app.get('/api/parts/:code', (c) => {
     const p = find(c.req.param('code'))
-    if (!p) return c.json({ error: 'not found' }, 404)
+    if (!p) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     return c.json(view(p))
   })
 
@@ -94,9 +103,9 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     const exp = expectation(body, 'expectedStatus')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
-    if (!p) return c.json({ error: 'not found' }, 404)
+    if (!p) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     if (exp.value !== undefined && exp.value !== p.status) {
-      return c.json({ error: 'status changed', ...view(p) }, 409)
+      return c.json({ error: 'status changed', code: p.code, part: view(p) }, 409)
     }
     if (p.status < STATUSES.length - 1) p.status += 1
     return c.json(view(p))
@@ -111,9 +120,9 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     const exp = expectation(body, 'expectedStatus')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
-    if (!p) return c.json({ error: 'not found' }, 404)
+    if (!p) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     if (exp.value !== undefined && exp.value !== p.status) {
-      return c.json({ error: 'status changed', ...view(p) }, 409)
+      return c.json({ error: 'status changed', code: p.code, part: view(p) }, 409)
     }
     if (p.status > 0) p.status -= 1
     return c.json(view(p))
@@ -125,21 +134,21 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     const exp = expectation(body, 'expectedQty')
     if (exp.error) return c.json({ error: exp.error }, 400)
     const p = find(c.req.param('code'))
-    if (!p) return c.json({ error: 'not found' }, 404)
+    if (!p) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     // Same guard as advance: a stale view of the stock answers 409
     // instead of applying the delta twice.
     if (exp.value !== undefined && exp.value !== p.qty) {
-      return c.json({ error: 'qty changed', ...view(p) }, 409)
+      return c.json({ error: 'qty changed', code: p.code, part: view(p) }, 409)
     }
     // Stock moves in whole pieces: a non-integer delta is a bad
     // request. The floor clamps at 0 (a minus stepper at zero is a
     // no-op); the ceiling refuses, so a large add is never silently
     // half-applied.
     if (typeof body.delta !== 'number' || !Number.isInteger(body.delta)) {
-      return c.json({ error: 'bad qty', ...view(p) }, 400)
+      return c.json({ error: 'bad qty', code: p.code, part: view(p) }, 400)
     }
     const next = p.qty + body.delta
-    if (next > MAX_QTY) return c.json({ error: 'bad qty', ...view(p) }, 400)
+    if (next > MAX_QTY) return c.json({ error: 'bad qty', code: p.code, part: view(p) }, 400)
     p.qty = Math.max(0, next)
     return c.json(view(p))
   })
@@ -150,13 +159,13 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     const body = await jsonBody(c)
     if (!body) return c.json({ error: 'bad body' }, 400)
     const p = find(c.req.param('code'))
-    if (!p) return c.json({ error: 'not found' }, 404)
+    if (!p) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     // The same integer rule as import (intField): Number() would
     // accept true, "2.0" and [2] here while import refuses them.
     const level = intField(body.level), bin = intField(body.bin)
-    if (level === undefined || level === null || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
-    if (bin === undefined || bin === null || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
-    if (body.height !== 'low' && body.height !== 'mid' && body.height !== 'high') return c.json({ error: 'bad height' }, 400)
+    if (level === undefined || level === null || level < 1 || level > 9) return c.json({ error: 'bad level', code: p.code }, 400)
+    if (bin === undefined || bin === null || bin < 1 || bin > 9) return c.json({ error: 'bad bin', code: p.code }, 400)
+    if (body.height !== 'low' && body.height !== 'mid' && body.height !== 'high') return c.json({ error: 'bad height', code: p.code }, 400)
     p.level = level; p.bin = bin; p.height = body.height
     return c.json(view(p))
   })
@@ -168,19 +177,22 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   app.post('/api/reset', (c) => {
     if (demo) return c.json({ error: 'reset is disabled on the public demo' }, 403)
     // Back to the first state means the whole shelf: status, stock,
-    // placement, and the sample rows themselves after an import.
-    shelf.splice(0, shelf.length, ...initialParts.map((p) => ({ ...p })))
+    // placement, the sample rows themselves after an import, and
+    // the relations that came with them.
+    shelfParts.splice(0, shelfParts.length, ...initialParts.map((p) => ({ ...p })))
+    for (const k of Object.keys(shelf.bom)) delete shelf.bom[k]
+    Object.assign(shelf.bom, copyBom(initialBom))
     return c.json({ ok: true })
   })
 
   // BOM, one level: the parent plus its direct children.
   app.get('/api/bom/:code', (c) => {
     const parent = find(c.req.param('code'))
-    if (!parent) return c.json({ error: 'not found' }, 404)
+    if (!parent) return c.json({ error: 'not found', code: c.req.param('code') }, 404)
     // hasOwn, not a plain lookup: a code like "constructor" is a
     // legal import, and bom[code] would find Object.prototype's
     // members instead of an empty child list.
-    const children = (Object.hasOwn(bom, parent.code) ? bom[parent.code] : [])
+    const children = (Object.hasOwn(shelf.bom, parent.code) ? shelf.bom[parent.code] : [])
       .flatMap((row) => {
         const child = find(row.code)
         return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
@@ -193,8 +205,8 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
     // Edges only count while both ends are on the current shelf. After
     // an import replaces the shelf, stale edges must not outlive
     // their parts.
-    const codes = new Set(shelf.map((p) => p.code))
-    const edges = Object.entries(bom).flatMap(([parent, rows]) =>
+    const codes = new Set(shelfParts.map((p) => p.code))
+    const edges = Object.entries(shelf.bom).flatMap(([parent, rows]) =>
       rows.filter((row) => codes.has(parent) && codes.has(row.code))
         .map((row) => ({ parent, child: row.code, qty: row.qty })))
     return c.json({ edges })
@@ -273,7 +285,36 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
         noteIt: String(r.noteIt || r.note || ''),
       })
     }
-    shelf.splice(0, shelf.length, ...clean)
+    // Relations are data too: when the payload carries a relations
+    // array, it replaces the shelf's relations wholesale (an empty
+    // array clears them). When it carries none, the relations stay
+    // as they are — a CSV has no way to express them, and dropping
+    // them silently would be the reshaping this route refuses
+    // elsewhere. Both ends must be rows of this import, qty is a
+    // whole number of pieces, and a pair may appear once.
+    let nextBom: Record<string, BomChild[]> | null = null
+    const rawRelations = (body as { relations?: unknown }).relations
+    if (rawRelations !== undefined) {
+      if (!Array.isArray(rawRelations) || rawRelations.length > 500)
+        return c.json({ error: 'bad relations' }, 400)
+      nextBom = {}
+      const pairs = new Set<string>()
+      for (const e of rawRelations as { parent?: unknown; child?: unknown; qty?: unknown }[]) {
+        const parent = typeof e?.parent === 'string' ? e.parent : ''
+        const child = typeof e?.child === 'string' ? e.child : ''
+        if (!seen.has(parent) || !seen.has(child) || parent === child || !intIn(e?.qty, 1, MAX_QTY))
+          return c.json({ error: 'bad relation', code: parent || child }, 400)
+        const key = parent + ' ' + child
+        if (pairs.has(key)) return c.json({ error: 'bad relation', code: parent }, 400)
+        pairs.add(key)
+        ;(nextBom[parent] ||= []).push({ code: child, qty: intField(e.qty) as number })
+      }
+    }
+    shelfParts.splice(0, shelfParts.length, ...clean)
+    if (nextBom) {
+      for (const k of Object.keys(shelf.bom)) delete shelf.bom[k]
+      Object.assign(shelf.bom, nextBom)
+    }
     return c.json({ ok: true, count: clean.length })
   })
 

@@ -150,9 +150,14 @@ on every push.
 | `POST /api/parts/:code/location` | Set the placement: level, bin and height |
 | `GET /api/bom/:code` | Parent and its direct children |
 | `GET /api/relations` | Every BOM edge, flat (keifu-family shape) |
-| `POST /api/import` | Replace the shelf with posted rows (JSON) |
+| `POST /api/import` | Replace the shelf with posted rows (JSON); an optional `relations` array replaces the BOM relations |
 | `POST /api/reset` | Put the sample back to its first state |
 | `POST /mcp` | The read-only MCP tools over HTTP (same shelf) |
+
+Every error is one envelope: `{ error }`, plus `code` when the
+error names a part, plus `part` (the row as it stands) when the
+caller's view of that row was stale — the 409 answers and the qty
+ceiling — so a client can resync from the response itself.
 
 ## Ask it with an AI (MCP)
 
@@ -225,11 +230,12 @@ itself: 30 minutes after the last change, the object quietly puts
 the seed shelf back, so a shelf a visitor rearranged does not stay
 rearranged. A local server resets when it restarts.
 
-BOM relations live in `server/data.ts` with the sample data.
-Import and export carry part rows only, so a shelf you import has
-no parent/child relations of its own — the lineage map and the BOM
-endpoints answer for the sample's two assemblies. Relations are
-code, not data, in this sample.
+The sample's BOM relations start in `server/data.ts`, and they
+are data: a JSON import may carry a `relations` array
+(`{parent, child, qty}`) that replaces them, and the JSON export
+includes them, so a shelf keeps its family through a round trip.
+CSV and XLSX carry part rows only; an import without a `relations`
+key leaves the relations as they are.
 
 There is no authentication; the write endpoints are open so anyone
 can try the sample. Two exceptions on the public demo: import (the

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildApp } from '../server/app.ts'
-import { parts } from '../server/data.ts'
+import { makeShelf } from '../server/data.ts'
 
-const shelf = parts.map((p) => ({ ...p }))
+const shelf = makeShelf()
 const app = buildApp(shelf)
 const rpc = async (method, params) => {
   const res = await app.request('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })

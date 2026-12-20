@@ -14,7 +14,7 @@
 // screen can say why those two are notes instead of buttons.
 
 import { buildApp } from './app.ts'
-import { parts as sampleParts, type Part } from './data.ts'
+import { makeShelf } from './data.ts'
 
 interface ShelfStub {
   fetch(request: Request): Promise<Response>
@@ -37,8 +37,7 @@ export interface DOState {
 }
 
 function buildDemoApp() {
-  const shelf: Part[] = sampleParts.map((p) => ({ ...p }))
-  return buildApp(shelf, { demo: true })
+  return buildApp(makeShelf(), { demo: true })
 }
 
 export class ShelfDO {

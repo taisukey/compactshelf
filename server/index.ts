@@ -7,12 +7,12 @@ import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import app from './local-app.ts'
 import { buildApp } from './app.ts'
-import { parts } from './data.ts'
+import { makeShelf } from './data.ts'
 
 // Set COMPACTSHELF_DEMO=1 to mirror the public demo (import and
 // reset off, expectations required): the same routes, built with
 // the demo argument over its own copy of the sample.
-const demo = buildApp(parts.map((p) => ({ ...p })), { demo: true })
+const demo = buildApp(makeShelf(), { demo: true })
 
 const root = new Hono()
 // This entry is a local tool, and browsers can be made to talk to

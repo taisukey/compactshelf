@@ -5,7 +5,7 @@
 // shared shelf, so the screen and the AI see the same state).
 // Reading only, on purpose: there are no write tools at all.
 
-import { bom, STATUSES, type Part } from './data.ts'
+import { STATUSES, type Part, type Shelf } from './data.ts'
 
 const STATUS_EN = ['Awaiting intake', 'Inspecting', 'Shelved', 'Ready to ship']
 
@@ -14,10 +14,10 @@ export const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status], statu
 // The one search predicate, shared by the HTTP API and search_parts:
 // code, names in three languages, location, and the composite
 // zone-level-bin form.
-export function searchParts(shelf: Part[], q: string) {
+export function searchParts(shelf: Shelf, q: string) {
   const needle = q.trim().toLowerCase()
-  if (!needle) return shelf
-  return shelf.filter(
+  if (!needle) return shelf.parts
+  return shelf.parts.filter(
     (p) =>
       p.code.toLowerCase().includes(needle) ||
       p.name.toLowerCase().includes(needle) ||
@@ -38,23 +38,23 @@ export const TOOLS = [
 
 // Tool arguments arrive as untyped JSON from the client; the fields
 // each tool reads are picked off as unknown and coerced at the use site.
-export function callTool(shelf: Part[], name: string, args: Record<string, unknown> = {}) {
-  if (name === 'list_parts') return shelf.map(view)
+export function callTool(shelf: Shelf, name: string, args: Record<string, unknown> = {}) {
+  if (name === 'list_parts') return shelf.parts.map(view)
   if (name === 'search_parts') {
     return searchParts(shelf, String(args.q || '')).map(view)
   }
   if (name === 'get_part') {
-    const p = shelf.find((x) => x.code === args.code)
+    const p = shelf.parts.find((x) => x.code === args.code)
     if (!p) throw new Error(`not found: ${args.code}`)
     return view(p)
   }
   if (name === 'get_bom') {
-    const parent = shelf.find((x) => x.code === args.code)
+    const parent = shelf.parts.find((x) => x.code === args.code)
     if (!parent) throw new Error(`not found: ${args.code}`)
     return {
       parent: view(parent),
-      children: (Object.hasOwn(bom, parent.code) ? bom[parent.code] : []).flatMap((row) => {
-        const child = shelf.find((x) => x.code === row.code)
+      children: (Object.hasOwn(shelf.bom, parent.code) ? shelf.bom[parent.code] : []).flatMap((row) => {
+        const child = shelf.parts.find((x) => x.code === row.code)
         return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
       }),
     }
@@ -73,7 +73,7 @@ interface McpMessage {
 // the Streamable HTTP transport allows.
 const SUPPORTED_PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18']
 
-export function handleMcpMessage(shelf: Part[], msg: McpMessage) {
+export function handleMcpMessage(shelf: Shelf, msg: McpMessage) {
   const { id, method, params } = msg
   if (id === undefined) return null // notification
   if (method === 'initialize') {
