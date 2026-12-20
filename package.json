@@ -15,7 +15,7 @@
     "build": "vite build",
     "dev": "vite",
     "start": "node server/index.ts",
-    "test": "node --test test/api.test.js test/front.test.js test/mcp.test.js test/demo-import.test.js test/mcp-http.test.js",
+    "test": "node --test test/api.test.js test/front.test.js test/mcp.test.js test/demo-import.test.js test/mcp-http.test.js test/local-entry.test.js",
     "mcp": "node server/mcp.ts",
     "test:ui": "node --test test/e2e.test.js",
     "typecheck": "vue-tsc --noEmit"
