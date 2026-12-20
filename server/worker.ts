@@ -93,9 +93,15 @@ export default {
       // Per-visitor rate limit at the door, before the object wakes:
       // one heavy visitor spends their own budget, not everyone's.
       if (env.RATE) {
-        const key = request.headers.get('CF-Connecting-IP') || 'unknown'
-        const { success } = await env.RATE.limit({ key })
-        if (!success) return Response.json({ error: 'rate limited' }, { status: 429 })
+        // Keyed by the visitor address Cloudflare stamps on every
+        // request. Without the header (a local wrangler dev run)
+        // there is no address to key on: skip, rather than folding
+        // everyone into one shared 'unknown' bucket.
+        const key = request.headers.get('CF-Connecting-IP')
+        if (key) {
+          const { success } = await env.RATE.limit({ key })
+          if (!success) return Response.json({ error: 'rate limited' }, { status: 429 })
+        }
       }
       return env.SHELF.getByName('main').fetch(request)
     }
