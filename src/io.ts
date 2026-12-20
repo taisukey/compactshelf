@@ -2,10 +2,12 @@
 // No dependency: XLSX is a zip of XML, written and read here in
 // the smallest form that Excel and LibreOffice accept.
 
-export const COLUMNS = ['code', 'name', 'nameEn', 'nameIt', 'status', 'location', 'level', 'bin', 'height', 'qty', 'note']
+import type { Part } from './types.ts'
 
-export function toCsv(parts) {
-  const esc = (v) => {
+export const COLUMNS: (keyof Part)[] = ['code', 'name', 'nameEn', 'nameIt', 'status', 'location', 'level', 'bin', 'height', 'qty', 'note']
+
+export function toCsv(parts: Part[]) {
+  const esc = (v: unknown) => {
   let s = String(v ?? '')
   if (/^\s*[=+\-@]/.test(s)) s = "'" + s // spreadsheet formula injection guard
   return '"' + s.replace(/"/g, '""') + '"'
@@ -13,9 +15,9 @@ export function toCsv(parts) {
   return [COLUMNS.join(','), ...parts.map((p) => COLUMNS.map((c) => esc(p[c])).join(','))].join('\n')
 }
 
-export function parseCsv(text) {
-  const rows = []
-  let row = [], cell = '', quoted = false
+export function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = []
+  let row: string[] = [], cell = '', quoted = false
   for (let i = 0; i < text.length; i++) {
     const ch = text[i]
     if (quoted) {
@@ -43,14 +45,14 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
   return c >>> 0
 })
-function crc32(bytes) {
+function crc32(bytes: Uint8Array) {
   let c = 0xffffffff
   for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0
 }
-function zipStore(files) {
+function zipStore(files: [string, string][]) {
   const enc = new TextEncoder()
-  const chunks = [], central = []
+  const chunks: Uint8Array<ArrayBuffer>[] = [], central: Uint8Array<ArrayBuffer>[] = []
   let offset = 0
   for (const [name, text] of files) {
     const data = enc.encode(text), nameBytes = enc.encode(name), crc = crc32(data)
@@ -75,10 +77,10 @@ function zipStore(files) {
   return new Blob([...chunks, ...central, new Uint8Array(end.buffer)],
     { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
 }
-const xmlEsc = (v) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-export function toXlsx(parts) {
-  const col = (i) => String.fromCharCode(65 + i)
-  const rowXml = (values, r) => `<row r="${r}">` + values.map((v, i) =>
+const xmlEsc = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+export function toXlsx(parts: Part[]) {
+  const col = (i: number) => String.fromCharCode(65 + i)
+  const rowXml = (values: (string | number | undefined)[], r: number) => `<row r="${r}">` + values.map((v, i) =>
     typeof v === 'number'
       ? `<c r="${col(i)}${r}"><v>${v}</v></c>`
       : `<c r="${col(i)}${r}" t="inlineStr"><is><t>${xmlEsc(v)}</t></is></c>`).join('') + '</row>'
@@ -96,7 +98,7 @@ export function toXlsx(parts) {
 }
 
 // --- minimal XLSX reader (first sheet, inline/shared strings) ---
-async function unzipEntry(buf, wanted) {
+async function unzipEntry(buf: ArrayBuffer, wanted: string): Promise<string | null> {
   const view = new DataView(buf)
   for (let i = 0; i < buf.byteLength - 30; i++) {
     if (view.getUint32(i, true) !== 0x04034b50) continue
@@ -116,9 +118,9 @@ async function unzipEntry(buf, wanted) {
   }
   return null
 }
-const xmlUnesc = (s) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+const xmlUnesc = (s: string) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
   .replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&')
-export async function parseXlsx(file) {
+export async function parseXlsx(file: File): Promise<Record<string, string>[]> {
   const buf = await file.arrayBuffer()
   const sharedXml = await unzipEntry(buf, 'xl/sharedStrings.xml')
   const shared = sharedXml
@@ -130,7 +132,7 @@ export async function parseXlsx(file) {
   // Cells are placed by their r attribute: Excel writes empty cells as
   // self-closing <c r="B2"/>, and skipping those would shift every
   // value after them one column left.
-  const colIndex = (ref) => {
+  const colIndex = (ref: string | undefined) => {
     const m = /^([A-Z]+)/.exec(ref || '')
     if (!m) return -1
     let n = 0
@@ -138,7 +140,7 @@ export async function parseXlsx(file) {
     return n - 1
   }
   const rows = [...sheet.matchAll(/<row[^>]*>(.*?)<\/row>/gs)].map((m) => {
-    const cells = []
+    const cells: string[] = []
     for (const c of m[1].matchAll(/<c\s[^>]*?(?:\/>|>(.*?)<\/c>)/gs)) {
       const tag = c[0], body = c[1] || ''
       const type = /t="(\w+)"/.exec(tag)?.[1]
@@ -157,7 +159,7 @@ export async function parseXlsx(file) {
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ''])))
 }
 
-export function download(name, blob) {
+export function download(name: string, blob: Blob) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = name

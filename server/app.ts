@@ -6,13 +6,13 @@
 // fictional data, and POST /api/reset puts it back to the first state.
 
 import { Hono } from 'hono'
-import { parts, bom, STATUSES } from './data.ts'
+import { parts, bom, STATUSES, type Part } from './data.ts'
 
 const app = new Hono()
 
 const initialParts = parts.map((p) => ({ ...p }))
-const view = (p) => ({ ...p, statusLabel: STATUSES[p.status] })
-const find = (code) => parts.find((p) => p.code === code)
+const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
+const find = (code: string) => parts.find((p) => p.code === code)
 
 // Search by code or name, partial match, case-insensitive.
 app.get('/api/parts', (c) => {
@@ -54,12 +54,11 @@ app.post('/api/parts/:code/retreat', (c) => {
   return c.json(view(p))
 })
 
-// Put the fictional sample back to its first state. Needed whichever
-// storage is chosen: advancing is one-way, so a demo needs a way back.
 app.post('/api/parts/:code/qty', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
-  const body = (await c.req.json().catch(() => ({}))) as any
+  // The request body is untyped JSON; only the fields read are named.
+  const body = (await c.req.json().catch(() => ({}))) as { delta?: unknown }
   p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
   return c.json(view(p))
 })
@@ -69,15 +68,17 @@ app.post('/api/parts/:code/qty', async (c) => {
 app.post('/api/parts/:code/location', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
-  const body = (await c.req.json().catch(() => ({}))) as any
+  const body = (await c.req.json().catch(() => ({}))) as { level?: unknown; bin?: unknown; height?: unknown }
   const level = Number(body.level), bin = Number(body.bin)
   if (!Number.isInteger(level) || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
   if (!Number.isInteger(bin) || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
-  if (!['low', 'mid', 'high'].includes(body.height)) return c.json({ error: 'bad height' }, 400)
+  if (body.height !== 'low' && body.height !== 'mid' && body.height !== 'high') return c.json({ error: 'bad height' }, 400)
   p.level = level; p.bin = bin; p.height = body.height
   return c.json(view(p))
 })
 
+// Put the fictional sample back to its first state. Needed whichever
+// storage is chosen: advancing is one-way, so a demo needs a way back.
 app.post('/api/reset', (c) => {
   // Back to the first state means the whole shelf: status, stock,
   // placement, and the sample rows themselves after an import.
@@ -90,8 +91,10 @@ app.get('/api/bom/:code', (c) => {
   const parent = find(c.req.param('code'))
   if (!parent) return c.json({ error: 'not found' }, 404)
   const children = (bom[parent.code] || [])
-    .filter((row) => find(row.code))
-    .map((row) => ({ ...view(find(row.code)), qtyPerParent: row.qty }))
+    .flatMap((row) => {
+      const child = find(row.code)
+      return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
+    })
   return c.json({ parent: view(parent), children })
 })
 
@@ -109,12 +112,30 @@ app.get('/api/relations', (c) => {
 
 // Import replaces the shelf with the posted rows (sample scale only:
 // at most 200 rows, codes required, unknown fields dropped).
+// A posted row is untyped JSON; every field is validated below before
+// it is read, so the fields are named here as unknown.
+interface ImportRow {
+  code?: unknown
+  name?: unknown
+  nameEn?: unknown
+  nameIt?: unknown
+  status?: unknown
+  qty?: unknown
+  location?: unknown
+  level?: unknown
+  bin?: unknown
+  height?: unknown
+  note?: unknown
+  noteEn?: unknown
+  noteIt?: unknown
+}
+
 app.post('/api/import', async (c) => {
-  const body = (await c.req.json().catch(() => null)) as any
+  const body = (await c.req.json().catch(() => null)) as { parts?: ImportRow[] } | null
   const rows = Array.isArray(body?.parts) ? body.parts : null
   if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)
-  const seen = new Set()
-  const clean = []
+  const seen = new Set<string>()
+  const clean: Part[] = []
   for (const r of rows) {
     const code = String(r.code || '').trim()
     if (!code) return c.json({ error: 'code required' }, 400)
@@ -128,7 +149,7 @@ app.post('/api/import', async (c) => {
       return c.json({ error: 'bad qty', code }, 400)
     // Names are text: an object here would otherwise be stored as the
     // literal string "[object Object]".
-    for (const key of ['name', 'nameEn', 'nameIt']) {
+    for (const key of ['name', 'nameEn', 'nameIt'] as const) {
       if (r[key] !== undefined && typeof r[key] !== 'string')
         return c.json({ error: 'bad name', code }, 400)
     }
@@ -147,7 +168,7 @@ app.post('/api/import', async (c) => {
       location: String(r.location || '-'),
       level: Math.min(9, Math.max(1, Number(r.level) || 1)),
       bin: Math.min(9, Math.max(1, Number(r.bin) || 1)),
-      height: ['low', 'mid', 'high'].includes(r.height) ? r.height : 'mid',
+      height: r.height === 'low' || r.height === 'mid' || r.height === 'high' ? r.height : 'mid',
       qty: Number(r.qty) || 0,
       note: String(r.note || ''),
       noteEn: String(r.noteEn || r.note || ''),

@@ -9,24 +9,25 @@ const statuses = ref<string[]>([])
 const parts = ref<Part[]>([])
 const selected = ref<Part | null>(null)
 const drawerW = ref(Number(localStorage.getItem('compactshelf-drawer-w')) || 420)
-function startDrawerResize(e) {
+function startDrawerResize(e: PointerEvent) {
   e.preventDefault()
-  const move = (ev) => { drawerW.value = Math.min(760, Math.max(300, window.innerWidth - ev.clientX)) }
+  const move = (ev: PointerEvent) => { drawerW.value = Math.min(760, Math.max(300, window.innerWidth - ev.clientX)) }
   const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('compactshelf-drawer-w', String(Math.round(drawerW.value))) }
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
 }
 function resetDrawerW() { drawerW.value = 420; localStorage.removeItem('compactshelf-drawer-w') } // part card currently open
 const bomView = ref<BomView | null>(null)
 const edges = ref<Edge[]>([])
-const diveStack = ref([]) // { parent, children } when BOM is open
+const diveStack = ref<string[]>([]) // codes of the parts dived through
 const message = ref('')
 const statusFilter: Ref<string | number | null> = ref(null)
 const justAdvanced = ref('') // Partline-style sidebar filter
 const error = ref('')
 // First visit follows the browser language; a chosen language is remembered.
+type Lang = 'ja' | 'en' | 'it'
 const savedLang = localStorage.getItem('compactshelf-lang')
-const lang = ref(
-  ['ja', 'en', 'it'].includes(savedLang)
+const lang = ref<Lang>(
+  savedLang === 'ja' || savedLang === 'en' || savedLang === 'it'
     ? savedLang
     : navigator.language?.toLowerCase().startsWith('ja')
       ? 'ja'
@@ -38,8 +39,8 @@ const lang = ref(
 const STRINGS = {
   ja: {
     title: 'compactshelf — 部品の小さな棚',
-    showing: (n, counts) => `いま ${n}件を表示しています（${counts}）`,
-    count: (label, n) => `${label} ${n}件`,
+    showing: (n: number, counts: string) => `いま ${n}件を表示しています（${counts}）`,
+    count: (label: string, n: number) => `${label} ${n}件`,
     reset: '見本を最初に戻す',
     resetDone: '見本を最初の状態に戻しました', resetSure: '本当に戻しますか？もう一度押すと戻ります', clearHist: '履歴を消す', clearSure: '本当に消しますか？', histCleared: '操作履歴を消しました',
     searchHint: '例：SEN、センサー',
@@ -51,12 +52,12 @@ const STRINGS = {
     status: '状態',
     place: '置き場所',
     note: 'メモ',
-    cardAdvance: '状態を次へ進める', cardRetreat: '1つ戻す', retreated:(name, st)=>`${name} を「${st}」へ戻しました`,
+    cardAdvance: '状態を次へ進める', cardRetreat: '1つ戻す', retreated:(name: string, st: string)=>`${name} を「${st}」へ戻しました`,
     children: '子部品を見る',
     close: '閉じる',
-    bomTitle: (code) => `${code} の子部品（1段目）`,
+    bomTitle: (code: string) => `${code} の子部品（1段目）`,
     noChildren: '子部品はありません。',
-    became: (code, label) => `${code} は「${label}」になりました`,
+    became: (code: string, label: string) => `${code} は「${label}」になりました`,
     loadFailed: '読み込みに失敗しました。少し待って、もう一度お試しください。',
     footer: '部品は全て見本・架空です。', footManual: 'マニュアル', footContrib: '貢献の手引き', footSupport: 'サポート', footLicense: 'MIT ライセンス',
     statuses: ['受入待ち', '検品中', '棚入れ済み', '出庫可'],
@@ -64,17 +65,17 @@ const STRINGS = {
     stopped: '止まっているもの',
     ready: '出せるもの',
     tiles: ['部品を探す', '子部品を見る', '見本を最初に戻す'],
-    bandOk: (stopped, ready) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
+    bandOk: (stopped: number, ready: number) => `止まっているもの ${stopped}件、出せるもの ${ready}件です。`,
     storyInsp: '検品中：', storyKit: '揃っていない親：', storyJoin: '、', storySep: ' ／ ',
     exportLabel: '書き出し', importLabel: '読み込み', importFile: 'ファイルを選ぶ', account: 'ローカル設定',
-    imported: (n) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c) => `${c} の値が正しくありません。直してから読み込んでください。`,
+    imported: (n: number) => `${n}件を読み込みました`, importFailed: '読み込みに失敗しました。ファイルの形を確認してください。', importDup: (c: string) => `コードが重複しています：${c}。直してから読み込んでください。`, importBad: (c: string) => `${c} の値が正しくありません。直してから読み込んでください。`,
     name: '名前', email: 'メール', language: '言語', save: '保存', saved: '保存しました',
-    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n)=>`もっと見る（あと${n}件）`, less:'閉じる', appearance:'外観', tone:'色調', toneTico:'墨', toneNavy:'紺', toneMoss:'苔', radius:'角丸', rSharp:'角ばる', rStd:'標準', rRound:'丸い', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a,c,r)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c)=>`${c} の置き場所を変えました`,
+    accountNote: '見本のため、保存はこのブラウザの中だけです。パスワードやログインはありません。', history:'操作履歴', more:(n: number)=>`もっと見る（あと${n}件）`, less:'閉じる', appearance:'外観', tone:'色調', toneTico:'墨', toneNavy:'紺', toneMoss:'苔', radius:'角丸', rSharp:'角ばる', rStd:'標準', rRound:'丸い', histKeep:'履歴を残す件数', histShow:'最初に見せる件数', cards:'カード', table:'表', check:'点検', selected:(n: number)=>`${n}件を選択中`, bulkAdvance:'まとめて次へ進める', exportSel:'選択を書き出す', noIssue:'欠け・重複・在庫ゼロはありません', orphan:'親なし', emptyBom:'子なし', dup:'重複', zero:'在庫ゼロ', colCode:'コード', colName:'名前', colStatus:'状態', colShelf:'棚', colQty:'在庫', toDark:'暗くする', toLight:'明るくする', diff:(a: number, c: number, r: number)=>`追加 ${a}件・変更 ${c}件・削除 ${r}件。この内容で入れ替えますか？`, apply:'入れ替える', cancel:'やめる', lineage:'系譜', parent:'親', childrenShort:'子', back:'戻る', level:'段', bin:'区画', height:'高さ', hLow:'低', hMid:'中', hHigh:'高', saveLoc:'置き場所を保存', locSaved:(c: string)=>`${c} の置き場所を変えました`,
   },
   en: {
     title: 'compactshelf — a small shelf for parts',
-    showing: (n, counts) => `Showing ${n} parts (${counts})`,
-    count: (label, n) => `${label} ${n}`,
+    showing: (n: number, counts: string) => `Showing ${n} parts (${counts})`,
+    count: (label: string, n: number) => `${label} ${n}`,
     reset: 'Reset the sample',
     resetDone: 'The sample is back to its first state', resetSure: 'Sure? Press again to reset', clearHist: 'Clear history', clearSure: 'Sure? Press again', histCleared: 'History cleared',
     searchHint: 'e.g. SEN, sensor',
@@ -86,12 +87,12 @@ const STRINGS = {
     status: 'Status',
     place: 'Location',
     note: 'Note',
-    cardAdvance: 'Move the status on', cardRetreat: 'Step back', retreated:(name, st)=>`${name} back to ${st}`,
+    cardAdvance: 'Move the status on', cardRetreat: 'Step back', retreated:(name: string, st: string)=>`${name} back to ${st}`,
     children: 'See child parts',
     close: 'Close',
-    bomTitle: (code) => `Child parts of ${code} (one level)`,
+    bomTitle: (code: string) => `Child parts of ${code} (one level)`,
     noChildren: 'No child parts.',
-    became: (code, label) => `${code} is now "${label}"`,
+    became: (code: string, label: string) => `${code} is now "${label}"`,
     loadFailed: 'Loading failed. Wait a moment and try again.',
     footer: 'A work sample. All parts are fictional.', footManual: 'Manual', footContrib: 'Contributing', footSupport: 'Support', footLicense: 'MIT License',
     statuses: ['Awaiting receipt', 'Inspecting', 'Shelved', 'Ready to ship'],
@@ -99,17 +100,17 @@ const STRINGS = {
     stopped: 'Waiting',
     ready: 'Ready',
     tiles: ['Search parts', 'See child parts', 'Reset the sample'],
-    bandOk: (stopped, ready) => `${stopped} waiting, ${ready} ready to ship.`,
+    bandOk: (stopped: number, ready: number) => `${stopped} waiting, ${ready} ready to ship.`,
     storyInsp: 'Inspecting: ', storyKit: 'Kits not ready: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Export', importLabel: 'Import', importFile: 'Choose file', account: 'Local settings',
-    imported: (n) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c) => `A value in ${c} is not valid. Fix it and import again.`,
+    imported: (n: number) => `Imported ${n} parts`, importFailed: 'Import failed. Check the file shape.', importDup: (c: string) => `Duplicate code: ${c}. Fix it and import again.`, importBad: (c: string) => `A value in ${c} is not valid. Fix it and import again.`,
     name: 'Name', email: 'Email', language: 'Language', save: 'Save', saved: 'Saved',
-    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n)=>`Show ${n} more`, less:'Show less', appearance:'Appearance', tone:'Tone', toneTico:'Ink', toneNavy:'Navy', toneMoss:'Moss', radius:'Corners', rSharp:'Sharp', rStd:'Standard', rRound:'Round', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a,c,r)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c)=>`Moved ${c}`,
+    accountNote: 'Sample only: saved in this browser. No password, no login.', history:'History', more:(n: number)=>`Show ${n} more`, less:'Show less', appearance:'Appearance', tone:'Tone', toneTico:'Ink', toneNavy:'Navy', toneMoss:'Moss', radius:'Corners', rSharp:'Sharp', rStd:'Standard', rRound:'Round', histKeep:'History kept', histShow:'History shown first', cards:'Cards', table:'Table', check:'Checks', selected:(n: number)=>`${n} selected`, bulkAdvance:'Advance selected', exportSel:'Export selected', noIssue:'No orphans, duplicates or zero stock', orphan:'no parent', emptyBom:'no children', dup:'duplicate', zero:'zero stock', colCode:'Code', colName:'Name', colStatus:'Status', colShelf:'Shelf', colQty:'Qty', toDark:'Dark', toLight:'Light', diff:(a: number, c: number, r: number)=>`${a} added, ${c} changed, ${r} removed. Replace the shelf?`, apply:'Replace', cancel:'Cancel', lineage:'Lineage', parent:'Parent', childrenShort:'Children', back:'Back', level:'Level', bin:'Bin', height:'Height', hLow:'Low', hMid:'Mid', hHigh:'High', saveLoc:'Save placement', locSaved:(c: string)=>`Moved ${c}`,
   },
   it: {
     title: 'compactshelf — un piccolo scaffale per ricambi',
-    showing: (n, counts) => `${n} ricambi (${counts})`,
-    count: (label, n) => `${label} ${n}`,
+    showing: (n: number, counts: string) => `${n} ricambi (${counts})`,
+    count: (label: string, n: number) => `${label} ${n}`,
     reset: "Ripristina l'esempio",
     resetDone: "L'esempio è tornato allo stato iniziale", resetSure: "Sicuro? Premi ancora per ripristinare", clearHist: "Cancella cronologia", clearSure: "Sicuro? Premi ancora", histCleared: "Cronologia cancellata",
     searchHint: 'es. SEN, sensore',
@@ -121,12 +122,12 @@ const STRINGS = {
     status: 'Stato',
     place: 'Posizione',
     note: 'Nota',
-    cardAdvance: 'Fai avanzare lo stato', cardRetreat: 'Indietro di uno', retreated:(name, st)=>`${name} riportato a ${st}`,
+    cardAdvance: 'Fai avanzare lo stato', cardRetreat: 'Indietro di uno', retreated:(name: string, st: string)=>`${name} riportato a ${st}`,
     children: 'Vedi ricambi figli',
     close: 'Chiudi',
-    bomTitle: (code) => `Ricambi figli di ${code} (un livello)`,
+    bomTitle: (code: string) => `Ricambi figli di ${code} (un livello)`,
     noChildren: 'Nessun ricambio figlio.',
-    became: (code, label) => `${code} è ora "${label}"`,
+    became: (code: string, label: string) => `${code} è ora "${label}"`,
     loadFailed: 'Caricamento non riuscito. Attendi e riprova.',
     footer: 'Un esempio di lavoro. Tutti i ricambi sono fittizi.', footManual: 'Manuale', footContrib: 'Contribuire', footSupport: 'Supporto', footLicense: 'Licenza MIT',
     statuses: ['In attesa', 'In verifica', 'A scaffale', 'Pronto'],
@@ -134,60 +135,63 @@ const STRINGS = {
     stopped: 'In attesa',
     ready: 'Pronti',
     tiles: ['Cerca ricambi', 'Vedi ricambi figli', "Ripristina l'esempio"],
-    bandOk: (stopped, ready) => `${stopped} in attesa, ${ready} pronti.`,
+    bandOk: (stopped: number, ready: number) => `${stopped} in attesa, ${ready} pronti.`,
     storyInsp: 'In controllo: ', storyKit: 'Kit incompleti: ', storyJoin: ', ', storySep: ' / ',
     exportLabel: 'Esporta', importLabel: 'Importa', importFile: 'Scegli file', account: 'Impostazioni locali',
-    imported: (n) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
+    imported: (n: number) => `Importati ${n} ricambi`, importFailed: 'Importazione non riuscita. Controlla il file.', importDup: (c: string) => `Codice duplicato: ${c}. Correggilo e riprova.`, importBad: (c: string) => `Un valore in ${c} non è valido. Correggilo e riprova.`,
     name: 'Nome', email: 'Email', language: 'Lingua', save: 'Salva', saved: 'Salvato',
-    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n)=>`Mostra altri ${n}`, less:'Chiudi', appearance:'Aspetto', tone:'Tono', toneTico:'Inchiostro', toneNavy:'Blu', toneMoss:'Muschio', radius:'Angoli', rSharp:'Netti', rStd:'Standard', rRound:'Arrotondati', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a,c,r)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c)=>`Posizione di ${c} aggiornata`,
+    accountNote: 'Solo esempio: salvato in questo browser. Nessuna password, nessun login.', history:'Cronologia', more:(n: number)=>`Mostra altri ${n}`, less:'Chiudi', appearance:'Aspetto', tone:'Tono', toneTico:'Inchiostro', toneNavy:'Blu', toneMoss:'Muschio', radius:'Angoli', rSharp:'Netti', rStd:'Standard', rRound:'Arrotondati', histKeep:'Cronologia conservata', histShow:'Cronologia mostrata', cards:'Schede', table:'Tabella', check:'Controlli', selected:(n: number)=>`${n} selezionati`, bulkAdvance:'Avanza selezionati', exportSel:'Esporta selezionati', noIssue:'Nessun orfano, duplicato o stock zero', orphan:'senza genitore', emptyBom:'senza figli', dup:'duplicato', zero:'stock zero', colCode:'Codice', colName:'Nome', colStatus:'Stato', colShelf:'Scaffale', colQty:'Qtà', toDark:'Scuro', toLight:'Chiaro', diff:(a: number, c: number, r: number)=>`${a} aggiunti, ${c} modificati, ${r} rimossi. Sostituire?`, apply:'Sostituisci', cancel:'Annulla', lineage:'Genealogia', parent:'Genitore', childrenShort:'Figli', back:'Indietro', level:'Ripiano', bin:'Scomparto', height:'Altezza', hLow:'Bassa', hMid:'Media', hHigh:'Alta', saveLoc:'Salva posizione', locSaved:(c: string)=>`Posizione di ${c} aggiornata`,
   },
 }
 const t = computed(() => STRINGS[lang.value])
-const statusLabel = (part) => t.value.statuses[part.status]
+const statusLabel = (part: Part) => t.value.statuses[part.status]
 async function diveBack() {
   const prev = diveStack.value[diveStack.value.length - 1]
   diveStack.value = diveStack.value.slice(0, -1)
   if (prev) {
-    selected.value = await api(`/api/parts/${prev}`)
+    const part = await api<Part>(`/api/parts/${prev}`)
+    selected.value = part
     // The placement editor drafts from locDraft: it must follow the
     // part on screen, or saving would move the wrong placement.
-    locDraft.value = { level: selected.value.level || 1, bin: selected.value.bin || 1, height: selected.value.height || 'mid' }
+    locDraft.value = { level: part.level || 1, bin: part.bin || 1, height: part.height || 'mid' }
     bomView.value = null
   }
 }
-const fullLoc = (p) => `${p.location}-${p.level}-${p.bin}`
-const heightLabel = (p) => (p.height === 'low' ? t.value.hLow : p.height === 'high' ? t.value.hHigh : t.value.hMid)
+const fullLoc = (p: Part) => `${p.location}-${p.level}-${p.bin}`
+const heightLabel = (p: Part) => (p.height === 'low' ? t.value.hLow : p.height === 'high' ? t.value.hHigh : t.value.hMid)
 const locDraft = ref({ level: 1, bin: 1, height: 'mid' })
 async function saveLoc() {
-  const code = selected.value.code
-  selected.value = await api(`/api/parts/${code}/location`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(locDraft.value) })
+  const sel = selected.value
+  if (!sel) return
+  const code = sel.code
+  selected.value = await api<Part>(`/api/parts/${code}/location`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(locDraft.value) })
   await load(); logHistory({ kind: 'loc', code }); message.value = t.value.locSaved(code)
 }
-function childInfo(code) {
+function childInfo(code: string) {
   const p = parts.value.find((x) => x.code === code)
   return p ? `${partName(p)}（${t.value.shelf} ${fullLoc(p)}、${statusLabel(p)}）` : ''
 }
 const lineage = computed(() => selected.value ? lineageOf(selected.value.code, edges.value) : { parents: [], children: [] })
-const relOf = (code) => lineageOf(code, edges.value)
+const relOf = (code: string) => lineageOf(code, edges.value)
 const dragOver = ref(false)
 let dragDepth = 0
-function onDragEnter(e) { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; dragOver.value = true } }
+function onDragEnter(e: DragEvent) { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; dragOver.value = true } }
 function onDragLeave() { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; dragOver.value = false } }
-function onDrop(e) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
+function onDrop(e: DragEvent) { dragDepth = 0; dragOver.value = false; const f = e.dataTransfer?.files?.[0]; if (f) takeImportFile(f) }
 const mapOpen = ref(false)
 const elevOpen = ref(false)
 const racks = computed(() => { const by = new Map<string, Part[]>(); for (const p of (allParts.value.length ? allParts.value : parts.value)) { if (!by.has(p.location)) by.set(p.location, []); by.get(p.location)!.push(p) } return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([loc, ps]) => { const maxBin = Math.max(...ps.map((x) => x.bin || 1)); const levels = [...new Set(ps.map((x) => x.level || 1))].sort((a: number, b: number) => b - a); return { loc, zone: loc.split('-')[0], levels: levels.map((lv) => ({ lv, cells: Array.from({ length: maxBin }, (_, i) => ps.filter((x) => (x.level || 1) === lv && (x.bin || 1) === i + 1)) })) } }) })
 const allParts = ref<Part[]>([])
 async function openMap() {
-  try { allParts.value = (await api('/api/parts?q=')).parts; edges.value = (await api('/api/relations')).edges } catch { allParts.value = parts.value }
+  try { allParts.value = (await api<{ parts: Part[] }>('/api/parts?q=')).parts; edges.value = (await api<{ edges: Edge[] }>('/api/relations')).edges } catch { allParts.value = parts.value }
   mapOpen.value = true
 }
 async function openElevation() {
-  try { allParts.value = (await api('/api/parts?q=')).parts } catch { allParts.value = parts.value }
+  try { allParts.value = (await api<{ parts: Part[] }>('/api/parts?q=')).parts } catch { allParts.value = parts.value }
   elevOpen.value = true
 }
-const partByCode = (code) => (allParts.value.length ? allParts.value : parts.value).find((p) => p.code === code) || parts.value.find((p) => p.code === code)
-const kitState = (part) => {
+const partByCode = (code: string) => (allParts.value.length ? allParts.value : parts.value).find((p) => p.code === code) || parts.value.find((p) => p.code === code)
+const kitState = (part: Part) => {
   const kids = relOf(part.code).children
   if (!kids.length) return null
   const left = kids.filter((e) => { const k = partByCode(e.child); return !k || k.status < 2 }).length
@@ -196,7 +200,7 @@ const kitState = (part) => {
 const mapTrees = computed(() => {
   const pool = allParts.value.length ? allParts.value : parts.value
   const roots = pool.filter((p) => relOf(p.code).children.length && !relOf(p.code).parents.length)
-  return roots.map((r) => ({ root: r, kids: relOf(r.code).children.map((e) => ({ edge: e, part: partByCode(e.child) })).filter((x) => x.part) }))
+  return roots.map((r) => ({ root: r, kids: relOf(r.code).children.map((e) => ({ edge: e, part: partByCode(e.child) })).filter((x): x is { edge: Edge; part: Part } => !!x.part) }))
 })
 
 const chartTrees = computed(() => {
@@ -217,21 +221,23 @@ const mapOrphans = computed(() => {
   const pool = allParts.value.length ? allParts.value : parts.value
   return pool.filter((p) => !relOf(p.code).children.length && !relOf(p.code).parents.length)
 })
-const chartName = (part, max) => {
+const chartName = (part: Part, max: number) => {
   const name = partName(part).replace(/\s*[（(][^）)]*[）)]\s*$/, '')
   return name.length > max ? name.slice(0, max - 1) + '…' : name
 }
-const nodeFill = (st) => ['#c96a5e', '#d99a3d', '#7d9b76', '#4a7a96'][st] || '#999'
+const nodeFill = (st: number) => ['#c96a5e', '#d99a3d', '#7d9b76', '#4a7a96'][st] || '#999'
 
-const partName = (part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
-const partNote = (part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
+const partName = (part: Part) => (lang.value === 'en' ? part.nameEn : lang.value === 'it' ? part.nameIt || part.nameEn : part.name)
+const partNote = (part: Part) => (lang.value === 'en' ? part.noteEn : lang.value === 'it' ? part.noteIt || part.noteEn : part.note)
+
+const langName = computed(() => LANGS.find((l) => l.code === lang.value)?.name || '')
 
 function applyLang() {
   document.documentElement.lang = lang.value
   document.title = t.value.title
 }
 
-function setLang(next) {
+function setLang(next: Lang) {
   lang.value = next
   localStorage.setItem('compactshelf-lang', next)
   applyLang()
@@ -240,7 +246,9 @@ function setLang(next) {
 }
 
 // Every call goes through here so a failure is shown, not swallowed.
-async function api(path: string, options?: RequestInit): Promise<any> {
+// The caller names the shape it expects back; the API's shapes are
+// the ones in types.ts (and data.ts on the server side).
+async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(path, options)
   if (!res.ok) {
     const err = new Error(`${path} -> ${res.status}`) as Error & { serverError?: string; code?: string }
@@ -258,23 +266,32 @@ let loadSeq = 0
 async function load() {
   const seq = ++loadSeq
   try {
-    const data = await api(`/api/parts?q=${encodeURIComponent(query.value)}`)
+    const data = await api<{ statuses: string[]; parts: Part[] }>(`/api/parts?q=${encodeURIComponent(query.value)}`)
     if (seq !== loadSeq) return // a newer search already answered
     statuses.value = data.statuses
     parts.value = data.parts
-    try { edges.value = (await api('/api/relations')).edges } catch { edges.value = [] }
-    try { allParts.value = (await api('/api/parts?q=')).parts } catch { /* keep the last full list */ }
+    try { edges.value = (await api<{ edges: Edge[] }>('/api/relations')).edges } catch { edges.value = [] }
+    try { allParts.value = (await api<{ parts: Part[] }>('/api/parts?q=')).parts } catch { /* keep the last full list */ }
     error.value = ''
   } catch {
     if (seq === loadSeq) fail()
   }
 }
 
-async function openCard(part, dive = false) {
+// Jump links name a code, not a part object: look it up first. A code
+// whose part has left the shelf lands on the same load-failed message
+// the old direct call produced through its catch.
+function openByCode(code: string) {
+  const p = partByCode(code)
+  if (p) openCard(p)
+  else fail()
+}
+
+async function openCard(part: Pick<Part, 'code'>, dive = false) {
   try {
     if (dive && selected.value && selected.value.code !== part.code) diveStack.value = [...diveStack.value, selected.value.code]
     if (!dive) diveStack.value = []
-    selected.value = await api(`/api/parts/${part.code}`)
+    selected.value = await api<Part>(`/api/parts/${part.code}`)
     locDraft.value = { level: selected.value.level || 1, bin: selected.value.bin || 1, height: selected.value.height || 'mid' }
     bomView.value = null
     error.value = ''
@@ -283,9 +300,9 @@ async function openCard(part, dive = false) {
   }
 }
 
-async function retreat(part) {
+async function retreat(part: Part) {
   try {
-    const updated = await api(`/api/parts/${part.code}/retreat`, { method: 'POST' })
+    const updated = await api<Part>(`/api/parts/${part.code}/retreat`, { method: 'POST' })
     const i = parts.value.findIndex((p) => p.code === updated.code)
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
@@ -294,9 +311,9 @@ async function retreat(part) {
     error.value = ''
   } catch { fail() }
 }
-async function advance(part) {
+async function advance(part: Part) {
   try {
-    const updated = await api(`/api/parts/${part.code}/advance`, { method: 'POST' })
+    const updated = await api<Part>(`/api/parts/${part.code}/advance`, { method: 'POST' })
     const i = parts.value.findIndex((p) => p.code === updated.code)
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
@@ -311,7 +328,7 @@ async function advance(part) {
 }
 
 const resetArm = ref(false)
-let resetTimer = null
+let resetTimer: ReturnType<typeof setTimeout> | undefined = undefined
 async function resetSample() {
   if (!resetArm.value) {
     resetArm.value = true
@@ -321,7 +338,7 @@ async function resetSample() {
   }
   clearTimeout(resetTimer); resetArm.value = false
   try {
-    await api('/api/reset', { method: 'POST' })
+    await api<unknown>('/api/reset', { method: 'POST' })
     selected.value = null
     bomView.value = null
     await load()
@@ -332,10 +349,11 @@ async function resetSample() {
   }
 }
 
-async function openBom(part) {
+async function openBom(part: Part) {
   try {
-    bomView.value = await api(`/api/bom/${part.code}`)
-    selected.value = bomView.value.parent
+    const view = await api<BomView>(`/api/bom/${part.code}`)
+    bomView.value = view
+    selected.value = view.parent
     error.value = ''
   } catch {
     fail()
@@ -350,7 +368,7 @@ const visibleParts = computed(() => {
 })
 const rawCounts = computed(() => t.value.statuses.map((_, i) => parts.value.filter((p) => p.status === i).length))
 const storyInsp = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.filter((p) => p.status === 1).map((p) => p.code) })
-const storyKits = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.map((p) => ({ code: p.code, k: kitState(p) })).filter((x) => x.k && x.k.left > 0) })
+const storyKits = computed(() => { const pool = allParts.value.length ? allParts.value : parts.value; return pool.map((p) => ({ code: p.code, k: kitState(p) })).filter((x): x is { code: string; k: { total: number; left: number } } => !!x.k && x.k.left > 0) })
 const counts = computed(() =>
   t.value.statuses.map((label, i) =>
     t.value.count(label, parts.value.filter((p) => p.status === i).length),
@@ -369,7 +387,7 @@ function topLayer(): HTMLElement | null {
   }
   return null
 }
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -419,35 +437,47 @@ function onKey(e) {
 
 // Stored JSON can be truncated or hand-edited; a parse throw here would
 // blank the whole app, so every stored value goes through this guard.
-function storedJson(key, fallback) {
+function storedJson<T>(key: string, fallback: T): T {
   try {
-    const v = JSON.parse(localStorage.getItem(key))
+    const v = JSON.parse(localStorage.getItem(key) as string)
     return v === null || v === undefined ? fallback : v
   } catch { return fallback }
 }
+
+interface HistoryEntry {
+  kind?: string
+  code?: string
+  status?: number
+  n?: number
+  fmt?: string
+  text?: string
+  at?: string
+}
+
 const accountOpen = ref(false)
-const appearance = ref((() => { const v = storedJson('compactshelf-appearance', {}); return { tone: 'tico', radius: 'std', ...(typeof v === 'object' && v ? v : {}) } })())
+const appearance = ref((() => { const v = storedJson<{ tone?: string; radius?: string }>('compactshelf-appearance', {}); return { tone: 'tico', radius: 'std', ...(typeof v === 'object' && v ? v : {}) } })())
+const RADII: Record<string, string> = { sharp: '0px', std: '4px', round: '12px' }
 function applyAppearance() {
   document.documentElement.dataset.tone = appearance.value.tone
-  document.documentElement.style.setProperty('--radius', { sharp: '0px', std: '4px', round: '12px' }[appearance.value.radius] || '4px')
+  document.documentElement.style.setProperty('--radius', RADII[appearance.value.radius] || '4px')
   localStorage.setItem('compactshelf-appearance', JSON.stringify(appearance.value))
 }
 const theme = ref(localStorage.getItem('compactshelf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
-const lightbox = ref(null)
-const pendingImport = ref(null)
-const histPrefs = ref((() => { const v = storedJson('compactshelf-history-prefs', {}); return { keep: Number.isFinite(v?.keep) ? v.keep : 20, show: Number.isFinite(v?.show) ? v.show : 6 } })())
-const historyLog = ref((() => { const v = storedJson('compactshelf-history', []); return Array.isArray(v) ? v : [] })())
-function historyTime(at) {
-  const d = new Date(at)
+const lightbox = ref<Part | null>(null)
+const pendingImport = ref<{ rows: Record<string, unknown>[]; added: number; removed: number; changed: number } | null>(null)
+const histPrefs = ref((() => { const v = storedJson<{ keep?: unknown; show?: unknown }>('compactshelf-history-prefs', {}); return { keep: typeof v?.keep === 'number' && Number.isFinite(v.keep) ? v.keep : 20, show: typeof v?.show === 'number' && Number.isFinite(v.show) ? v.show : 6 } })())
+const historyLog = ref<HistoryEntry[]>((() => { const v = storedJson<HistoryEntry[]>('compactshelf-history', []); return Array.isArray(v) ? v : [] })())
+function historyTime(at: string | undefined) {
+  const d = new Date(at as string)
   if (Number.isNaN(d.getTime())) return at
   return d.toLocaleTimeString(lang.value === 'en' ? 'en-US' : lang.value, { hour: '2-digit', minute: '2-digit', hour12: lang.value === 'en' })
 }
-function historyParts(text) {
+function historyParts(text: string) {
   const m = text.match(/^(.*?)\s+((?:在庫|Qty|Qtà)\s+\d+)$/)
   return m ? { main: m[1], tail: m[2] } : { main: text, tail: '' }
 }
 const clearArm = ref(false)
-let clearTimer = null
+let clearTimer: ReturnType<typeof setTimeout> | undefined = undefined
 function clearHistory() {
   if (!clearArm.value) { clearArm.value = true; clearTimer = setTimeout(() => { clearArm.value = false }, 4000); return }
   clearTimeout(clearTimer); clearArm.value = false
@@ -455,23 +485,23 @@ function clearHistory() {
   localStorage.removeItem('compactshelf-history')
   message.value = t.value.histCleared
 }
-function logHistory(entry) {
+function logHistory(entry: string | HistoryEntry) {
   const e = typeof entry === 'string' ? { text: entry } : entry
   historyLog.value = [{ at: new Date().toISOString(), ...e }, ...historyLog.value].slice(0, histPrefs.value.keep)
   localStorage.setItem('compactshelf-history', JSON.stringify(historyLog.value))
 }
-function historyText(h) {
+function historyText(h: HistoryEntry) {
   if (!h.kind) return h.text || ''
   const tt = t.value
   switch (h.kind) {
-    case 'became': return tt.became(h.code, tt.statuses[h.status])
-    case 'retreated': return tt.retreated(h.code, tt.statuses[h.status])
+    case 'became': return tt.became(h.code as string, tt.statuses[h.status ?? -1])
+    case 'retreated': return tt.retreated(h.code as string, tt.statuses[h.status ?? -1])
     case 'reset': return tt.resetDone
-    case 'imported': return tt.imported(h.n)
+    case 'imported': return tt.imported(h.n as number)
     case 'exported': return `${tt.exportLabel} ${h.fmt}`
     case 'bulk': return `${tt.bulkAdvance}: ${h.n}`
     case 'qty': return `${h.code} ${tt.colQty} ${h.n}`
-    case 'loc': return tt.locSaved(h.code)
+    case 'loc': return tt.locSaved(h.code as string)
     default: return h.text || ''
   }
 }
@@ -483,15 +513,16 @@ applyAppearance()
 }
 const paletteOpen = ref(false)
 const langOpen = ref(false)
-function onDocClick(e) { if (langOpen.value && !e.target.closest('.lang-wrap')) langOpen.value = false }
+function onDocClick(e: MouseEvent) { if (langOpen.value && !(e.target as HTMLElement | null)?.closest('.lang-wrap')) langOpen.value = false }
 const historyOpen = ref(false)
-const viewMode = ref(['cards', 'table'].includes(localStorage.getItem('compactshelf-view')) ? localStorage.getItem('compactshelf-view') : 'cards')
-const sortKey = ref('code'); const sortDir = ref(1)
-const checked = ref(new Set())
+const viewMode = ref(localStorage.getItem('compactshelf-view') === 'table' ? 'table' : 'cards')
+type SortKey = 'code' | 'name' | 'status' | 'location' | 'qty'
+const sortKey = ref<SortKey>('code'); const sortDir = ref(1)
+const checked = ref<Set<string>>(new Set())
 const sortedParts = computed(() => [...visibleParts.value].sort((a,b) => {
   const k = sortKey.value
   const va = k==='name' ? partName(a) : a[k]; const vb = k==='name' ? partName(b) : b[k]
-  return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * sortDir.value
+  return (typeof va === 'number' ? va - (vb as number) : String(va).localeCompare(String(vb))) * sortDir.value
 }))
 const issues = computed(() => {
   const pool = allParts.value.length ? allParts.value : parts.value
@@ -505,10 +536,10 @@ const issues = computed(() => {
   for (const e of edges.value) if (!codes.includes(e.child)) out.push(`${e.parent} ${t.value.emptyBom}`)
   return [...new Set(out)]
 })
-function setView(v){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
-function sortBy(k){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
-function toggleCheck(code){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
-async function bulkAdvance(){ for(const code of checked.value) await api(`/api/parts/${code}/advance`,{method:'POST'}); logHistory({ kind: 'bulk', n: checked.value.size }); checked.value=new Set(); await load() }
+function setView(v: string){ viewMode.value=v; localStorage.setItem('compactshelf-view', v) }
+function sortBy(k: SortKey){ if(sortKey.value===k) sortDir.value*=-1; else {sortKey.value=k; sortDir.value=1} }
+function toggleCheck(code: string){ const n=new Set(checked.value); n.has(code)?n.delete(code):n.add(code); checked.value=n }
+async function bulkAdvance(){ for(const code of checked.value) await api<unknown>(`/api/parts/${code}/advance`,{method:'POST'}); logHistory({ kind: 'bulk', n: checked.value.size }); checked.value=new Set(); await load() }
 function exportSelected(){
   // The selection is shelf-wide: export from the full list, not the
   // search-filtered one, and hand download() a Blob like every other
@@ -517,13 +548,13 @@ function exportSelected(){
   const rows = pool.filter(p=>checked.value.has(p.code))
   download('compactshelf-selected.json', new Blob([JSON.stringify(rows,null,2)], { type: 'application/json' }))
 }
-async function changeQty(part, delta){ const u=await api(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory({ kind: 'qty', code: u.code, n: u.qty }) }
+async function changeQty(part: Part, delta: number){ const u=await api<Part>(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory({ kind: 'qty', code: u.code, n: u.qty }) }
 const FLAG_SVG = {
   ja: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#fff"/><circle cx="10" cy="7.5" r="3.4" fill="#bc002d"/></svg>',
   en: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#012169"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#fff" stroke-width="3"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#c8102e" stroke-width="1.2"/><path d="M10,0 V15 M0,7.5 H20" stroke="#fff" stroke-width="5"/><path d="M10,0 V15 M0,7.5 H20" stroke="#c8102e" stroke-width="3"/></svg>',
   it: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="6.7" height="15" fill="#009246"/><rect x="6.7" width="6.6" height="15" fill="#fff"/><rect x="13.3" width="6.7" height="15" fill="#ce2b37"/></svg>',
 }
-const LANGS = [{code:'ja',name:'日本語'},{code:'en',name:'English'},{code:'it',name:'Italiano'}]
+const LANGS: { code: Lang; name: string }[] = [{code:'ja',name:'日本語'},{code:'en',name:'English'},{code:'it',name:'Italiano'}]
 const paletteQuery = ref('')
 const paletteIndex = ref(0)
 const kbdIndex = ref(-1)
@@ -536,7 +567,7 @@ function saveAccount() {
   message.value = t.value.saved
   accountOpen.value = false
 }
-function exportParts(kind) {
+function exportParts(kind: string) {
   logHistory({ kind: 'exported', fmt: kind.toUpperCase() })
   const rows = parts.value
   if (kind === 'json') download('compactshelf-parts.json', new Blob([JSON.stringify({ parts: rows }, null, 2)], { type: 'application/json' }))
@@ -554,7 +585,7 @@ async function takeImportFile(file: File) {
   // out unreadable, no stale diff from an earlier file may stay behind.
   pendingImport.value = null
   try {
-    let rows: any[]
+    let rows: Record<string, unknown>[]
     if (file.name.endsWith('.json')) {
       const data = JSON.parse(await file.text())
       rows = Array.isArray(data) ? data : data.parts
@@ -589,7 +620,8 @@ const commands = computed(() => {
   ]
   return q ? all.filter((c) => c.label.toLowerCase().includes(q)) : all
 })
-function runCommand(cmd) {
+interface Command { label: string; run: () => void }
+function runCommand(cmd: Command | undefined) {
   paletteOpen.value = false
   paletteQuery.value = ''
   cmd?.run()
@@ -606,7 +638,8 @@ function syncUrl() {
 watch([query, statusFilter, selected, lang], syncUrl)
 async function restoreFromUrl() {
   const params = new URLSearchParams(location.search)
-  if (['ja', 'en', 'it'].includes(params.get('lang'))) setLang(params.get('lang'))
+  const langParam = params.get('lang')
+  if (langParam === 'ja' || langParam === 'en' || langParam === 'it') setLang(langParam)
   query.value = params.get('q') || ''
   const st = params.get('status')
   await load()
@@ -620,14 +653,16 @@ async function restoreFromUrl() {
   if (found) await openCard(found)
   else if (code) {
     // The part may sit outside the q filter; a direct link still opens it.
-    try { await api(`/api/parts/${encodeURIComponent(code)}`); await openCard({ code }) } catch { /* not on the shelf: drop it */ }
+    try { await api<unknown>(`/api/parts/${encodeURIComponent(code)}`); await openCard({ code }) } catch { /* not on the shelf: drop it */ }
   }
   syncUrl()
 }
 
 async function applyImport() {
+  const pending = pendingImport.value
+  if (!pending) { error.value = t.value.importFailed; return }
   try {
-    const res = await api('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: pendingImport.value.rows }) })
+    const res = await api<{ count: number }>('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: pending.rows }) })
     pendingImport.value = null
     statusFilter.value = null
     await load()
@@ -635,8 +670,10 @@ async function applyImport() {
     logHistory({ kind: 'imported', n: res.count })
     error.value = ''
   } catch (e) {
-    if (e.serverError === 'duplicate code') error.value = t.value.importDup(e.code)
-    else if (['bad status', 'bad qty', 'bad level', 'bad bin', 'bad name'].includes(e.serverError)) error.value = t.value.importBad(e.code)
+    // api() enriches its errors with the server's error name and code.
+    const err = e as { serverError?: string; code?: string }
+    if (err.serverError === 'duplicate code') error.value = t.value.importDup(err.code as string)
+    else if (['bad status', 'bad qty', 'bad level', 'bad bin', 'bad name'].includes(err.serverError as string)) error.value = t.value.importBad(err.code as string)
     else error.value = t.value.importFailed
   }
 }
@@ -667,7 +704,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         <h1 class="lockup"><img class="logo" src="/logo.svg" alt="" /><span><strong>compact</strong>shelf</span></h1>
         <div class="lang-switch">
         <span class="lang-wrap">
-          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" :aria-label="LANGS.find(l => l.code === lang).name" @click="langOpen = !langOpen"><span class="flag" v-html="FLAG_SVG[lang]"></span> <span class="lang-name">{{ LANGS.find(l => l.code === lang).name }}</span> ▾</button>
+          <button class="lang-btn" data-testid="lang-open" aria-haspopup="true" :aria-expanded="langOpen" :aria-label="langName" @click="langOpen = !langOpen"><span class="flag" v-html="FLAG_SVG[lang]"></span> <span class="lang-name">{{ langName }}</span> ▾</button>
           <span v-if="langOpen" class="lang-menu" data-testid="lang-menu">
             <button v-for="l in LANGS" :key="l.code" :class="{ on: lang === l.code }" @click="setLang(l.code); langOpen = false"><span class="flag" v-html="FLAG_SVG[l.code]"></span> {{ l.name }}</button>
           </span>
@@ -753,7 +790,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
           <tr v-for="part in sortedParts" :key="part.code">
             <td><input type="checkbox" :checked="checked.has(part.code)" @change="toggleCheck(part.code)" /></td>
             <td><button class="code-link" @click="openCard(part)">{{ part.code }}</button></td>
-            <td>{{ partName(part) }}<span v-if="relOf(part.code).parents.length || relOf(part.code).children.length" class="rel-sub"><button v-for="code in relOf(part.code).parents" :key="code" class="rel-jump" :data-testid="`table-parent-${part.code}`" @click="openCard(partByCode(code))">{{ t.relParent }} {{ code }} →</button><span v-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part).left === 0 }">{{ kitState(part).left === 0 ? t.kitOk : t.kitWait + kitState(part).left + t.kitUnit }}</span></span></span></td>
+            <td>{{ partName(part) }}<span v-if="relOf(part.code).parents.length || relOf(part.code).children.length" class="rel-sub"><button v-for="code in relOf(part.code).parents" :key="code" class="rel-jump" :data-testid="`table-parent-${part.code}`" @click="openByCode(code)">{{ t.relParent }} {{ code }} →</button><span v-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part)!.left === 0 }">{{ kitState(part)!.left === 0 ? t.kitOk : t.kitWait + kitState(part)!.left + t.kitUnit }}</span></span></span></td>
             <td><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</td>
             <td>{{ fullLoc(part) }}</td>
             <td class="qty-cell"><button @click="changeQty(part,-1)">−</button>{{ part.qty }}<button @click="changeQty(part,1)">＋</button></td>
@@ -773,7 +810,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
             <span class="mt-row"><span class="mt-k">{{ t.statusH }}</span><span class="mt-v"><span class="dot" :class="`s${part.status}`"></span>{{ statusLabel(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.shelf }}</span><span class="mt-v">{{ fullLoc(part) }}</span></span>
             <span class="mt-row"><span class="mt-k">{{ t.stock }}</span><span class="mt-v">{{ part.qty }}</span></span>
-            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><button v-if="relOf(part.code).parents.length" class="rel-jump" @click="openCard(partByCode(relOf(part.code).parents[0]))">{{ t.relParent }} {{ relOf(part.code).parents[0] }} →</button><span v-else-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part).left === 0 }">{{ kitState(part).left === 0 ? t.kitOk : t.kitWait + kitState(part).left + t.kitUnit }}</span></span></span></span>
+            <span class="mt-row" v-if="relOf(part.code).children.length || relOf(part.code).parents.length"><span class="mt-k">{{ t.relH }}</span><span class="mt-v"><button v-if="relOf(part.code).parents.length" class="rel-jump" @click="openByCode(relOf(part.code).parents[0])">{{ t.relParent }} {{ relOf(part.code).parents[0] }} →</button><span v-else-if="relOf(part.code).children.length">{{ t.relChild }} {{ relOf(part.code).children.length }}<span v-if="kitState(part)" class="kit" :class="{ ok: kitState(part)!.left === 0 }">{{ kitState(part)!.left === 0 ? t.kitOk : t.kitWait + kitState(part)!.left + t.kitUnit }}</span></span></span></span>
           </span>
         <button
           class="advance"
@@ -838,7 +875,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
         <label class="field"><span>{{ t.name }}</span><input v-model="account.name" data-testid="account-name" type="text" /></label>
         <label class="field"><span>{{ t.email }}</span><input v-model="account.email" data-testid="account-email" type="email" /></label>
         <label class="field"><span>{{ t.language }}</span>
-          <select :value="lang" @change="setLang(($event.target as HTMLSelectElement).value)">
+          <select :value="lang" @change="setLang(($event.target as HTMLSelectElement).value as Lang)">
             <option value="ja">日本語</option><option value="en">English</option><option value="it">Italiano</option>
           </select>
         </label>

@@ -4,9 +4,9 @@
 // a sample, and writing belongs to the full product.
 
 import { createInterface } from 'node:readline'
-import { parts, bom, STATUSES } from './data.ts'
+import { parts, bom, STATUSES, type Part } from './data.ts'
 
-const view = (p) => ({ ...p, statusLabel: STATUSES[p.status] })
+const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
 const TOOLS = [
   { name: 'list_parts', description: 'List every part on the shelf.', inputSchema: { type: 'object', properties: {} } },
   { name: 'search_parts', description: 'Search parts by code or name (Japanese, English, Italian).', inputSchema: { type: 'object', properties: { q: { type: 'string' } }, required: ['q'] } },
@@ -14,7 +14,9 @@ const TOOLS = [
   { name: 'get_bom', description: 'Get the direct child parts (one BOM level) of a part.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
 ]
 
-function call(name: string, args: any = {}) {
+// Tool arguments arrive as untyped JSON from the client; the fields
+// each tool reads are picked off as unknown and coerced at the use site.
+function call(name: string, args: Record<string, unknown> = {}) {
   if (name === 'list_parts') return parts.map(view)
   if (name === 'search_parts') {
     const q = String(args.q || '').toLowerCase()
@@ -31,16 +33,18 @@ function call(name: string, args: any = {}) {
     if (!parent) throw new Error(`not found: ${args.code}`)
     return {
       parent: view(parent),
-      children: (bom[parent.code] || []).map((row) => ({
-        ...view(parts.find((x) => x.code === row.code)), qtyPerParent: row.qty,
-      })),
+      children: (bom[parent.code] || []).map((row) => {
+        const child = parts.find((x) => x.code === row.code)
+        if (!child) throw new Error(`not found: ${row.code}`)
+        return { ...view(child), qtyPerParent: row.qty }
+      }),
     }
   }
   throw new Error(`unknown tool: ${name}`)
 }
 
 process.stdout.on('error', () => process.exit(0))
-const send = (obj) => process.stdout.write(JSON.stringify(obj) + '\n')
+const send = (obj: unknown) => process.stdout.write(JSON.stringify(obj) + '\n')
 createInterface({ input: process.stdin }).on('line', (line) => {
   if (!line.trim()) return
   let msg
@@ -67,6 +71,6 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     }
     send({ jsonrpc: '2.0', id, result })
   } catch (e) {
-    send({ jsonrpc: '2.0', id, error: { code: -32000, message: String(e.message || e) } })
+    send({ jsonrpc: '2.0', id, error: { code: -32000, message: e instanceof Error ? e.message || String(e) : String(e) } })
   }
 })
