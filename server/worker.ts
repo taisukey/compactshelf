@@ -6,71 +6,75 @@
 // The object keeps the shelf in its memory only — nothing is written
 // to storage, so a restart puts the sample back, as the README's
 // Limitations say. Static assets (the built SPA) are served by
-// wrangler's assets handling; only /api/* and /mcp reach the object.
+// wrangler's assets handling; run_worker_first sends only /api/*
+// and /mcp here.
 //
-// The demo also marks requests demoMode: POST /api/import (the one
-// route that replaces the whole shelf with a visitor's file) and
-// POST /api/reset answer 403, and the parts payload carries the flag
-// so the screen can say why those two are notes instead of buttons.
-// Everything else stays usable.
+// The demo build turns import and reset off inside buildApp itself
+// (the demo argument), and the parts payload carries the flag so the
+// screen can say why those two are notes instead of buttons.
 
-import { Hono } from 'hono'
 import { buildApp } from './app.ts'
 import { parts as sampleParts, type Part } from './data.ts'
 
 interface ShelfStub {
   fetch(request: Request): Promise<Response>
 }
+interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>
+}
 interface WorkerEnv {
   SHELF: { getByName(name: string): ShelfStub }
   ASSETS: { fetch(request: Request): Promise<Response> }
+  RATE?: RateLimiter
 }
 
-interface DOStorage {
+export interface DOStorage {
+  getAlarm(): Promise<number | null>
   setAlarm(scheduledTime: number): Promise<void>
 }
-interface DOState {
+export interface DOState {
   storage: DOStorage
 }
 
 function buildDemoApp() {
   const shelf: Part[] = sampleParts.map((p) => ({ ...p }))
-  const demo = new Hono<{ Variables: { demoMode?: boolean } }>()
-  demo.use('*', async (c, next) => {
-    c.set('demoMode', true)
-    await next()
-  })
-  demo.route('/', buildApp(shelf))
-  return demo
+  return buildApp(shelf, { demo: true })
 }
 
 export class ShelfDO {
-  private app: Hono<{ Variables: { demoMode?: boolean } }>
-  private state?: DOState
+  private app
+  private state: DOState
   private windowStart = 0
   private windowCount = 0
 
-  constructor(state?: DOState) {
+  constructor(state: DOState) {
     this.state = state
     this.app = buildDemoApp()
   }
 
   async fetch(request: Request): Promise<Response> {
-    // Every demo request funnels through this one object, so a plain
-    // fixed window here is a real rate limit for the whole demo.
+    // Backstop only: the per-visitor limit lives at the Worker entry
+    // (below), keyed by address. This shared counter exists so a
+    // flood that somehow passes the entry still meets a ceiling —
+    // set well above anything the entry would let through.
     const now = Date.now()
     if (now - this.windowStart > 60_000) {
       this.windowStart = now
       this.windowCount = 0
     }
-    if (++this.windowCount > 600) return new Response('rate limited', { status: 429 })
+    if (++this.windowCount > 5000) {
+      return Response.json({ error: 'rate limited' }, { status: 429 })
+    }
+    const url = new URL(request.url)
     const res = await this.app.fetch(request)
-    // Self-healing: reset is off on the demo, so after the last write
-    // the object books its own return to the seed shelf, 30 minutes
-    // later. The alarm is a timer only — the shelf data itself is
-    // still never written to storage.
-    if (request.method === 'POST' && this.state) {
-      await this.state.storage.setAlarm(Date.now() + 30 * 60_000)
+    // Self-healing, as a maximum lifetime rather than a sliding one:
+    // the first successful change books the return to the seed
+    // shelf 30 minutes out; later changes do not extend it, failed
+    // requests never book it, and reads over /mcp do not count.
+    if (request.method === 'POST' && res.ok && url.pathname.startsWith('/api/')) {
+      if ((await this.state.storage.getAlarm()) === null) {
+        await this.state.storage.setAlarm(Date.now() + 30 * 60_000)
+      }
     }
     return res
   }
@@ -84,6 +88,13 @@ export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/api/') || url.pathname === '/mcp') {
+      // Per-visitor rate limit at the door, before the object wakes:
+      // one heavy visitor spends their own budget, not everyone's.
+      if (env.RATE) {
+        const key = request.headers.get('CF-Connecting-IP') || 'unknown'
+        const { success } = await env.RATE.limit({ key })
+        if (!success) return Response.json({ error: 'rate limited' }, { status: 429 })
+      }
       return env.SHELF.getByName('main').fetch(request)
     }
     return env.ASSETS.fetch(request)

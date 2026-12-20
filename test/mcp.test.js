@@ -77,14 +77,16 @@ test('get_bom returns the five children of GWY-100 with quantities', async () =>
   assert.equal(antenna.qtyPerParent, 2)
 })
 
-test('an unknown tool name comes back as a JSON-RPC error', async () => {
+test('an unknown tool name comes back as an isError result, not a protocol error', async () => {
   const msg = await callTool('no_such_tool', {})
-  assert.equal(msg.result, undefined)
-  assert.match(msg.error.message, /unknown tool: no_such_tool/)
+  assert.equal(msg.error, undefined)
+  assert.equal(msg.result.isError, true)
+  assert.match(msg.result.content[0].text, /unknown tool: no_such_tool/)
 })
 
-test('get_part with an unknown code comes back as a JSON-RPC error', async () => {
+test('get_part with an unknown code comes back as an isError result', async () => {
   const msg = await callTool('get_part', { code: 'NOPE-999' })
-  assert.equal(msg.result, undefined)
-  assert.equal(msg.error.message, 'not found: NOPE-999')
+  assert.equal(msg.error, undefined)
+  assert.equal(msg.result.isError, true)
+  assert.equal(msg.result.content[0].text, 'not found: NOPE-999')
 })

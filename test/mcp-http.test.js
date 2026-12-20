@@ -31,3 +31,12 @@ test('HTTP and stdio tool lists are the same four tools', async () => {
   const list = await rpc('tools/list')
   assert.deepEqual(list.body.result.tools, TOOLS)
 })
+
+test('GET /mcp answers 405, and a failed tool is an isError result', async () => {
+  const res = await app.request('/mcp')
+  assert.equal(res.status, 405)
+  const msg = await rpc('tools/call', { name: 'get_part', arguments: { code: 'NOPE-1' } })
+  assert.equal(msg.body.result.isError, true)
+  const unknown = await rpc('no_such_method')
+  assert.equal(unknown.body.error.code, -32601)
+})

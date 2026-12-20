@@ -7,13 +7,33 @@
 
 import { bom, STATUSES, type Part } from './data.ts'
 
-const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
+const STATUS_EN = ['Awaiting intake', 'Inspecting', 'Shelved', 'Ready to ship']
 
+export const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status], statusLabelEn: STATUS_EN[p.status] })
+
+// The one search predicate, shared by the HTTP API and search_parts:
+// code, names in three languages, location, and the composite
+// zone-level-bin form.
+export function searchParts(shelf: Part[], q: string) {
+  const needle = q.trim().toLowerCase()
+  if (!needle) return shelf
+  return shelf.filter(
+    (p) =>
+      p.code.toLowerCase().includes(needle) ||
+      p.name.toLowerCase().includes(needle) ||
+      p.nameEn.toLowerCase().includes(needle) ||
+      (p.nameIt || '').toLowerCase().includes(needle) ||
+      p.location.toLowerCase().includes(needle) ||
+      `${p.location}-${p.level}-${p.bin}`.toLowerCase().includes(needle),
+  )
+}
+
+const READ_ONLY = { annotations: { readOnlyHint: true } }
 export const TOOLS = [
-  { name: 'list_parts', description: 'List every part on the shelf.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'search_parts', description: 'Search parts by code or name (Japanese, English, Italian).', inputSchema: { type: 'object', properties: { q: { type: 'string' } }, required: ['q'] } },
-  { name: 'get_part', description: 'Get one part by code.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
-  { name: 'get_bom', description: 'Get the direct child parts (one BOM level) of a part.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
+  { name: 'list_parts', ...READ_ONLY, description: 'List every part on the shelf.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'search_parts', ...READ_ONLY, description: 'Search parts by code or name (Japanese, English, Italian).', inputSchema: { type: 'object', properties: { q: { type: 'string' } }, required: ['q'] } },
+  { name: 'get_part', ...READ_ONLY, description: 'Get one part by code.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
+  { name: 'get_bom', ...READ_ONLY, description: 'Get the direct child parts (one BOM level) of a part.', inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] } },
 ]
 
 // Tool arguments arrive as untyped JSON from the client; the fields
@@ -21,9 +41,7 @@ export const TOOLS = [
 export function callTool(shelf: Part[], name: string, args: Record<string, unknown> = {}) {
   if (name === 'list_parts') return shelf.map(view)
   if (name === 'search_parts') {
-    const q = String(args.q || '').toLowerCase()
-    return shelf.filter((p) => [p.code, p.name, p.nameEn, p.nameIt]
-      .some((v) => (v || '').toLowerCase().includes(q))).map(view)
+    return searchParts(shelf, String(args.q || '')).map(view)
   }
   if (name === 'get_part') {
     const p = shelf.find((x) => x.code === args.code)
@@ -35,10 +53,9 @@ export function callTool(shelf: Part[], name: string, args: Record<string, unkno
     if (!parent) throw new Error(`not found: ${args.code}`)
     return {
       parent: view(parent),
-      children: (bom[parent.code] || []).map((row) => {
+      children: (bom[parent.code] || []).flatMap((row) => {
         const child = shelf.find((x) => x.code === row.code)
-        if (!child) throw new Error(`not found: ${row.code}`)
-        return { ...view(child), qtyPerParent: row.qty }
+        return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
       }),
     }
   }
@@ -54,29 +71,34 @@ interface McpMessage {
 // One JSON-RPC message in, one response object out (null for
 // notifications). Stateless: no session is kept between calls, which
 // the Streamable HTTP transport allows.
+const SUPPORTED_PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18']
+
 export function handleMcpMessage(shelf: Part[], msg: McpMessage) {
   const { id, method, params } = msg
   if (id === undefined) return null // notification
-  try {
-    let result
-    if (method === 'initialize') {
-      result = {
-        protocolVersion: params?.protocolVersion || '2024-11-05',
-        capabilities: { tools: {} },
-        serverInfo: { name: 'compactshelf', version: '0.0.1' },
-      }
-    } else if (method === 'tools/list') {
-      result = { tools: TOOLS }
-    } else if (method === 'tools/call') {
-      const data = callTool(shelf, String(params?.name || ''), params?.arguments)
-      result = { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] }
-    } else if (method === 'ping') {
-      result = {}
-    } else {
-      throw new Error(`unknown method: ${method}`)
-    }
-    return { jsonrpc: '2.0', id, result }
-  } catch (e) {
-    return { jsonrpc: '2.0', id, error: { code: -32000, message: e instanceof Error ? e.message || String(e) : String(e) } }
+  if (method === 'initialize') {
+    const asked = params?.protocolVersion
+    const protocolVersion = asked && SUPPORTED_PROTOCOLS.includes(asked) ? asked : SUPPORTED_PROTOCOLS[0]
+    return { jsonrpc: '2.0', id, result: { protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'compactshelf', version: '0.0.1' } } }
   }
+  if (method === 'tools/list') {
+    return { jsonrpc: '2.0', id, result: { tools: TOOLS } }
+  }
+  if (method === 'tools/call') {
+    // A failed tool is a result with isError, not a protocol error:
+    // the calling model can read the message and correct itself.
+    const raw = params?.arguments
+    const args = raw && typeof raw === 'object' ? raw : {}
+    try {
+      const data = callTool(shelf, String(params?.name || ''), args)
+      return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] } }
+    } catch (e) {
+      const message = e instanceof Error ? e.message || String(e) : String(e)
+      return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: message }], isError: true } }
+    }
+  }
+  if (method === 'ping') {
+    return { jsonrpc: '2.0', id, result: {} }
+  }
+  return { jsonrpc: '2.0', id, error: { code: -32601, message: `unknown method: ${method}` } }
 }

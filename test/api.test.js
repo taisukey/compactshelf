@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import app from '../server/app.ts'
+import app from '../server/local-app.ts'
 
 const get = async (path) => {
   const res = await app.request(path)
@@ -86,6 +86,9 @@ test('location moves a part to another level and bin', async () => {
 })
 
 test('import keeps the structured placement', async () => {
+  await post('/api/reset')
+  // Own precondition (this used to borrow the location test's move):
+  await app.request('/api/parts/ANT-240/location', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ level: 3, bin: 2, height: 'low' }) })
   const { body } = await get('/api/parts')
   const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: body.parts }) })
   assert.equal(res.status, 200)
@@ -103,7 +106,7 @@ test('relations lists every BOM edge flat', async () => {
 
 test('the Workers entry (the Durable Object) serves the same API', async () => {
   const { ShelfDO } = await import('../server/worker.ts')
-  const shelf = new ShelfDO()
+  const shelf = new ShelfDO({ storage: { getAlarm: async () => null, setAlarm: async () => {} } })
   const res = await shelf.fetch(new Request('http://demo/api/parts'))
   assert.equal(res.status, 200)
   assert.equal((await res.json()).parts.length, 12)
@@ -184,5 +187,31 @@ test('retreat honours expectedStatus, and qty is capped', async () => {
   assert.equal(okBack.body.status, 1)
   const cap = await postJson('/api/parts/ANT-240/qty', { delta: 100000 })
   assert.equal(cap.status, 400)
+  await post('/api/reset')
+})
+
+test('import refuses what it used to reshape silently', async () => {
+  await post('/api/reset')
+  const bad = async (row, error) => {
+    const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: [row] }) })
+    assert.equal(res.status, 400)
+    assert.equal((await res.json()).error, error)
+  }
+  await bad({ code: 'BIG-1', qty: 10000 }, 'bad qty')
+  await bad({ code: 'FRC-1', qty: 2.5 }, 'bad qty')
+  await bad({ code: { x: 1 } }, 'bad code')
+  await bad({ code: 'A/B' }, 'bad code')
+  await bad({ code: 'HGT-1', height: 'tall' }, 'bad height')
+  await bad({ code: 'LOC-1', location: 42 }, 'bad name')
+  await post('/api/reset')
+})
+
+test('qty delta must be a whole number; expectations must be integers', async () => {
+  await post('/api/reset')
+  const postJson = async (path, payload) => { const res = await app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); return { status: res.status, body: await res.json() } }
+  assert.equal((await postJson('/api/parts/ANT-240/qty', { delta: 0.5 })).status, 400)
+  assert.equal((await postJson('/api/parts/ANT-240/qty', { delta: 'abc' })).status, 400)
+  assert.equal((await postJson('/api/parts/ANT-240/advance', { expectedStatus: null })).status, 400)
+  assert.equal((await postJson('/api/parts/ANT-240/qty', { delta: 1, expectedQty: null })).status, 400)
   await post('/api/reset')
 })

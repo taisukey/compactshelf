@@ -265,7 +265,8 @@ function setLang(next: Lang) {
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(path, options)
   if (!res.ok) {
-    const err = new Error(`${path} -> ${res.status}`) as Error & { serverError?: string; code?: string }
+    const err = new Error(`${path} -> ${res.status}`) as Error & { serverError?: string; code?: string; status?: number }
+    err.status = res.status
     try { const body = await res.json(); err.serverError = body.error; err.code = body.code } catch { /* no detail */ }
     throw err
   }
@@ -315,32 +316,33 @@ async function openCard(part: Pick<Part, 'code'>, dive = false) {
   }
 }
 
-async function retreat(part: Part) {
+// advance and retreat are the same step in two directions. A 409
+// means the part moved under us: resync quietly. Anything else is a
+// real failure and is shown.
+async function step(part: Part, dir: 1 | -1) {
+  const verb = dir === 1 ? 'advance' : 'retreat'
   try {
-    const updated = await api<Part>(`/api/parts/${part.code}/retreat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedStatus: part.status }) })
+    const updated = await api<Part>(`/api/parts/${part.code}/${verb}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedStatus: part.status }) })
     const i = parts.value.findIndex((p) => p.code === updated.code)
     if (i >= 0) parts.value[i] = updated
     if (selected.value?.code === updated.code) selected.value = updated
-    message.value = t.value.retreated(updated.code, statusLabel(updated))
-    logHistory({ kind: 'retreated', code: updated.code, status: updated.status })
+    if (dir === 1) {
+      message.value = t.value.became(updated.code, statusLabel(updated))
+      logHistory({ kind: 'became', code: updated.code, status: updated.status })
+      justAdvanced.value = updated.code
+      setTimeout(() => { if (justAdvanced.value === updated.code) justAdvanced.value = '' }, 900)
+    } else {
+      message.value = t.value.retreated(updated.code, statusLabel(updated))
+      logHistory({ kind: 'retreated', code: updated.code, status: updated.status })
+    }
     error.value = ''
-  } catch { await load() }
-}
-async function advance(part: Part) {
-  try {
-    const updated = await api<Part>(`/api/parts/${part.code}/advance`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedStatus: part.status }) })
-    const i = parts.value.findIndex((p) => p.code === updated.code)
-    if (i >= 0) parts.value[i] = updated
-    if (selected.value?.code === updated.code) selected.value = updated
-    message.value = t.value.became(updated.code, statusLabel(updated))
-    logHistory({ kind: 'became', code: updated.code, status: updated.status })
-    justAdvanced.value = updated.code
-    setTimeout(() => { if (justAdvanced.value === updated.code) justAdvanced.value = '' }, 900)
-    error.value = ''
-  } catch {
-    await load()
+  } catch (e) {
+    if ((e as { status?: number }).status === 409) await load()
+    else fail()
   }
 }
+const advance = (part: Part) => step(part, 1)
+const retreat = (part: Part) => step(part, -1)
 
 const resetArm = ref(false)
 let resetTimer: ReturnType<typeof setTimeout> | undefined = undefined
@@ -574,7 +576,27 @@ function exportSelected(){
   const rows = pool.filter(p=>checked.value.has(p.code))
   download('compactshelf-selected.json', new Blob([JSON.stringify(rows,null,2)], { type: 'application/json' }))
 }
-async function changeQty(part: Part, delta: number){ try { const u=await api<Part>(`/api/parts/${part.code}/qty`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({delta, expectedQty: part.qty})}); const i=parts.value.findIndex(p=>p.code===u.code); if(i>=0) parts.value[i]={...parts.value[i],qty:u.qty}; logHistory({ kind: 'qty', code: u.code, n: u.qty }) } catch { await load() } }
+const qtyChains = new Map<string, Promise<void>>()
+function changeQty(part: Part, delta: number) {
+  // Serialize per part and read the stock at send time, so two quick
+  // taps on + both land instead of the second dying as a stale 409.
+  const prev = qtyChains.get(part.code) || Promise.resolve()
+  const run = prev.then(async () => {
+    const cur = parts.value.find((p) => p.code === part.code) || part
+    try {
+      const u = await api<Part>(`/api/parts/${cur.code}/qty`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ delta, expectedQty: cur.qty }) })
+      const i = parts.value.findIndex((p) => p.code === u.code)
+      if (i >= 0) parts.value[i] = { ...parts.value[i], qty: u.qty }
+      if (selected.value?.code === u.code) selected.value = { ...selected.value, qty: u.qty }
+      logHistory({ kind: 'qty', code: u.code, n: u.qty })
+    } catch (e) {
+      if ((e as { status?: number }).status === 409) await load()
+      else fail()
+    }
+  })
+  qtyChains.set(part.code, run)
+  return run
+}
 const FLAG_SVG = {
   ja: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#fff"/><circle cx="10" cy="7.5" r="3.4" fill="#bc002d"/></svg>',
   en: '<svg viewBox="0 0 20 15" width="20" height="15" aria-hidden="true"><rect width="20" height="15" fill="#012169"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#fff" stroke-width="3"/><path d="M0,0 L20,15 M20,0 L0,15" stroke="#c8102e" stroke-width="1.2"/><path d="M10,0 V15 M0,7.5 H20" stroke="#fff" stroke-width="5"/><path d="M10,0 V15 M0,7.5 H20" stroke="#c8102e" stroke-width="3"/></svg>',
