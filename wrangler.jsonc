@@ -1,6 +1,7 @@
-// Draft only — compactshelf is not deployed. When (and only when)
-// deployment is decided, the Hono app runs on Workers from
-// server/worker.ts and the built SPA in dist/ is served as static assets.
+// compactshelf runs on Workers from server/worker.ts, with the built
+// SPA in dist/ served as static assets. Since 2026-12-20 it is
+// deployed privately (behind Cloudflare Access, owner only) at
+// shelf.studiotico.com. A public release has not been decided.
 {
   "name": "compactshelf",
   "main": "server/worker.ts",
@@ -8,5 +9,8 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "routes": [
+    { "pattern": "shelf.studiotico.com", "custom_domain": true }
+  ]
 }
