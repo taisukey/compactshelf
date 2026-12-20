@@ -139,6 +139,14 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 
 「SEN-CO2 はどこにあって、状態は？」と聞けば、画面と同じ API から答えます。変更はできません。
 
+MCP のクライアントからつなぐ設定は、このリポジトリの `.mcp.json` にあります：
+
+```json
+{ "mcpServers": { "compactshelf": { "command": "node", "args": ["server/mcp.ts"] } } }
+```
+
+実走の1往復（2026-12-20 に記録）：「SEN-CO2」を `search_parts` で引くと、棚 C-02、段 2、区画 2、状態は棚入れ済み、在庫 32 と返りました。画面の答えと同じです。
+
 ## アクセシビリティ
 
 - 状態を色だけで伝えません。色の点には必ず言葉が添えてあります。

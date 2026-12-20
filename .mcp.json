@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "compactshelf": {
+      "command": "node",
+      "args": ["server/mcp.ts"]
+    }
+  }
+}

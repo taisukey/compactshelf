@@ -150,6 +150,16 @@ npm run mcp   # stdio server: list_parts, search_parts, get_part, get_bom
 Ask it "where is SEN-CO2 and what is its status?" and it answers from
 the same API the screen uses. It cannot change anything.
 
+To connect an MCP client, this repository carries `.mcp.json`:
+
+```json
+{ "mcpServers": { "compactshelf": { "command": "node", "args": ["server/mcp.ts"] } } }
+```
+
+One real round trip, recorded 2026-12-20: `search_parts` for
+"SEN-CO2" returned zone C-02, level 2, bin 2, status Shelved,
+quantity 32 — the same answer the screen gives.
+
 ## Accessibility
 
 - Status is never carried by colour alone: every coloured dot sits
