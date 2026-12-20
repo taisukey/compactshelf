@@ -1,16 +1,22 @@
-<p>
-  <img src="public/logo.svg" width="48" height="48" alt="compactshelf のロゴ" />
+<p align="center">
+  <img src="public/logo.svg" width="64" height="64" alt="compactshelf のロゴ" />
 </p>
 
-# compactshelf
+<h1 align="center">compactshelf</h1>
 
-[English](README.md) · **日本語**
+<p align="center">
+  <strong>Cloudflare Workers で動く小さな部品棚 — Vue 3 + Hono + 読み取り専用の MCP サーバ。</strong>
+</p>
 
-小さな部品棚アプリです。
+<p align="center">
+  <a href="README.md">English</a> · <strong>日本語</strong> · <a href="CONTRIBUTING.md">貢献の手引き</a> · <a href="SUPPORT.md">サポート</a> · <a href="https://studiotico.com/">studiotico.com</a>
+</p>
+
+---
+
+小さな部品棚アプリです。Studio Tico の**簡易版サンプルアプリ**です。
 
 部品コード、または品名で探し、状態と置き場所を確認してから次へ進め、子部品を1段目まで見られます。
-
-compactshelf は Studio Tico の**簡易版サンプルアプリ**です。
 
 Vue（Vite、Nuxt なし）、Hono、Cloudflare Workers で動く形を想定しています。
 
@@ -26,7 +32,35 @@ Vue（Vite、Nuxt なし）、Hono、Cloudflare Workers で動く形を想定し
 
 Issue や Pull Request などの対応は**できる範囲で**行います。
 
+## できること
+
+- **状態帯が物語を語ります** — 止まっているもの、出せるもの、誰が検品中か、どの親子が揃っていないかまで、最初の画面で分かります。
+- **検索と状態の流れ** — コードや名前で探し、受入待ち → 検品中 → 棚入れ済み → 出庫可 へ進めます（押し間違い用に1つ戻すのもあります）。
+- **カードと表** — 同じ棚の2つの顔。表は並べ替えができ、選んだ分をまとめて進めたり書き出したりできます。
+- **棚の立面図** — 棚を正面から段ごとに。チップを選ぶと、その部品のドロワーが開きます。
+- **系譜マップ** — BOM の家族全体を小さな木で（keifu 一家の形）。
+- **読み込みと書き出し** — JSON / CSV / XLSX の両方向。棚を入れ替える前に、差分の確認が出ます。
+- **AI から引けます** — 読み取り専用の MCP サーバが、画面と同じ API から答えます。
+- **操作履歴** — 事実として残し、表示中の言語で描き直します。
+- **ローカル設定だけ** — 名前、色調、角丸はブラウザの中だけ。ログインはありません。
+- **3言語** — 日本語・English・Italiano。
+
+## 技術の構成
+
+| 層 | 使っているもの |
+| --- | --- |
+| 画面 | [Vue 3](https://vuejs.org/) + [Vite](https://vite.dev/)（SPA、Nuxt なし） |
+| 言語 | [TypeScript](https://www.typescriptlang.org/) |
+| API | [Hono](https://hono.dev/) |
+| 実行環境 | 手元は Node ≥ 22.18、[Cloudflare Workers](https://workers.cloudflare.com/) 用の入口も同梱 |
+| テスト | Node 標準のテストランナー、[Playwright](https://playwright.dev/) |
+| データ | メモリの中だけ（意図して）。部品はすべて架空の見本 |
+
+**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
+
 ## 手元で動かす
+
+前提：[Node.js](https://nodejs.org/) ≥ 22.18。
 
 ```sh
 npm install
@@ -44,6 +78,51 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 印は `public/logo.svg` です（`docs/branding.md` を見てください）。形の理由は `docs/DECISIONS.ja.md` にあります。
 `wrangler.jsonc` は Cloudflare Workers 用の設定の下書きで、既定では何も公開されません。
 
+## 構成
+
+```
+compactshelf/
+├── src/            Vue 3 の画面（App.vue、io.ts、keifu.ts、style.css）
+├── server/
+│   ├── app.ts      Hono の API。動かす場所に依りません
+│   ├── index.ts    手元用の入口（Node、組み立てた画面も出します）
+│   ├── worker.ts   Cloudflare Workers 用の入口（同じ API）
+│   ├── data.ts     作り話の部品と子部品の表
+│   └── mcp.ts      読み取り専用の MCP サーバ（stdio）
+├── test/           API とフロントのテスト、ブラウザの通し21本
+├── samples/        読み込みの見本（CSV / JSON）
+└── docs/           ブランド、設計判断、スクリーンショット
+```
+
+読み込みの見本は `samples/` にあり、読み込むと棚が入れ替わるので、差分確認を安全に試せます。
+
+## コマンド
+
+| コマンド | すること |
+| --- | --- |
+| `npm start` | API と組み立て済みの画面を開く |
+| `npm run dev` | Vite の開発サーバ（横で `npm run api`） |
+| `npm run build` | 画面を `dist/` へ組み立てる |
+| `npm test` | API とフロントのテスト（20件） |
+| `npm run test:ui` | ブラウザの通し（21本、Playwright） |
+| `npm run typecheck` | 画面とサーバの型検査 |
+| `npm run mcp` | 読み取り専用の MCP サーバを起動 |
+
+## API
+
+| 入口 | すること |
+| --- | --- |
+| `GET /api/parts?q=` | コードか名前で部品を探します |
+| `GET /api/parts/:code` | 部品カードを1枚出します |
+| `POST /api/parts/:code/advance` | 状態を1段進めます |
+| `POST /api/parts/:code/retreat` | 状態を1つ戻します（ドロワーだけ、押し間違い用） |
+| `POST /api/parts/:code/qty` | 在庫数を増減します |
+| `POST /api/parts/:code/location` | 置き場所（段・区画・高さ）を設定します |
+| `GET /api/bom/:code` | 親と、その子部品を出します |
+| `GET /api/relations` | BOM の辺を全部、平らに出します（keifu 一家の形） |
+| `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |
+| `POST /api/reset` | 見本を最初の状態に戻します |
+
 ## AI から引く (MCP)
 
 読み取り専用の MCP サーバが入っています。画面をなぞる代わりに AI アシスタントが部品を引けます：
@@ -53,40 +132,6 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 ```
 
 「SEN-CO2 はどこにあって、状態は？」と聞けば、画面と同じ API から答えます。変更はできません。
-
-<details>
-<summary><strong>作り</strong></summary>
-
-- `src/` — Vue 3 の画面です（検索、部品カード、状態を進める、
-  子部品1段、系譜マップ、棚の立面図、見本を戻す）
-- `server/app.ts` — Hono の API です。動かす場所に依りません
-- `server/index.ts` — 手元用の入口です（Node、組み立てた画面も出します）
-- `server/worker.ts` — Cloudflare Workers 用の入口です（同じ API です）
-- `server/data.ts` — 作り話の部品と子部品の表です
-- `test/` — API とフロント側の考え方のテストです（`npm test`、Node 標準の道具）。ブラウザで通しで確かめる21本は `npm run test:ui`（Playwright）です
-
-| 入口 | すること |
-| --- | --- |
-| `GET /api/parts?q=` | コードか名前で部品を探します |
-| `GET /api/parts/:code` | 部品カードを1枚出します |
-| `POST /api/parts/:code/retreat` | 状態を1つ戻します（ドロワーだけ、押し間違い用） |
-| `POST /api/parts/:code/advance` | 状態を1段進めます |
-| `POST /api/parts/:code/qty` | 在庫数を増減します |
-| `POST /api/parts/:code/location` | 置き場所（段・区画・高さ）を設定します |
-| `GET /api/relations` | BOM の辺を全部、平らに出します（keifu 一家の形） |
-| `POST /api/reset` | 見本を最初の状態に戻します |
-| `GET /api/bom/:code` | 親と、その子部品を出します |
-| `POST /api/import` | 送られた行で棚を入れ替えます（JSON） |
-
-画面からは JSON / CSV / XLSX の書き出しと読み込みができます。
-
-日本語・English・Italiano の3言語で、ローカル設定はブラウザの中だけに残ります（ログインはありません）。
-
-読み込みの見本は `samples/` にあり、読み込むと棚が入れ替わるので、差分確認を安全に試せます。
-
-**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
-
-</details>
 
 ## アクセシビリティ
 
@@ -113,4 +158,4 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 
 ## ライセンス
 
-- MIT [LICENSE](LICENSE) | [CONTRIBUTING.md](CONTRIBUTING.md) 
+- MIT [LICENSE](LICENSE) | [CONTRIBUTING.md](CONTRIBUTING.md)

@@ -1,27 +1,27 @@
-<p>
-  <img src="public/logo.svg" width="48" height="48" alt="compactshelf logo" />
+<p align="center">
+  <img src="public/logo.svg" width="64" height="64" alt="compactshelf logo" />
 </p>
 
-# compactshelf
+<h1 align="center">compactshelf</h1>
 
-**English** · [日本語](README.ja.md)
+<p align="center">
+  <strong>A small parts shelf on Cloudflare Workers — Vue 3 + Hono + a read-only MCP server.</strong>
+</p>
 
-A small parts-shelf app.
+<p align="center">
+  <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
+</p>
+
+---
+
+A small parts-shelf app by Studio Tico — a **simplified work sample**.
 
 Search by part code or name, check the status and shelf location,
 advance it to the next step, and look at one level of child parts.
 
-compactshelf is a **simplified sample app** by Studio Tico.
-
-It is built with Vue (Vite, no Nuxt) and Hono, designed to run on
-Cloudflare Workers.
-
-**All data is sample data.**
-
-The sample parts are generic IoT parts — a gateway, a sensor node, and
-the modules inside them.
-
-No real customer, supplier, or catalogue data is included. Clone this
+**All data is sample data.** The sample parts are generic IoT parts —
+a gateway, a sensor node, and the modules inside them. No real
+customer, supplier, or catalogue data is included. Clone this
 repository and try it yourself.
 
 **Start here:** open the GWY-100 card. The drawer holds the status,
@@ -33,7 +33,38 @@ beside it shows every shelf face-on.
 
 Issues and pull requests are handled on a **best-effort** basis.
 
-## Run it locally
+## Features
+
+- **A status band that tells the story** — what is stopped, what can go out, who is being inspected and which kits are not ready yet, all in the first screen.
+- **Search and a status flow** — find a part by code or name, then move it through waiting → inspecting → shelved → ready (and one step back for mis-taps).
+- **Cards and a table** — the same shelf two ways. The table sorts, and advances or exports a selection in bulk.
+- **Rack elevation** — every shelf face-on, level by level; a chip opens that part's drawer.
+- **Lineage map** — the whole BOM family as a small tree, in the keifu family's shape.
+- **Import and export** — JSON / CSV / XLSX both ways, with a diff confirmation before the shelf is replaced.
+- **Ask it with an AI** — a read-only MCP server answers from the same API the screen uses.
+- **Operation history** — kept as facts and re-rendered in the current display language.
+- **Local settings only** — name, colour tone and corner radius live in the browser. No login.
+- **Three languages** — Japanese / English / Italiano.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Front | [Vue 3](https://vuejs.org/) + [Vite](https://vite.dev/) (SPA, no Nuxt) |
+| Language | [TypeScript](https://www.typescriptlang.org/) |
+| API | [Hono](https://hono.dev/) |
+| Runtime | Node ≥ 22.18 locally; [Cloudflare Workers](https://workers.cloudflare.com/) entry included |
+| Tests | Node's built-in test runner, [Playwright](https://playwright.dev/) |
+| Data | In memory, on purpose — fictional sample parts |
+
+**Small on purpose:** 3 runtime dependencies (Vue, Hono,
+@hono/node-server). The built screen is about 134 KB of JavaScript
+(48 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
+runner — no test framework dependency.
+
+## Getting started
+
+Prerequisite: [Node.js](https://nodejs.org/) ≥ 22.18.
 
 ```sh
 npm install
@@ -48,9 +79,55 @@ npm run api     # terminal 1: API on http://localhost:8787
 npm run dev     # terminal 2: Vite dev server (proxies /api)
 ```
 
-The mark is `public/logo.svg` (see `docs/branding.md`). Why the shelf is shaped this way: `docs/DECISIONS.md`.
-`wrangler.jsonc` is a draft Cloudflare Workers config; nothing is
-deployed by default.
+The mark is `public/logo.svg` (see `docs/branding.md`). Why the shelf
+is shaped this way: `docs/DECISIONS.md`. `wrangler.jsonc` is a draft
+Cloudflare Workers config; nothing is deployed by default.
+
+## Project structure
+
+```
+compactshelf/
+├── src/            Vue 3 SPA (App.vue, io.ts, keifu.ts, style.css)
+├── server/
+│   ├── app.ts      Hono API routes, runtime-agnostic
+│   ├── index.ts    local entry (Node, serves the built SPA)
+│   ├── worker.ts   Cloudflare Workers entry (same API)
+│   ├── data.ts     the fictional mock parts and BOM
+│   └── mcp.ts      read-only MCP server (stdio)
+├── test/           API + front tests, 21 browser golden paths
+├── samples/        small import samples (CSV / JSON)
+└── docs/           branding, decisions, screenshots
+```
+
+Small import samples live in `samples/`. Import one and the shelf is
+replaced, so the diff confirmation can be tried safely.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Serve the API and the built screen |
+| `npm run dev` | Vite dev server (with `npm run api` beside it) |
+| `npm run build` | Build the screen into `dist/` |
+| `npm test` | API and front-end logic tests (20) |
+| `npm run test:ui` | Browser golden paths (21, Playwright) |
+| `npm run typecheck` | Type-check the screen and the server |
+| `npm run mcp` | Start the read-only MCP server |
+
+## API
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /api/parts?q=` | Search parts by code or name |
+| `GET /api/parts/:code` | One part card |
+| `POST /api/parts/:code/advance` | Move the status one step |
+| `POST /api/parts/:code/retreat` | Step the status back one (drawer only, for mis-taps) |
+| `POST /api/parts/:code/qty` | Move the stock count by a delta |
+| `POST /api/parts/:code/location` | Set the placement: level, bin and height |
+| `GET /api/bom/:code` | Parent and its direct children |
+| `GET /api/relations` | Every BOM edge, flat (keifu-family shape) |
+| `POST /api/import` | Replace the shelf with posted rows (JSON) |
+| `POST /api/reset` | Put the sample back to its first state |
 
 ## Ask it with an AI (MCP)
 
@@ -63,45 +140,6 @@ npm run mcp   # stdio server: list_parts, search_parts, get_part, get_bom
 
 Ask it "where is SEN-CO2 and what is its status?" and it answers from
 the same API the screen uses. It cannot change anything.
-
-<details>
-<summary><strong>How it is put together</strong></summary>
-
-- `src/` — Vue 3 single-page app (search, part card, status advance,
-  BOM one level, lineage map, rack elevation, sample reset)
-- `server/app.ts` — the Hono API routes, runtime-agnostic
-- `server/index.ts` — local entry point (Node, serves the built SPA)
-- `server/worker.ts` — Cloudflare Workers entry point (same API)
-- `server/data.ts` — the fictional mock parts and BOM
-- `test/` — API and front-end logic tests (`npm test`, Node's built-in test runner), plus 21 browser golden paths (`npm run test:ui`, Playwright)
-
-| Endpoint | What it does |
-| --- | --- |
-| `GET /api/parts?q=` | Search parts by code or name |
-| `GET /api/parts/:code` | One part card |
-| `POST /api/parts/:code/retreat` | Step the status back one (drawer only, for mis-taps) |
-| `POST /api/parts/:code/advance` | Move the status one step |
-| `POST /api/parts/:code/qty` | Move the stock count by a delta |
-| `POST /api/parts/:code/location` | Set the placement: level, bin and height |
-| `GET /api/relations` | Every BOM edge, flat (keifu-family shape) |
-| `POST /api/reset` | Put the sample back to its first state |
-| `GET /api/bom/:code` | Parent and its direct children |
-| `POST /api/import` | Replace the shelf with posted rows (JSON) |
-
-The screen exports and imports JSON / CSV / XLSX.
-
-It speaks Japanese / English / Italiano, and keeps small local settings
-in the browser (no login).
-
-Small import samples live in `samples/`. Import one and the shelf is
-replaced, so the diff confirmation can be tried safely.
-
-**Small on purpose:** 3 runtime dependencies (Vue, Hono,
-@hono/node-server). The built screen is about 134 KB of JavaScript
-(48 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
-runner — no test framework dependency.
-
-</details>
 
 ## Accessibility
 
