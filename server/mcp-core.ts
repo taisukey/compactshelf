@@ -53,7 +53,7 @@ export function callTool(shelf: Part[], name: string, args: Record<string, unkno
     if (!parent) throw new Error(`not found: ${args.code}`)
     return {
       parent: view(parent),
-      children: (bom[parent.code] || []).flatMap((row) => {
+      children: (Object.hasOwn(bom, parent.code) ? bom[parent.code] : []).flatMap((row) => {
         const child = shelf.find((x) => x.code === row.code)
         return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
       }),

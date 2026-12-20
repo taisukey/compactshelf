@@ -40,3 +40,14 @@ test('GET /mcp answers 405, and a failed tool is an isError result', async () =>
   const unknown = await rpc('no_such_method')
   assert.equal(unknown.body.error.code, -32601)
 })
+
+test('a batch array body is a bad request, not a silent 202', async () => {
+  const res = await app.request('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify([{ jsonrpc: '2.0', id: 1, method: 'ping' }]) })
+  assert.equal(res.status, 400)
+})
+
+test('get_bom survives a prototype-chain code', async () => {
+  const msg = await rpc('tools/call', { name: 'get_bom', arguments: { code: 'constructor' } })
+  assert.equal(msg.body.result.isError, true)
+  assert.match(msg.body.result.content[0].text, /not found/)
+})

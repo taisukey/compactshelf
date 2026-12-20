@@ -140,7 +140,10 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
   app.get('/api/bom/:code', (c) => {
     const parent = find(c.req.param('code'))
     if (!parent) return c.json({ error: 'not found' }, 404)
-    const children = (bom[parent.code] || [])
+    // hasOwn, not a plain lookup: a code like "constructor" is a
+    // legal import, and bom[code] would find Object.prototype's
+    // members instead of an empty child list.
+    const children = (Object.hasOwn(bom, parent.code) ? bom[parent.code] : [])
       .flatMap((row) => {
         const child = find(row.code)
         return child ? [{ ...view(child), qtyPerParent: row.qty }] : []
@@ -195,7 +198,9 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
       // No silent reshaping anywhere: a present-but-invalid field
       // rejects the whole import, naming the row. Absent fields keep
       // defaults. That includes the code itself — an object here
-      // would otherwise become the key "[object Object]".
+      // would otherwise become the key "[object Object]". A row that
+      // is not an object at all is refused before any field is read.
+      if (!r || typeof r !== 'object' || Array.isArray(r)) return c.json({ error: 'bad code' }, 400)
       if (typeof r.code !== 'string') return c.json({ error: 'bad code' }, 400)
       const code = r.code.trim()
       if (!code || code.length > 40 || /[\s/]/.test(code)) return c.json({ error: 'bad code' }, 400)
@@ -251,7 +256,7 @@ export function buildApp(shelf: Part[], opts: { demo?: boolean } = {}) {
       } catch { return c.json({ error: 'bad origin' }, 403) }
     }
     const msg = await c.req.json().catch(() => null)
-    if (!msg || typeof msg !== 'object') return c.json({ error: 'bad request' }, 400)
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return c.json({ error: 'bad request' }, 400)
     const res = handleMcpMessage(shelf, msg)
     if (!res) return c.body(null, 202)
     return c.json(res)

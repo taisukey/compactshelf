@@ -215,3 +215,24 @@ test('qty delta must be a whole number; expectations must be integers', async ()
   assert.equal((await postJson('/api/parts/ANT-240/qty', { delta: 1, expectedQty: null })).status, 400)
   await post('/api/reset')
 })
+
+test('import refuses a null or non-object row instead of crashing', async () => {
+  await post('/api/reset')
+  for (const parts of [[null], [42], ['x'], [[]]]) {
+    const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts }) })
+    assert.equal(res.status, 400, JSON.stringify(parts))
+  }
+  await post('/api/reset')
+})
+
+test('BOM lookup survives prototype-chain codes', async () => {
+  await post('/api/reset')
+  const res = await app.request('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parts: [{ code: '__proto__' }, { code: 'constructor' }] }) })
+  assert.equal(res.status, 200)
+  for (const code of ['__proto__', 'constructor']) {
+    const bomRes = await app.request(`/api/bom/${code}`)
+    assert.equal(bomRes.status, 200, code)
+    assert.deepEqual((await bomRes.json()).children, [])
+  }
+  await post('/api/reset')
+})
