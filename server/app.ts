@@ -1,12 +1,17 @@
 // compactshelf API (Hono).
 //
-// The route definitions are runtime-agnostic: server/index.js runs them
-// on Node for local use, server/worker.js exports them for Cloudflare
-// Workers. State is in memory on purpose — this is a work sample with
+// buildApp(shelf) registers every route against one in-memory shelf
+// array. server/index.ts runs it on Node with the sample data;
+// server/worker.ts runs it inside a Durable Object, so the deployed
+// demo has exactly one shelf that the screen and the MCP endpoint
+// share. State is in memory on purpose — this is a work sample with
 // fictional data, and POST /api/reset puts it back to the first state.
 
 import { Hono } from 'hono'
 import { parts, bom, STATUSES, type Part } from './data.ts'
+import { handleMcpMessage } from './mcp-core.ts'
+
+export function buildApp(shelf: Part[]) {
 
 // The public demo entry (server/worker.ts) marks its requests with
 // the demoMode variable: import is the one route that replaces
@@ -16,15 +21,15 @@ import { parts, bom, STATUSES, type Part } from './data.ts'
 // available. Local runs never set the variable.
 const app = new Hono<{ Variables: { demoMode?: boolean } }>()
 
-const initialParts = parts.map((p) => ({ ...p }))
+const initialParts = shelf.map((p) => ({ ...p }))
 const view = (p: Part) => ({ ...p, statusLabel: STATUSES[p.status] })
-const find = (code: string) => parts.find((p) => p.code === code)
+const find = (code: string) => shelf.find((p) => p.code === code)
 
 // Search by code or name, partial match, case-insensitive.
 app.get('/api/parts', (c) => {
   const q = (c.req.query('q') || '').trim().toLowerCase()
   const rows = q
-    ? parts.filter(
+    ? shelf.filter(
         (p) =>
           p.code.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
@@ -33,7 +38,7 @@ app.get('/api/parts', (c) => {
           p.location.toLowerCase().includes(q) ||
           `${p.location}-${p.level}-${p.bin}`.toLowerCase().includes(q),
       )
-    : parts
+    : shelf
   return c.json({ statuses: STATUSES, parts: rows.map(view), demoMode: !!c.get('demoMode') })
 })
 
@@ -101,7 +106,7 @@ app.post('/api/reset', (c) => {
   if (c.get('demoMode')) return c.json({ error: 'reset is disabled on the public demo' }, 403)
   // Back to the first state means the whole shelf: status, stock,
   // placement, and the sample rows themselves after an import.
-  parts.splice(0, parts.length, ...initialParts.map((p) => ({ ...p })))
+  shelf.splice(0, shelf.length, ...initialParts.map((p) => ({ ...p })))
   return c.json({ ok: true })
 })
 
@@ -122,7 +127,7 @@ app.get('/api/bom/:code', (c) => {
 app.get('/api/relations', (c) => {
   // Edges only count while both ends are on the current shelf. After an
   // import replaces the shelf, stale edges must not outlive their parts.
-  const codes = new Set(parts.map((p) => p.code))
+  const codes = new Set(shelf.map((p) => p.code))
   const edges = Object.entries(bom).flatMap(([parent, rows]) =>
     rows.filter((row) => codes.has(parent) && codes.has(row.code))
       .map((row) => ({ parent, child: row.code, qty: row.qty })))
@@ -195,8 +200,22 @@ app.post('/api/import', async (c) => {
       noteIt: String(r.noteIt || r.note || ''),
     })
   }
-  parts.splice(0, parts.length, ...clean)
+  shelf.splice(0, shelf.length, ...clean)
   return c.json({ ok: true, count: clean.length })
 })
 
-export default app
+// The same read-only MCP tools as the stdio server, over HTTP
+// (Streamable HTTP, stateless). The tools read this app's shelf, so
+// on the deployed demo an AI client and the screen share one state.
+app.post('/mcp', async (c) => {
+  const msg = await c.req.json().catch(() => null)
+  if (!msg || typeof msg !== 'object') return c.json({ error: 'bad request' }, 400)
+  const res = handleMcpMessage(shelf, msg)
+  if (!res) return c.body(null, 202)
+  return c.json(res)
+})
+
+return app
+}
+
+export default buildApp(parts)

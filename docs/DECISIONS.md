@@ -24,6 +24,19 @@ An AI assistant may look parts up; it may not change the shelf.
 Read-only keeps the trust question small: the worst case is a wrong
 answer, never a wrong write.
 
+## One shared shelf on Workers
+
+Since 2026-12-20 the deployed demo keeps its shelf in one Durable
+Object, and the MCP tools are served over HTTP from that same
+object (POST /mcp). An outside review pointed out that the signboard
+("on Cloudflare Workers, ask it with an AI") was not what a visitor
+could actually touch: per-isolate memory meant two visitors could
+see different shelves, and the MCP server only ran next to a clone.
+One object fixes both: the screen, the API and the AI share a single
+state. The object holds the shelf in memory only — nothing is
+written to storage, so the persistence decision above (publish,
+read the reaction, then decide) still stands.
+
 ## History is stored as facts, not sentences
 
 History entries keep the part code, the status number and the count,

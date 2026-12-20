@@ -101,9 +101,10 @@ test('relations lists every BOM edge flat', async () => {
   assert.ok(body.edges.every((e) => e.parent && e.child && e.qty >= 1))
 })
 
-test('the Workers entry serves the same API', async () => {
-  const worker = (await import('../server/worker.ts')).default
-  const res = await worker.request('/api/parts')
+test('the Workers entry (the Durable Object) serves the same API', async () => {
+  const { ShelfDO } = await import('../server/worker.ts')
+  const shelf = new ShelfDO()
+  const res = await shelf.fetch(new Request('http://demo/api/parts'))
   assert.equal(res.status, 200)
   assert.equal((await res.json()).parts.length, 12)
 })

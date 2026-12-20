@@ -40,5 +40,7 @@ jobs:
             sleep 1
           done
           node scripts/check-parts.mjs /tmp/wparts.json
-          node -e "const d=require('/tmp/wparts.json'); if(d.importDisabled!==true) throw new Error('the Workers entry must report importDisabled')"
+          node -e "const d=require('/tmp/wparts.json'); if(d.demoMode!==true) throw new Error('the Workers entry must report demoMode')"
           curl -fs http://127.0.0.1:8977/ > /dev/null
+          curl -fs http://127.0.0.1:8977/mcp -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_part","arguments":{"code":"ANT-240"}}}' > /tmp/wmcp.json
+          node -e "const d=require('/tmp/wmcp.json'); const p=JSON.parse(d.result.content[0].text); if(p.code!=='ANT-240') throw new Error('MCP get_part failed')"

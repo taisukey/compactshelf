@@ -20,15 +20,20 @@
 
 ---
 
-A small parts-shelf app by Studio Tico — a **simplified work sample**.
+A small parts shelf you can run, read, and ask questions of. It
+tracks fictional IoT parts — where each one sits, what state it is
+in, and which parts belong together — through a screen, an API and a
+read-only MCP server that share one shelf.
+
+This is a **work sample** by Studio Tico, small enough to read in
+one sitting. **All data is sample data**: a gateway, a sensor node,
+and the modules inside them. No real customer, supplier, or
+catalogue data is included. If you are looking at how Studio Tico
+builds, or want a starting point for a shelf of your own, clone this
+repository and try it yourself.
 
 Search by part code or name, check the status and shelf location,
 advance it to the next step, and look at one level of child parts.
-
-**All data is sample data.** The sample parts are generic IoT parts —
-a gateway, a sensor node, and the modules inside them. No real
-customer, supplier, or catalogue data is included. Clone this
-repository and try it yourself.
 
 **Start here:** open the GWY-100 card. The drawer holds the status,
 placement and one level of lineage in one place. The lineage-map button
@@ -47,7 +52,7 @@ Issues and pull requests are handled on a **best-effort** basis.
 - **Rack elevation** — every shelf face-on, level by level; a chip opens that part's drawer.
 - **Lineage map** — the whole BOM family as a small tree, in the [keifu](https://github.com/taisukey/keifu) family's shape.
 - **Import and export** — JSON / CSV / XLSX both ways, with a diff confirmation before the shelf is replaced.
-- **Ask it with an AI** — a read-only MCP server reads the same sample data the screen uses.
+- **Ask it with an AI** — a read-only MCP server; on the live demo it shares the one shelf with the screen.
 - **Operation history** — kept as facts and re-rendered in the current display language.
 - **Local settings only** — name, colour tone and corner radius live in the browser. No login.
 - **Three languages** — Japanese / English / Italiano.
@@ -101,7 +106,7 @@ compactshelf/
 ├── server/
 │   ├── app.ts      Hono API routes, runtime-agnostic
 │   ├── index.ts    local entry (Node, serves the built SPA)
-│   ├── worker.ts   Cloudflare Workers entry (same API)
+│   ├── worker.ts   Workers entry: one Durable Object holds the shelf
 │   ├── data.ts     the fictional mock parts and BOM
 │   └── mcp.ts      read-only MCP server (stdio)
 ├── test/           API, front, MCP and demo-mode tests, plus browser golden paths
@@ -141,6 +146,7 @@ on every push.
 | `GET /api/relations` | Every BOM edge, flat (keifu-family shape) |
 | `POST /api/import` | Replace the shelf with posted rows (JSON) |
 | `POST /api/reset` | Put the sample back to its first state |
+| `POST /mcp` | The read-only MCP tools over HTTP (same shelf) |
 
 ## Ask it with an AI (MCP)
 
@@ -151,19 +157,30 @@ up instead of scraping the screen:
 npm run mcp   # stdio server: list_parts, search_parts, get_part, get_bom
 ```
 
-Ask it "where is SEN-CO2 and what is its status?" and it answers from
-the same sample data the screen uses, directly. It cannot change
-anything: the server has no write tools at all. It reads the sample
-data in this repository, so changes made on a running shelf are not
-shared with it — restart the shelf and both start from the sample.
+Ask it "where is SEN-CO2 and what is its status?" and it answers
+from the shelf itself. It cannot change anything: the server has no
+write tools at all.
 
-To connect an MCP client, this repository carries `.mcp.json`:
+There are two ways in, with the same four tools:
+
+- **The live demo, over HTTP** — the deployed shelf answers MCP at
+  `https://shelf.studiotico.com/mcp`. Its state lives in one Durable
+  Object, so the AI and the screen share the same shelf: advance a
+  part on the screen and the AI sees the new state.
+
+```json
+{ "mcpServers": { "compactshelf": { "type": "http", "url": "https://shelf.studiotico.com/mcp" } } }
+```
+
+- **A local copy, over stdio** — this repository carries `.mcp.json`:
 
 ```json
 { "mcpServers": { "compactshelf": { "command": "node", "args": ["server/mcp.ts"] } } }
 ```
 
 The path is relative: start the client from the repository root.
+The stdio server reads the sample data in this repository, so a
+local shelf you run separately does not share its changes with it.
 
 One real round trip, recorded 2026-12-20: `search_parts` for
 "SEN-CO2" returned zone C-02, level 2, bin 2, status Shelved,
@@ -194,16 +211,18 @@ what keeps this shelf small enough to read in one sitting.
 
 ## Limitations
 
-State lives in memory. Restarting the server resets it, and on
-Cloudflare Workers it is per-isolate memory that may reset when the
-isolate is recycled.
+State lives in memory — there is no database. On the deployed
+demo, one Durable Object holds the shelf, so every visitor and the
+MCP endpoint share the same state; the object keeps it in memory
+only, and its restart puts the sample back. A local server resets
+when it restarts.
 
-There is no authentication and no database; the write endpoints are
-open so anyone can try the sample and reset it. One exception on the
-public demo: import, the one route that replaces the whole shelf with
-a visitor's file, is turned off there (it works in a local copy). That
-is the right size for a work sample, and it is not how the full system
-it is modelled on keeps its data.
+There is no authentication; the write endpoints are open so anyone
+can try the sample. Two exceptions on the public demo: import (the
+one route that replaces the whole shelf with a visitor's file) and
+reset are turned off there; both work in a local copy. That is the
+right size for a work sample, and it is not how the full system it
+is modelled on keeps its data.
 
 ## Licence
 
