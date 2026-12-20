@@ -12,6 +12,10 @@
   <a href="README.md">English</a> · <strong>日本語</strong> · <a href="CONTRIBUTING.md">貢献の手引き</a> · <a href="SUPPORT.md">サポート</a> · <a href="https://studiotico.com/">studiotico.com</a>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="ライセンス: MIT" /></a>
+</p>
+
 ---
 
 小さな部品棚アプリです。Studio Tico の**簡易版サンプルアプリ**です。

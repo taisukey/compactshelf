@@ -12,6 +12,10 @@
   <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+</p>
+
 ---
 
 A small parts-shelf app by Studio Tico — a **simplified work sample**.
