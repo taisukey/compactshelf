@@ -1,3 +1,9 @@
+# Note: while this repository is private, the CodeQL "analyze" check
+# cannot upload its results (that needs GitHub Advanced Security on
+# private repositories), so the check shows as failed and each push
+# creates a failed-run notification. That is a platform limit, not a
+# code finding; the workflow starts passing once the repository is
+# public. The build CI is the signal to watch until then.
 name: CodeQL
 
 on:

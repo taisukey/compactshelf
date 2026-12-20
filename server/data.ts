@@ -24,8 +24,6 @@ export interface Part {
 export interface BomChild {
   code: string
   qty: number
-  nameIt: string
-  noteIt: string
 }
 
 export const parts: Part[] = [
@@ -46,17 +44,17 @@ export const parts: Part[] = [
 // One level of BOM: parent code -> child rows (code + quantity per parent).
 export const bom: Record<string, BomChild[]> = {
   'GWY-100': [
-    { code: 'MCU-240', qty: 1, nameIt: 'Modulo microcontrollore Wi-Fi', noteIt: 'Controllare la versione del firmware' },
-    { code: 'LTE-001', qty: 1, nameIt: 'Modulo di comunicazione LTE', noteIt: '' },
-    { code: 'ANT-240', qty: 2, nameIt: 'Antenna 2,4 GHz', noteIt: 'Attenzione alle lunghezze del cavo' },
-    { code: 'PWR-050', qty: 1, nameIt: 'Scheda di alimentazione USB-C', noteIt: '' },
-    { code: 'ENC-120', qty: 1, nameIt: 'Contenitore impermeabile', noteIt: 'Esempio in attesa di consegna' },
+    { code: 'MCU-240', qty: 1 },
+    { code: 'LTE-001', qty: 1 },
+    { code: 'ANT-240', qty: 2 },
+    { code: 'PWR-050', qty: 1 },
+    { code: 'ENC-120', qty: 1 },
   ],
   'NOD-500': [
-    { code: 'SEN-TH1', qty: 1, nameIt: 'Sensore temperatura/umidità', noteIt: '' },
-    { code: 'SEN-CO2', qty: 1, nameIt: 'Sensore CO2', noteIt: 'Controllare la data di calibrazione' },
-    { code: 'PCB-500', qty: 1, nameIt: 'Scheda sensore', noteIt: 'Controllare la revisione della scheda' },
-    { code: 'BAT-370', qty: 1, nameIt: 'Pacco batteria', noteIt: 'Controllare il livello di carica' },
-    { code: 'LED-003', qty: 1, nameIt: 'Scheda LED di stato', noteIt: '' },
+    { code: 'SEN-TH1', qty: 1 },
+    { code: 'SEN-CO2', qty: 1 },
+    { code: 'PCB-500', qty: 1 },
+    { code: 'BAT-370', qty: 1 },
+    { code: 'LED-003', qty: 1 },
   ],
 }
