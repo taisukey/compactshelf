@@ -59,7 +59,7 @@ app.post('/api/parts/:code/retreat', (c) => {
 app.post('/api/parts/:code/qty', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
-  const body = await c.req.json().catch(() => ({}))
+  const body = /** @type {any} */ (await c.req.json().catch(() => ({})))
   p.qty = Math.max(0, p.qty + (Number(body.delta) || 0))
   return c.json(view(p))
 })
@@ -69,7 +69,7 @@ app.post('/api/parts/:code/qty', async (c) => {
 app.post('/api/parts/:code/location', async (c) => {
   const p = find(c.req.param('code'))
   if (!p) return c.json({ error: 'not found' }, 404)
-  const body = await c.req.json().catch(() => ({}))
+  const body = /** @type {any} */ (await c.req.json().catch(() => ({})))
   const level = Number(body.level), bin = Number(body.bin)
   if (!Number.isInteger(level) || level < 1 || level > 9) return c.json({ error: 'bad level' }, 400)
   if (!Number.isInteger(bin) || bin < 1 || bin > 9) return c.json({ error: 'bad bin' }, 400)
@@ -110,7 +110,7 @@ app.get('/api/relations', (c) => {
 // Import replaces the shelf with the posted rows (sample scale only:
 // at most 200 rows, codes required, unknown fields dropped).
 app.post('/api/import', async (c) => {
-  const body = await c.req.json().catch(() => null)
+  const body = /** @type {any} */ (await c.req.json().catch(() => null))
   const rows = Array.isArray(body?.parts) ? body.parts : null
   if (!rows || rows.length === 0 || rows.length > 200) return c.json({ error: 'bad rows' }, 400)
   const seen = new Set()

@@ -17,7 +17,8 @@
     "start": "node server/index.js",
     "test": "node --test test/api.test.js test/front.test.js",
     "mcp": "node server/mcp.js",
-    "test:ui": "node --test test/e2e.test.js"
+    "test:ui": "node --test test/e2e.test.js",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -25,8 +26,10 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "playwright": "^1.64.1",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4"
   }
 }
