@@ -30,5 +30,15 @@ jobs:
             curl -fs http://localhost:8787/api/parts > /tmp/parts.json && break
             sleep 0.5
           done
-          node -e "const d=require('/tmp/parts.json'); if(d.parts.length!==12) throw new Error('expected 12 mock parts, got '+d.parts.length)"
+          node scripts/check-parts.mjs /tmp/parts.json
           curl -fs http://localhost:8787/ > /dev/null
+      - name: Workers smoke test
+        run: |
+          npx wrangler dev --port 8977 &
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:8977/api/parts > /tmp/wparts.json && break
+            sleep 1
+          done
+          node scripts/check-parts.mjs /tmp/wparts.json
+          node -e "const d=require('/tmp/wparts.json'); if(d.importDisabled!==true) throw new Error('the Workers entry must report importDisabled')"
+          curl -fs http://127.0.0.1:8977/ > /dev/null
