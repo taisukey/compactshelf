@@ -294,7 +294,7 @@ header { padding: 6px 0 2px; }
 .head-row { min-height: 48px; }
 .lockup { line-height: 1; }
 .lang-switch { display: flex; align-items: center; gap: 14px; }
-.lang-btn, .icon-btn, .account-btn { display: inline-flex; align-items: center; height: 40px; }
+.lang-btn, .icon-btn, .account-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; }
 .band { margin-top: 26px; }
 .band-sub { margin-top: 6px; }
 
