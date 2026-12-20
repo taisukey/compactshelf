@@ -64,7 +64,9 @@ Issues and pull requests are handled on a **best-effort** basis.
 **Small on purpose:** 3 runtime dependencies (Vue, Hono,
 @hono/node-server). The built screen is about 134 KB of JavaScript
 (48 KB gzipped) and 23 KB of CSS. Tests run on Node's built-in test
-runner — no test framework dependency.
+runner — no test framework dependency. `npm audit` reports 0
+vulnerabilities, and the full dependency list ships as an SBOM
+(CycloneDX, `sbom.json` in this repository).
 
 ## Getting started
 

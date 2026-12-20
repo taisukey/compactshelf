@@ -60,7 +60,7 @@ Issue や Pull Request などの対応は**できる範囲で**行います。
 | テスト | Node 標準のテストランナー、[Playwright](https://playwright.dev/) |
 | データ | メモリの中だけ（意図して）。部品はすべて架空の見本 |
 
-**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。
+**小ささの数字：** 実行時の依存は3つだけ（Vue、Hono、@hono/node-server）。ビルド後の画面は JavaScript 約134 KB（gzip で約48 KB）と CSS 約23 KB です。テストは Node 標準のテストランナーで回し、テスト用の枠組みには依存していません。`npm audit` の結果は脆弱性 0 件で、依存の全リストは SBOM（CycloneDX 形式、このリポジトリの `sbom.json`）として同梱しています。
 
 ## 手元で動かす
 
