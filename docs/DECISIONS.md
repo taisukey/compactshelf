@@ -79,3 +79,13 @@ Colour appears on data and status, never as decoration and never as
 a browser-default control colour. If a screen needs colour to be
 understood, the shape is wrong first.
 
+## A third face: the command line (2026-12-22)
+
+The shelf already had two faces on one core — the screen and the
+read-only MCP tools. A small CLI (`npm run shelf`) joins them as a
+third: it talks HTTP to a running server, so it sees the shelf the
+screen sees, and its writes carry the same expectations the screen
+sends. No new dependencies, no second copy of the rules. A terminal
+face earns its place the day someone wants the shelf inside a
+script; it stays small enough to read alongside the rest.
+

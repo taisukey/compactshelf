@@ -153,10 +153,21 @@ npm run shelf -- advance ANT-240 # move a part one step on
 npm run shelf -- qty ANT-240 +5  # adjust the count
 ```
 
+| Command | What it does |
+| --- | --- |
+| `list` | Every part: code, name, status, shelf, quantity |
+| `show <code>` | One part in detail — status, placement, note, its parents and children |
+| `bom <code>` | The part's children, with the quantity each parent needs |
+| `search <text>` | Parts whose code, name or shelf contains the text |
+| `advance <code>` | Move a part one status step on |
+| `retreat <code>` | Move a part one status step back |
+| `qty <code> <delta>` | Adjust the count by an integer delta, e.g. `+5` or `-2` |
+
 Writes carry the part's current status and count as the
 expectation, the same promise the screen makes — if the shelf
 moved under you, the answer is a conflict and nothing changes.
-`--url` points it at another shelf, for example the public demo.
+`--url` points it at another shelf, for example the public demo:
+`node server/cli.ts --url https://shelf.studiotico.com list`.
 
 ## API
 
