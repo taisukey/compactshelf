@@ -96,7 +96,8 @@ compactshelf/
 │   ├── index.ts    手元用の入口（Node、組み立てた画面も出します）
 │   ├── worker.ts   Workers 用の入口（Durable Object 1つが棚を持つ）
 │   ├── data.ts     作り話の部品と子部品の表
-│   └── mcp.ts      読み取り専用の MCP サーバ（stdio）
+│   ├── mcp.ts      読み取り専用の MCP サーバ（stdio）
+│   └── cli.ts      ターミナルの顔（npm run shelf）
 ├── test/           API・フロント・MCP・デモモードのテストと、ブラウザの通し
 ├── samples/        読み込みの見本（CSV / JSON）
 └── docs/           ブランド、設計判断、スクリーンショット
@@ -115,8 +116,26 @@ compactshelf/
 | `npm run test:ui` | ブラウザの通し（Playwright） |
 | `npm run typecheck` | 画面とサーバの型検査 |
 | `npm run mcp` | 読み取り専用の MCP サーバを起動 |
+| `npm run shelf -- list` | ターミナルから棚を見る（下記） |
 
 CI は push のたびに、型検査、テスト、ブラウザの通し、ビルドを回します。
+
+## コマンドライン
+
+同じ棚にはターミナルの顔もあります。サーバが動いている間
+（`npm start`）、CLI は画面が見ている棚をそのまま読み書きします：
+
+```
+npm run shelf -- list            # 棚の全部
+npm run shelf -- show GWY-100    # 1件と、その親と子
+npm run shelf -- bom GWY-100     # キットの中身
+npm run shelf -- advance ANT-240 # 状態を次へ進める
+npm run shelf -- qty ANT-240 +5  # 在庫を動かす
+```
+
+書き込みは、その部品の今の状態と在庫数を添えて送ります。画面と
+同じ約束で、先に誰かが動かしていたら競合として止まり、何も
+変わりません。`--url` で別の棚（公開デモなど）にも向けられます。
 
 ## API
 

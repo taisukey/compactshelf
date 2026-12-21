@@ -114,7 +114,8 @@ compactshelf/
 │   ├── index.ts    local entry (Node, serves the built SPA)
 │   ├── worker.ts   Workers entry: one Durable Object holds the shelf
 │   ├── data.ts     the fictional mock parts and BOM
-│   └── mcp.ts      read-only MCP server (stdio)
+│   ├── mcp.ts      read-only MCP server (stdio)
+│   └── cli.ts      the terminal face (npm run shelf)
 ├── test/           API, front, MCP and demo-mode tests, plus browser golden paths
 ├── samples/        small import samples (CSV / JSON)
 └── docs/           branding, decisions, screenshots
@@ -134,9 +135,28 @@ replaced, so the diff confirmation can be tried safely.
 | `npm run test:ui` | Browser golden paths (Playwright) |
 | `npm run typecheck` | Type-check the screen and the server |
 | `npm run mcp` | Start the read-only MCP server |
+| `npm run shelf -- list` | The shelf from a terminal (see below) |
 
 CI runs the type check, the tests, the browser paths and the build
 on every push.
+
+## Command line
+
+The same shelf has a terminal face. With the server running
+(`npm start`), the CLI reads and writes the shelf the screen shows:
+
+```
+npm run shelf -- list            # the whole shelf
+npm run shelf -- show GWY-100    # one part, its parents and children
+npm run shelf -- bom GWY-100     # what a kit is made of
+npm run shelf -- advance ANT-240 # move a part one step on
+npm run shelf -- qty ANT-240 +5  # adjust the count
+```
+
+Writes carry the part's current status and count as the
+expectation, the same promise the screen makes — if the shelf
+moved under you, the answer is a conflict and nothing changes.
+`--url` points it at another shelf, for example the public demo.
 
 ## API
 
