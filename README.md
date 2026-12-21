@@ -226,8 +226,9 @@ State lives in memory — there is no database. On the deployed
 demo, one Durable Object holds the shelf, so every visitor and the
 MCP endpoint share the same state; the object keeps it in memory
 only, and its restart puts the sample back. The demo also restores
-itself: 30 minutes after the last change, the object quietly puts
-the seed shelf back, so a shelf a visitor rearranged does not stay
+itself: 30 minutes after the first change, the object quietly puts
+the seed shelf back (later changes do not extend the timer), so a
+shelf a visitor rearranged does not stay
 rearranged. A local server resets when it restarts.
 
 The sample's BOM relations start in `server/data.ts`, and they
