@@ -89,7 +89,7 @@ button {
   background: var(--paper); color: var(--ink);
   border: 1px solid var(--ink); border-radius: var(--radius); padding: 6px 14px;
 }
-button:hover:not(:disabled):not(.row-main) { background: var(--ink); color: var(--paper); }
+button:hover:not(:disabled):not(.row-main):not(.intro-code) { background: var(--ink); color: var(--paper); }
 .row-main:hover { background: var(--paper); }
 button:disabled { opacity: 0.35; cursor: default; }
 .advance { align-self: center; white-space: nowrap; }
@@ -274,8 +274,8 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 
 /* Foundation: visible focus, honest tap targets. */
 :focus { outline: none; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--radius); }
-:root[data-theme="dark"] :focus-visible { outline-color: var(--paper); }
+:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-theme="dark"] :focus-visible { box-shadow: inset 0 0 0 2px var(--paper); }
 .tile, .side button, .view-toggle button, .io-bar button { min-height: 40px; }
 .retreat-link { padding: 10px 6px; }
 .lang-btn, .account-btn { min-height: 40px; min-width: 40px; }
@@ -480,6 +480,8 @@ html { scroll-padding-top: 64px; }
 .intro { margin: 14px 0 0; font-size: 13px; color: var(--ink-2, #55555c); }
 .intro-code { font: inherit; font-weight: 600; color: inherit; background: none; border: none; border-bottom: 1px solid currentColor; padding: 0 1px; cursor: pointer; }
 .intro-gh { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.intro-code:hover, .intro-gh:hover { box-shadow: inset 0 -2px 0 currentColor; }
+.intro-code:focus-visible, .intro-gh:focus-visible { box-shadow: inset 0 -2px 0 currentColor; }
 .band { margin-top: 8px; }
 .io-note { font-size: 12.5px; color: var(--ink-2, #55555c); }
 .tile-note { cursor: default; }
