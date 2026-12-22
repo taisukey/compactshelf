@@ -108,7 +108,7 @@ no login).
 
 ```
 compactshelf/
-├── src/            Vue 3 SPA (App.vue, components/, io.ts, keifu.ts, style.css)
+├── src/            Vue 3 SPA (App.vue, components/, io.ts, keifu.ts, webmcp.ts, style.css)
 ├── server/
 │   ├── app.ts      Hono API routes, runtime-agnostic
 │   ├── index.ts    local entry (Node, serves the built SPA)
@@ -227,6 +227,16 @@ local shelf you run separately does not share its changes with it.
 One real round trip, recorded 2026-12-20: `search_parts` for
 "SEN-CO2" returned zone C-02, level 2, bin 2, status Shelved,
 quantity 32 — the same answer the screen gives.
+
+**In the browser, as WebMCP (experimental)** — the page also
+registers the same four read tools with `document.modelContext`
+where a browser offers it. WebMCP is a W3C Community Group draft,
+not a finished standard; Chrome and Edge run it as an origin
+trial. A browser-side agent can then read the shelf through the
+page itself, in the visitor's own session, in the state the
+screen shows. Where the API is absent, nothing changes — this
+is progressive enhancement, and the tools are read-only, like
+the server's.
 
 ## Accessibility
 

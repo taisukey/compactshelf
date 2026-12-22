@@ -90,7 +90,7 @@ npm run dev     # 2つ目のターミナル：Vite（/api を中継）
 
 ```
 compactshelf/
-├── src/            Vue 3 の画面（App.vue、components/、io.ts、keifu.ts、style.css）
+├── src/            Vue 3 の画面（App.vue、components/、io.ts、keifu.ts、webmcp.ts、style.css）
 ├── server/
 │   ├── app.ts      Hono の API。動かす場所に依りません
 │   ├── index.ts    手元用の入口（Node、組み立てた画面も出します）
@@ -193,6 +193,8 @@ npm run mcp   # stdio サーバ: list_parts, search_parts, get_part, get_bom
 パスは相対指定です。クライアントはリポジトリの直下から起動してください。stdio 版が読むのはこのリポジトリの見本データなので、別に動かした棚の変更は伝わりません。
 
 実走の1往復（2026-12-20 に記録）：「SEN-CO2」を `search_parts` で引くと、棚 C-02、段 2、区画 2、状態は棚入れ済み、在庫 32 と返りました。画面の答えと同じです。
+
+**ブラウザの中で WebMCP として（実験的）** — ページは、ブラウザが `document.modelContext` を備えている場合に、同じ読み取り専用の4つの道具をそちらへも登録します。WebMCP は W3C のコミュニティ・グループの草案で、まだ標準ではありません。Chrome と Edge では origin trial として動いています。ブラウザ側の AI エージェントは、来訪者自身のセッションの中で、画面が見せている状態のまま、ページ経由で棚を読めます。API が無いブラウザでは何も変わりません（段階的な強化で、道具はサーバ側と同じく読み取り専用です）。
 
 ## アクセシビリティ
 
