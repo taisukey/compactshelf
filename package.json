@@ -1,6 +1,6 @@
 {
   "name": "compactshelf",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A small shelf for parts: search, status, and one level of BOM. Simplified work sample with mock data only.",
   "license": "MIT",
