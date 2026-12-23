@@ -769,14 +769,14 @@ watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) 
 // the layer instead of leaving the shelf: opening the first layer pushes
 // one history entry, and a back step spends it on closing the top layer.
 // Closing the last layer from the screen takes the entry back again.
-function closeTopLayer(): boolean {
-  if (lightbox.value) { lightbox.value = null; return true }
-  if (paletteOpen.value) { paletteOpen.value = false; return true }
-  if (elevOpen.value) { elevOpen.value = false; return true }
-  if (mapOpen.value) { mapOpen.value = false; return true }
-  if (accountOpen.value) { accountOpen.value = false; return true }
-  if (selected.value) { selected.value = null; bomView.value = null; return true }
-  return false
+function closeTopLayer(): string | null {
+  if (lightbox.value) { lightbox.value = null; return 'lightbox' }
+  if (paletteOpen.value) { paletteOpen.value = false; return 'palette' }
+  if (elevOpen.value) { elevOpen.value = false; return 'layer' }
+  if (mapOpen.value) { mapOpen.value = false; return 'layer' }
+  if (accountOpen.value) { accountOpen.value = false; return 'drawer' }
+  if (selected.value) { selected.value = null; bomView.value = null; return 'drawer' }
+  return null
 }
 let layerEntry = false
 let expectPop = false
@@ -785,7 +785,7 @@ let expectPop = false
 // animation playing again on top reads as the close happening twice.
 const instantLayer = ref(false)
 watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) => {
-  if (vals.some(Boolean) && !layerEntry) { history.pushState({ csLayer: 1 }, ''); layerEntry = true }
+  if (vals.some(Boolean) && !layerEntry) { document.documentElement.classList.remove('pop-hide'); history.pushState({ csLayer: 1 }, ''); layerEntry = true }
   else if (!vals.some(Boolean) && layerEntry) { layerEntry = false; expectPop = true; history.back() }
 })
 function onPopState() {
@@ -794,7 +794,14 @@ function onPopState() {
   layerEntry = false
   instantLayer.value = true
   setTimeout(() => { instantLayer.value = false }, 350)
-  closeTopLayer()
+  const closed = closeTopLayer()
+  // Hide a popstate-closed drawer synchronously, in this same handler:
+  // waiting for the framework re-render leaves one painted frame of the
+  // still-open drawer behind — a ghost of it after the swipe.
+  if (closed === 'drawer' || closed === 'palette') {
+    document.documentElement.classList.add('pop-hide')
+    setTimeout(() => document.documentElement.classList.remove('pop-hide'), 400)
+  }
 }
 onMounted(() => {
   window.addEventListener('dragenter', onDragEnter); window.addEventListener('dragleave', onDragLeave); window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => { e.preventDefault(); onDrop(e) })
