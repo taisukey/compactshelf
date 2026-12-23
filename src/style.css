@@ -152,7 +152,10 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 
 /* Detail popover as a right drawer, one sheet for everything. */
 .backdrop { position:fixed; inset:0; background:rgba(21,21,22,.35); z-index:20; }
-.card.drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:21; margin:0; border:0; border-left:3px solid var(--ink); border-radius:0; overflow:auto; flex-direction:column; flex-wrap:nowrap; box-shadow:-12px 0 32px rgba(21,21,22,.18); }
+.card.drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:21; margin:0; border:0; border-left:3px solid var(--ink); border-radius:0; overflow:auto; flex-direction:column; flex-wrap:nowrap; overscroll-behavior:contain; box-shadow:-12px 0 32px rgba(21,21,22,.18); }
+/* A layer is open: the page behind does not scroll (see App.vue) */
+html.layer-open, html.layer-open body { overflow:hidden; }
+.map-card, .racks, .palette ul { overscroll-behavior:contain; }
 .drawer .photo { width:100%; }
 @media (max-width:720px){ .card.drawer{ width:100vw; } }
 

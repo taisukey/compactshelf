@@ -759,6 +759,12 @@ watch([selected, accountOpen, lightbox, mapOpen, elevOpen], () => {
     target.focus?.()
   })
 })
+// While any layer is open the page behind stays put: a swipe over the
+// drawer must not chain-scroll the shelf underneath — its scrollbar
+// sliding along the edge reads as a display bug.
+watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) => {
+  document.documentElement.classList.toggle('layer-open', vals.some(Boolean))
+}, { immediate: true })
 onMounted(() => {
   window.addEventListener('dragenter', onDragEnter); window.addEventListener('dragleave', onDragLeave); window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => { e.preventDefault(); onDrop(e) })
   document.documentElement.dataset.theme = theme.value
