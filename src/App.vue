@@ -780,6 +780,10 @@ function closeTopLayer(): boolean {
 }
 let layerEntry = false
 let expectPop = false
+// A close that comes from browser back must not replay the drawer's
+// slide-out: the swipe itself already slid the whole page away, so the
+// animation playing again on top reads as the close happening twice.
+const instantLayer = ref(false)
 watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) => {
   if (vals.some(Boolean) && !layerEntry) { history.pushState({ csLayer: 1 }, ''); layerEntry = true }
   else if (!vals.some(Boolean) && layerEntry) { layerEntry = false; expectPop = true; history.back() }
@@ -788,6 +792,8 @@ function onPopState() {
   if (expectPop) { expectPop = false; syncUrl(); return }
   if (!layerEntry) return
   layerEntry = false
+  instantLayer.value = true
+  setTimeout(() => { instantLayer.value = false }, 350)
   closeTopLayer()
 }
 onMounted(() => {
@@ -911,8 +917,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
     </TransitionGroup>
     </div>
 
-    <Transition name="fade"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
-    <Transition name="drawer"><section v-if="selected" class="card drawer" data-testid="part-card" role="dialog" aria-modal="true" :aria-label="selected.code" :style="{ width: `min(${drawerW}px, 96vw)` }">
+    <Transition :name="instantLayer ? 'none' : 'fade'"><div v-if="selected" class="backdrop" @click="selected = null; bomView = null"></div></Transition>
+    <Transition :name="instantLayer ? 'none' : 'drawer'"><section v-if="selected" class="card drawer" data-testid="part-card" role="dialog" aria-modal="true" :aria-label="selected.code" :style="{ width: `min(${drawerW}px, 96vw)` }">
       <span class="drawer-grip" data-testid="drawer-grip" @pointerdown="startDrawerResize" @dblclick="resetDrawerW"></span>
       <div class="photo" @click="lightbox = selected"><img :src="`/parts/${selected.code}.jpg`" :alt="partName(selected)" /></div>
       <div class="card-body">
@@ -953,8 +959,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
       </div>
     </section></Transition>
 
-    <Transition name="fade"><div v-if="accountOpen" class="backdrop" @click="accountOpen = false"></div></Transition>
-    <Transition name="drawer"><section v-if="accountOpen" class="card drawer" data-testid="account-panel" role="dialog" aria-modal="true" :aria-label="t.account">
+    <Transition :name="instantLayer ? 'none' : 'fade'"><div v-if="accountOpen" class="backdrop" @click="accountOpen = false"></div></Transition>
+    <Transition :name="instantLayer ? 'none' : 'drawer'"><section v-if="accountOpen" class="card drawer" data-testid="account-panel" role="dialog" aria-modal="true" :aria-label="t.account">
       <div class="card-body">
         <h2>{{ t.account }}</h2>
         <label class="field"><span>{{ t.name }}</span><input v-model="account.name" data-testid="account-name" type="text" /></label>
@@ -994,7 +1000,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeE
     <ElevationView v-if="elevOpen" :racks="racks" :title="t.elevTitle" :close-label="t.close" :height-label="heightLabel" @open="(p: Part) => { elevOpen = false; openCard(p) }" @close="elevOpen = false" />
 
     <div v-if="dragOver && !demoMode" class="drop-veil" data-testid="drop-veil"><p>{{ t.dropHere }}</p></div>
-    <Transition name="fade"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
+    <Transition :name="instantLayer ? 'none' : 'fade'"><div v-if="paletteOpen" class="backdrop" @click="paletteOpen = false"></div></Transition>
     <section v-if="paletteOpen" class="palette" data-testid="palette" role="dialog" aria-modal="true" aria-label="Command palette">
       <input v-model="paletteQuery" data-testid="palette-input" type="text" placeholder="⌘K" @input="paletteIndex = 0" />
       <ul>
