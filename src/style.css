@@ -152,7 +152,7 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 
 /* Detail popover as a right drawer, one sheet for everything. */
 .backdrop { position:fixed; inset:0; background:rgba(21,21,22,.35); z-index:20; }
-.card.drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:21; margin:0; border:0; border-left:3px solid var(--ink); border-radius:0; overflow:auto; flex-direction:column; box-shadow:-12px 0 32px rgba(21,21,22,.18); }
+.card.drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:21; margin:0; border:0; border-left:3px solid var(--ink); border-radius:0; overflow:auto; flex-direction:column; flex-wrap:nowrap; box-shadow:-12px 0 32px rgba(21,21,22,.18); }
 .drawer .photo { width:100%; }
 @media (max-width:720px){ .card.drawer{ width:100vw; } }
 
@@ -206,7 +206,7 @@ footer .gh img { width: 16px; height: 16px; display: block; }
 :root[data-theme="dark"] { --ink:#f0f0f1; --paper:#17181a; --paper-dim:#33353a; }
 :root[data-theme="dark"] body { background:var(--paper); color:var(--ink); }
 :root[data-theme="dark"] .row, :root[data-theme="dark"] .tile, :root[data-theme="dark"] .card,
-:root[data-theme="dark"] .palette, :root[data-theme="dark"] input, :root[data-theme="dark"] select { background:#202226; color:var(--ink); }
+:root[data-theme="dark"] .palette, :root[data-theme="dark"] input, :root[data-theme="dark"] select { background-color:#202226; color:var(--ink); }
 :root[data-theme="dark"] .logo, :root[data-theme="dark"] .gh img { filter:invert(1); }
 .diff-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; border:1px solid var(--ink); border-radius:var(--radius); padding:10px 14px; margin:0 0 16px; }
 .diff-bar button { font:inherit; padding:4px 14px; border:1px solid var(--ink); border-radius:var(--radius); background:transparent; color:inherit; cursor:pointer; }
@@ -418,7 +418,7 @@ html { scroll-padding-top: 64px; }
 .loc-edit select, .account select { padding-right: 24px; min-width: 64px; }
 /* Selects draw their own arrow: same place in every browser, focus keeps the box shape */
 .loc-edit select, .account select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23151516' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
-:root[data-theme="dark"] .loc-edit select, .account select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .loc-edit select, .account select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f7f7f8' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
 /* Select focus: no growing ring — the box itself just gets darker, same shape */
 .loc-edit select:focus-visible, .account select:focus-visible { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 /* Placement controls share one row: selects tightened, save at the right end */
