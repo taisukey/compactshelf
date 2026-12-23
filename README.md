@@ -9,13 +9,17 @@
 </p>
 
 <p align="center">
-  <a href="https://shelf.studiotico.com">Live demo</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
+  <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SUPPORT.md">Support</a> · <a href="https://studiotico.com/">studiotico.com</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/compactshelf/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
+</p>
+
+<p align="center">
+  <a href="https://shelf.studiotico.com"><img src="docs/demo-button.svg" alt="Try compactshelf in your browser" /></a>
 </p>
 
 ---
