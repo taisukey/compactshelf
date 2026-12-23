@@ -765,6 +765,31 @@ watch([selected, accountOpen, lightbox, mapOpen, elevOpen], () => {
 watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) => {
   document.documentElement.classList.toggle('layer-open', vals.some(Boolean))
 }, { immediate: true })
+// Browser back (on a phone, the edge swipe) while a layer is open closes
+// the layer instead of leaving the shelf: opening the first layer pushes
+// one history entry, and a back step spends it on closing the top layer.
+// Closing the last layer from the screen takes the entry back again.
+function closeTopLayer(): boolean {
+  if (lightbox.value) { lightbox.value = null; return true }
+  if (paletteOpen.value) { paletteOpen.value = false; return true }
+  if (elevOpen.value) { elevOpen.value = false; return true }
+  if (mapOpen.value) { mapOpen.value = false; return true }
+  if (accountOpen.value) { accountOpen.value = false; return true }
+  if (selected.value) { selected.value = null; bomView.value = null; return true }
+  return false
+}
+let layerEntry = false
+let expectPop = false
+watch([selected, accountOpen, lightbox, mapOpen, elevOpen, paletteOpen], (vals) => {
+  if (vals.some(Boolean) && !layerEntry) { history.pushState({ csLayer: 1 }, ''); layerEntry = true }
+  else if (!vals.some(Boolean) && layerEntry) { layerEntry = false; expectPop = true; history.back() }
+})
+function onPopState() {
+  if (expectPop) { expectPop = false; syncUrl(); return }
+  if (!layerEntry) return
+  layerEntry = false
+  closeTopLayer()
+}
 onMounted(() => {
   window.addEventListener('dragenter', onDragEnter); window.addEventListener('dragleave', onDragLeave); window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => { e.preventDefault(); onDrop(e) })
   document.documentElement.dataset.theme = theme.value
@@ -773,8 +798,9 @@ onMounted(() => {
   restoreFromUrl()
   window.addEventListener('keydown', onKey)
   window.addEventListener('click', onDocClick)
+  window.addEventListener('popstate', onPopState)
 })
-onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('click', onDocClick) })
+onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('click', onDocClick); window.removeEventListener('popstate', onPopState) })
 </script>
 
 <template>

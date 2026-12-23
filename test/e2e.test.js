@@ -49,6 +49,16 @@ test('drawer opens with lineage and the placement link', async () => {
   await page.keyboard.press('Escape')
 })
 
+test('browser back closes the drawer instead of leaving the shelf', async () => {
+  await page.locator('[data-testid=part-GWY-100]').click()
+  await page.waitForSelector('[data-testid=part-card]')
+  await page.goBack()
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator('[data-testid=part-card]').count(), 0, 'back closed the drawer')
+  assert.ok(page.url().startsWith(base), 'still on the shelf page')
+  assert.ok(!page.url().includes('part='), 'url no longer names the part')
+})
+
 test('advance changes status and writes history', async () => {
   const row = page.locator('.row', { has: page.locator('[data-testid=part-ENC-120]') })
   await row.locator('button.advance').click()
