@@ -228,3 +228,4 @@ BOM の関係は、見本では `server/data.ts` に初期値がありますが�
 ## ライセンス
 
 - MIT [LICENSE](LICENSE) | [CONTRIBUTING.md](CONTRIBUTING.md)
+- 保守は [Studio Tico](https://studiotico.com/) が行っています
