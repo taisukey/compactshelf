@@ -22,16 +22,16 @@
     "shelf": "node server/cli.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
-    "hono": "^5.0.5",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6",
     "vue": "^3.5.48"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "playwright": "^1.66.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "playwright": "^1.66.1",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vue-tsc": "^3.4.5",
     "wrangler": "^4.177.0"
   }
