@@ -47,13 +47,22 @@ test('drawer opens with lineage and the placement link', async () => {
   assert.ok(text.includes('MCU-240'), 'lineage child visible in drawer')
   assert.ok(await page.locator('[data-testid=loc-save]').count(), 'placement save link present')
   await page.keyboard.press('Escape')
+  // Wait until the drawer is fully gone: it stays in the DOM for its
+  // slide-out, and the next test must not meet the leaving element.
+  await page.waitForSelector('[data-testid=part-card]', { state: 'detached' })
 })
 
 test('browser back closes the drawer instead of leaving the shelf', async () => {
   await page.locator('[data-testid=part-GWY-100]').click()
   await page.waitForSelector('[data-testid=part-card]')
+  // The drawer element can appear before the open has settled. Back only
+  // closes the drawer once the layer's history entry is actually pushed,
+  // which is the same state change that puts the part in the URL — wait
+  // for that, not for the element alone. Going back earlier spends the
+  // step on leaving the shelf page itself.
+  await page.waitForFunction(() => location.search.includes('part=GWY-100'))
   await page.goBack()
-  await page.waitForTimeout(300)
+  await page.waitForSelector('[data-testid=part-card]', { state: 'detached' })
   assert.equal(await page.locator('[data-testid=part-card]').count(), 0, 'back closed the drawer')
   assert.ok(page.url().startsWith(base), 'still on the shelf page')
   assert.ok(!page.url().includes('part='), 'url no longer names the part')
@@ -62,7 +71,9 @@ test('browser back closes the drawer instead of leaving the shelf', async () => 
 test('advance changes status and writes history', async () => {
   const row = page.locator('.row', { has: page.locator('[data-testid=part-ENC-120]') })
   await row.locator('button.advance').click()
-  await page.waitForTimeout(400)
+  // The advance is an API round trip before the history entry renders;
+  // wait for the entry itself instead of a fixed delay.
+  await page.waitForFunction(() => document.querySelector('.side')?.innerText.includes('ENC-120'))
   const hist = await page.locator('.side').innerText()
   assert.ok(hist.includes('ENC-120'), 'history mentions the advanced part')
 })
