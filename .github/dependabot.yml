@@ -11,7 +11,18 @@ updates:
       # supports TS 7.
       - dependency-name: "typescript"
         versions: [">=7"]
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        update-types:
+          - major
+          - minor
+          - patch
