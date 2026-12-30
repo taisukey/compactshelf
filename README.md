@@ -293,3 +293,4 @@ is modelled on keeps its data.
 ## Licence
 
 - MIT [LICENSE](LICENSE) | [CONTRIBUTING.md](CONTRIBUTING.md)
+- Maintained by [Studio Tico](https://studiotico.com/)
