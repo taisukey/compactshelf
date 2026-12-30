@@ -23,8 +23,8 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
-    "hono": "^5.0.3",
-    "vue": "^3.5.47"
+    "hono": "^5.0.5",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -32,7 +32,7 @@
     "playwright": "^1.66.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
-    "vue-tsc": "^3.4.3",
-    "wrangler": "^4.176.0"
+    "vue-tsc": "^3.4.5",
+    "wrangler": "^4.177.0"
   }
 }
